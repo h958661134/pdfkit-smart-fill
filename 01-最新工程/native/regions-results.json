@@ -1,0 +1,390 @@
+{
+ "item": "P017",
+ "pages": [
+  {
+   "id": "pure-text",
+   "expect": "pureText",
+   "pageType": "pureText",
+   "basis": "没有非装饰图像",
+   "counts": {
+    "icon": 0,
+    "imageTextOverlap": 0,
+    "picture": 0,
+    "scanCandidate": 0,
+    "text": 3
+   },
+   "regions": [
+    {
+     "type": "text",
+     "rect": [
+      60.92399978637695,
+      697.4920043945312,
+      138.88800048828125,
+      708.5919799804688
+     ],
+     "basis": "页面文字层的文字行，范围内无图像"
+    },
+    {
+     "type": "text",
+     "rect": [
+      60.540000915527344,
+      667.4920043945312,
+      214.93197631835938,
+      678.7360229492188
+     ],
+     "basis": "页面文字层的文字行，范围内无图像"
+    },
+    {
+     "type": "text",
+     "rect": [
+      60.2760009765625,
+      637.4920043945312,
+      201.5759735107422,
+      648.7360229492188
+     ],
+     "basis": "页面文字层的文字行，范围内无图像"
+    }
+   ]
+  },
+  {
+   "id": "text-with-icon",
+   "expect": "pureText",
+   "pageType": "pureText",
+   "basis": "文字页，另有装饰小图",
+   "counts": {
+    "icon": 1,
+    "imageTextOverlap": 0,
+    "picture": 0,
+    "scanCandidate": 0,
+    "text": 2
+   },
+   "regions": [
+    {
+     "type": "icon",
+     "rect": [
+      500,
+      740,
+      524,
+      764
+     ],
+     "basis": "图像尺寸小于 48pt 或面积小于 2500pt²，按装饰小图处理"
+    },
+    {
+     "type": "text",
+     "rect": [
+      60.2760009765625,
+      697.4920043945312,
+      165.59999084472656,
+      708.5919799804688
+     ],
+     "basis": "页面文字层的文字行，范围内无图像"
+    },
+    {
+     "type": "text",
+     "rect": [
+      60.875999450683594,
+      667.4920043945312,
+      187.31997680664062,
+      678.5919799804688
+     ],
+     "basis": "页面文字层的文字行，范围内无图像"
+    }
+   ]
+  },
+  {
+   "id": "scan",
+   "expect": "scan",
+   "pageType": "scan",
+   "basis": "整页图像且几乎没有文字层",
+   "counts": {
+    "icon": 0,
+    "imageTextOverlap": 0,
+    "picture": 0,
+    "scanCandidate": 1,
+    "text": 0
+   },
+   "regions": [
+    {
+     "type": "scanCandidate",
+     "rect": [
+      0,
+      0,
+      600,
+      800
+     ],
+     "basis": "图像覆盖页面 80% 以上，且图像范围内可提取文字不超过 10 个"
+    }
+   ]
+  },
+  {
+   "id": "scan-text-layer",
+   "expect": "scanWithTextLayer",
+   "pageType": "scanWithTextLayer",
+   "basis": "整页图像 + 不可见文字层",
+   "counts": {
+    "icon": 0,
+    "imageTextOverlap": 0,
+    "picture": 0,
+    "scanCandidate": 1,
+    "text": 0
+   },
+   "regions": [
+    {
+     "type": "scanCandidate",
+     "rect": [
+      0,
+      0,
+      600,
+      800
+     ],
+     "basis": "整页图像上叠有不可见文字层（文字渲染模式 3），符合已做文字层的扫描件"
+    }
+   ]
+  },
+  {
+   "id": "mixed",
+   "expect": "mixed",
+   "pageType": "mixed",
+   "basis": "局部图片与文字共存",
+   "counts": {
+    "icon": 0,
+    "imageTextOverlap": 0,
+    "picture": 1,
+    "scanCandidate": 0,
+    "text": 2
+   },
+   "regions": [
+    {
+     "type": "picture",
+     "rect": [
+      60,
+      420,
+      300,
+      580
+     ],
+     "basis": "局部图像，范围内几乎没有文字"
+    },
+    {
+     "type": "text",
+     "rect": [
+      60.948001861572266,
+      737.6240234375,
+      169.54798889160156,
+      748.5919799804688
+     ],
+     "basis": "页面文字层的文字行，范围内无图像"
+    },
+    {
+     "type": "text",
+     "rect": [
+      60.875999450683594,
+      707.4920043945312,
+      198.92398071289062,
+      718.7360229492188
+     ],
+     "basis": "页面文字层的文字行，范围内无图像"
+    }
+   ]
+  },
+  {
+   "id": "picture-only",
+   "expect": "pictureOnly",
+   "pageType": "pictureOnly",
+   "basis": "只有图片，没有文字层",
+   "counts": {
+    "icon": 0,
+    "imageTextOverlap": 0,
+    "picture": 1,
+    "scanCandidate": 0,
+    "text": 0
+   },
+   "regions": [
+    {
+     "type": "picture",
+     "rect": [
+      100,
+      300,
+      400,
+      500
+     ],
+     "basis": "局部图像，范围内几乎没有文字"
+    }
+   ]
+  },
+  {
+   "id": "text-over-image",
+   "expect": "textOverImage",
+   "pageType": "textOverImage",
+   "basis": "整页图像上叠有可见文字",
+   "counts": {
+    "icon": 0,
+    "imageTextOverlap": 1,
+    "picture": 0,
+    "scanCandidate": 0,
+    "text": 3
+   },
+   "regions": [
+    {
+     "type": "imageTextOverlap",
+     "rect": [
+      0,
+      0,
+      600,
+      800
+     ],
+     "basis": "整页图像上同时有可见文字，可能是底图或带文字的扫描页"
+    },
+    {
+     "type": "text",
+     "rect": [
+      80.0479965209961,
+      697.4920043945312,
+      263.22796630859375,
+      708.5919799804688
+     ],
+     "basis": "页面文字层的文字行，与图像范围重叠"
+    },
+    {
+     "type": "text",
+     "rect": [
+      80.0479965209961,
+      667.4920043945312,
+      271.219970703125,
+      678.5919799804688
+     ],
+     "basis": "页面文字层的文字行，与图像范围重叠"
+    },
+    {
+     "type": "text",
+     "rect": [
+      80.0479965209961,
+      637.4920043945312,
+      279.8959655761719,
+      648.5919799804688
+     ],
+     "basis": "页面文字层的文字行，与图像范围重叠"
+    }
+   ]
+  },
+  {
+   "id": "image-text-overlap",
+   "expect": "mixed",
+   "pageType": "mixed",
+   "basis": "局部图片与文字共存",
+   "counts": {
+    "icon": 0,
+    "imageTextOverlap": 1,
+    "picture": 0,
+    "scanCandidate": 0,
+    "text": 2
+   },
+   "regions": [
+    {
+     "type": "imageTextOverlap",
+     "rect": [
+      60,
+      400,
+      360,
+      600
+     ],
+     "basis": "局部图像范围内含 8 个以上文字，图文重叠"
+    },
+    {
+     "type": "text",
+     "rect": [
+      60.959999084472656,
+      737.4920043945312,
+      146.22000122070312,
+      748.5919799804688
+     ],
+     "basis": "页面文字层的文字行，范围内无图像"
+    },
+    {
+     "type": "text",
+     "rect": [
+      70.5999984741211,
+      517.6240234375,
+      208.92398071289062,
+      568.7360229492188
+     ],
+     "basis": "页面文字层的文字行，与图像范围重叠"
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "name": "coordinates",
+   "evidence": {
+    "picture": [
+     60,
+     420,
+     300,
+     580
+    ],
+    "icon": [
+     500,
+     740,
+     524,
+     764
+    ]
+   }
+  },
+  {
+   "name": "hidden-text-layer",
+   "evidence": {
+    "dpi": 1.68,
+    "fullPage": true,
+    "hiddenChars": 58,
+    "inkRatio": 1,
+    "pageAreaRatio": 1,
+    "pixelOK": true,
+    "pixels": [
+     16,
+     16
+    ],
+    "textLayer": "invisible",
+    "visibleChars": 0
+   }
+  },
+  {
+   "name": "overlap",
+   "evidence": {
+    "counts": {
+     "icon": 0,
+     "imageTextOverlap": 1,
+     "picture": 0,
+     "scanCandidate": 0,
+     "text": 2
+    }
+   }
+  },
+  {
+   "name": "render-evidence",
+   "evidence": {
+    "dpi": 4.8,
+    "fullPage": false,
+    "hiddenChars": 0,
+    "inkRatio": 1,
+    "pageAreaRatio": 0.125,
+    "pixelOK": true,
+    "pixels": [
+     16,
+     16
+    ],
+    "visibleChars": 0
+   }
+  },
+  {
+   "name": "no-authorization",
+   "evidence": {
+    "fields": 0,
+    "controls": 0
+   }
+  }
+ ],
+ "summary": {
+  "pages": 8,
+  "checks": 5
+ }
+}

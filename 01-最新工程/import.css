@@ -93,3 +93,13 @@ table{border-collapse:collapse;width:100%;font-size:13px}td{border-bottom:1px so
 .verify table td:first-child{width:28%}
 #empty .scope{font-size:13px;max-width:560px;margin:8px auto}
 .cellstyle input[type=color]{width:36px;max-width:36px;height:26px;padding:1px}
+.mark.movable{cursor:move;touch-action:none}
+.mark .handle{position:absolute;display:block;background:#fff;border:1.5px solid #126ad7;box-sizing:border-box;z-index:5;touch-action:none}
+.mark .h-nw,.mark .h-ne,.mark .h-sw,.mark .h-se{width:10px;height:10px}
+.mark .h-nw{left:0;top:0;cursor:nwse-resize}.mark .h-se{right:0;bottom:0;cursor:nwse-resize}
+.mark .h-ne{right:0;top:0;cursor:nesw-resize}.mark .h-sw{left:0;bottom:0;cursor:nesw-resize}
+.mark .h-n,.mark .h-s{left:10px;right:10px;height:6px;cursor:ns-resize}.mark .h-n{top:0}.mark .h-s{bottom:0}
+.mark .h-e,.mark .h-w{top:10px;bottom:10px;width:6px;cursor:ew-resize}.mark .h-e{right:0}.mark .h-w{left:0}
+.v4 table td{padding:3px 6px}.v4 .st-missing{color:#b3261e;font-weight:600}.v4 .st-filled{color:#00534b}.v4 .st-unreadable,.v4 .st-unsupported{color:#8a5a00}
+.mark.reg-picture{background:#2ea04326;border-color:#2ea043}.mark.reg-scanCandidate{background:#d2992230;border-color:#b07a00}
+.mark.reg-imageTextOverlap{background:#a371f730;border-color:#7a4fd0}.mark.reg-icon{background:#8b949e30;border-color:#6e7781}.mark.reg-text{background:#4176bc12;border-color:#4176bc88}

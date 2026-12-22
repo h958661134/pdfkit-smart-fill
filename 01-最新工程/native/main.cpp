@@ -15,6 +15,8 @@
 #include <cmath>
 #include <algorithm>
 #include <vector>
+#include <cctype>
+#include <cstring>
 #include "pdfkit.h"
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #define STBI_WRITE_NO_STDIO
@@ -103,11 +105,14 @@ struct Writer:FPDF_FILEWRITE{
     Writer(){version=1;WriteBlock=[](FPDF_FILEWRITE*s,const void* p,unsigned long n)->int{
         auto& o=static_cast<Writer*>(s)->out;auto b=(const unsigned char*)p;o.insert(o.end(),b,b+n);return 1;};}
 };
+#include "pdfraw.inc"
 struct Document:FPDF_FORMFILLINFO{
     bool imported=false;int pageIndex=0;string restriction,documentRestriction;
     map<string,map<int,int>> occurrences;bool namesReady=false;
+    const Bytes* source=nullptr;shared_ptr<raw::Doc> rawDoc;string rawWhy;bool rawTried=false;
     FPDF_DOCUMENT d=nullptr;FPDF_FORMHANDLE f=nullptr;FPDF_PAGE p=nullptr;
     Document(const Bytes& bytes):FPDF_FORMFILLINFO{} {
+        source=&bytes;
         d=FPDF_LoadMemDocument64(bytes.data(),bytes.size(),nullptr);check(d,"PDFium 无法打开文档");
         version=1;
         FFI_GetPage=[](FPDF_FORMFILLINFO*s,FPDF_DOCUMENT,int i)->FPDF_PAGE{auto d=static_cast<Document*>(s);return i==d->pageIndex?d->p:nullptr;};

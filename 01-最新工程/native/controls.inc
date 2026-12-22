@@ -6,6 +6,8 @@ bool offerControl(Page& p,const J& w,const string& duplicate,bool protectedArea)
     else if(type==FPDF_FORMFIELD_CHECKBOX&&w.value("choiceOK",false)&&w.at("controlCount")==1)kind="check";
     else if(type==FPDF_FORMFIELD_COMBOBOX&&w.value("choiceOK",false))kind="combo";
     else return false;
+    // A click or selection on a control with any (or undeterminable) action could trigger it inside PDFium.
+    if(kind!="replace"&&actions::kindOf(w)!="none")return false;
     if(!duplicate.empty()||protectedArea||p.controls.size()>=500)return false;
     auto b=box(w.at("rect"));
     J test=w;test["fieldType"]=FPDF_FORMFIELD_TEXTFIELD;test["valueState"]="empty";

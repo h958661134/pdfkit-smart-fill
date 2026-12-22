@@ -40,8 +40,10 @@ string annotText(FPDF_ANNOTATION a,FPDF_FORMHANDLE f,int type,bool* ok=nullptr){
     s.resize(len/2-1);if(s.find(L'\0')!=wstring::npos)return {};
     if(ok)*ok=true;return utf8(s);
 }
+#include "validate.inc"
 #include "widget.inc"
 #include "choice.inc"
+#include "action.inc"
 void readGlyphs(Page& a,FPDF_PAGE p){
     auto tp=FPDFText_LoadPage(p);check(tp,"文字层读取失败");
     int count=FPDFText_CountChars(tp);check(count>=0&&count<=30000,"字符数量超限");
@@ -111,12 +113,14 @@ Page extract(Document& doc,int idx){
     for(auto k:{"glyphs","runs","styles","widgets","shapes","annotations","segments"})raw[k]=J::array();
     readGlyphs(a,p);paths(a,p);
     set<string> names;
+    actions::PageView rawView;
+    if(doc.imported)rawView=actions::view(doc,idx);
     for(int i=0;i<FPDFPage_GetAnnotCount(p);i++){
         auto an=FPDFPage_GetAnnot(p,i);if(!an)continue;
         FS_RECTF r{};FPDFAnnot_GetRect(an,&r);Box b{r.left,r.bottom,r.right,r.top};
         if(doc.f&&FPDFAnnot_GetSubtype(an)==FPDF_ANNOT_WIDGET){
             auto widget=readWidget(an,doc.f,i,true);
-            if(doc.imported)readChoice(widget,doc.f,an);
+            if(doc.imported){readChoice(widget,doc.f,an);widget["action"]=actions::read(rawView,i,an,r);}
             if(!doc.imported)check(widget["valueState"]!="error"&&widget["name"]!=""&&names.insert(widget["name"].get<string>()).second,"控件信息异常或名称重复");
             raw["widgets"].push_back(std::move(widget));
         }else{

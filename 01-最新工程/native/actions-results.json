@@ -1,0 +1,288 @@
+{
+ "item": "A010",
+ "cases": [
+  {
+   "id": "submit-direct",
+   "caption": "Reset",
+   "expect": "submit",
+   "kind": "submit",
+   "types": [
+    "SubmitForm"
+   ],
+   "notes": []
+  },
+  {
+   "id": "reset-direct",
+   "caption": "Submit",
+   "expect": "reset",
+   "kind": "reset",
+   "types": [
+    "ResetForm"
+   ],
+   "notes": []
+  },
+  {
+   "id": "none",
+   "caption": "Click",
+   "expect": "none",
+   "kind": "none",
+   "types": [],
+   "notes": []
+  },
+  {
+   "id": "indirect-action",
+   "caption": "OK",
+   "expect": "submit",
+   "kind": "submit",
+   "types": [
+    "SubmitForm"
+   ],
+   "notes": []
+  },
+  {
+   "id": "aa-direct",
+   "caption": "Go",
+   "expect": "submit",
+   "kind": "submit",
+   "types": [
+    "SubmitForm"
+   ],
+   "notes": []
+  },
+  {
+   "id": "aa-indirect",
+   "caption": "Go",
+   "expect": "reset",
+   "kind": "reset",
+   "types": [
+    "ResetForm"
+   ],
+   "notes": []
+  },
+  {
+   "id": "aa-action-indirect",
+   "caption": "Go",
+   "expect": "submit",
+   "kind": "submit",
+   "types": [
+    "SubmitForm"
+   ],
+   "notes": []
+  },
+  {
+   "id": "javascript",
+   "caption": "Run",
+   "expect": "other",
+   "kind": "other",
+   "types": [
+    "JavaScript"
+   ],
+   "notes": []
+  },
+  {
+   "id": "uri",
+   "caption": "Open",
+   "expect": "other",
+   "kind": "other",
+   "types": [
+    "URI"
+   ],
+   "notes": []
+  },
+  {
+   "id": "goto",
+   "caption": "Next",
+   "expect": "other",
+   "kind": "other",
+   "types": [
+    "GoTo"
+   ],
+   "notes": []
+  },
+  {
+   "id": "hide",
+   "caption": "Hide",
+   "expect": "other",
+   "kind": "other",
+   "types": [
+    "Hide"
+   ],
+   "notes": []
+  },
+  {
+   "id": "import-data",
+   "caption": "Load",
+   "expect": "other",
+   "kind": "other",
+   "types": [
+    "ImportData"
+   ],
+   "notes": []
+  },
+  {
+   "id": "unknown-name",
+   "caption": "Odd",
+   "expect": "unknown",
+   "kind": "unknown",
+   "types": [],
+   "notes": [
+    "动作类型不在标准列表"
+   ]
+  },
+  {
+   "id": "missing-s",
+   "caption": "NoS",
+   "expect": "unknown",
+   "kind": "unknown",
+   "types": [],
+   "notes": [
+    "动作缺少可读的类型名"
+   ]
+  },
+  {
+   "id": "string-s",
+   "caption": "StrS",
+   "expect": "unknown",
+   "kind": "unknown",
+   "types": [],
+   "notes": [
+    "动作缺少可读的类型名"
+   ]
+  },
+  {
+   "id": "number-a",
+   "caption": "NumA",
+   "expect": "unknown",
+   "kind": "unknown",
+   "types": [],
+   "notes": [
+    "动作项存在但不是字典"
+   ]
+  },
+  {
+   "id": "indirect-name-s",
+   "caption": "RefS",
+   "expect": "either",
+   "kind": "submit",
+   "types": [
+    "SubmitForm"
+   ],
+   "notes": []
+  },
+  {
+   "id": "next-chain",
+   "caption": "Chain",
+   "expect": "submit",
+   "kind": "submit",
+   "types": [
+    "Named",
+    "SubmitForm"
+   ],
+   "notes": []
+  },
+  {
+   "id": "next-array",
+   "caption": "ChainArr",
+   "expect": "submit",
+   "kind": "submit",
+   "types": [
+    "Named",
+    "SubmitForm"
+   ],
+   "notes": []
+  },
+  {
+   "id": "next-loop",
+   "caption": "Loop",
+   "expect": "unknown",
+   "kind": "unknown",
+   "types": [
+    "Named"
+   ],
+   "notes": [
+    "动作链出现循环"
+   ]
+  },
+  {
+   "id": "parent-aa",
+   "caption": "Kid",
+   "expect": "submit",
+   "kind": "submit",
+   "types": [
+    "SubmitForm"
+   ],
+   "notes": []
+  },
+  {
+   "id": "parent-plain",
+   "caption": "Kid2",
+   "expect": "none",
+   "kind": "none",
+   "types": [],
+   "notes": []
+  },
+  {
+   "id": "nonstandard-key",
+   "caption": "Hidden",
+   "expect": "none",
+   "kind": "none",
+   "types": [],
+   "notes": []
+  }
+ ],
+ "checks": [
+  {
+   "name": "misleading-title",
+   "evidence": {
+    "resetNamedIsSubmit": true,
+    "submitNamedIsReset": true
+   }
+  },
+  {
+   "name": "unknown-never-none",
+   "evidence": {
+    "ids": [
+     "unknown-name",
+     "missing-s",
+     "string-s",
+     "number-a",
+     "next-loop"
+    ]
+   }
+  },
+  {
+   "name": "no-leak",
+   "evidence": {
+    "checkedStrings": 5
+   }
+  },
+  {
+   "name": "checkbox-gate",
+   "evidence": {
+    "riskyOffered": false,
+    "safeOffered": true,
+    "lock": "非文本控件 · Risky · 重置表单动作"
+   }
+  },
+  {
+   "name": "xref-objstm",
+   "evidence": {
+    "kind": "submit",
+    "reader": "C++ 静态读取 + PDFium 键核对"
+   }
+  },
+  {
+   "name": "damaged-xref",
+   "evidence": {
+    "kind": "unknown",
+    "notes": [
+     "文件结构无法静态解析：需要整数"
+    ]
+   }
+  }
+ ],
+ "summary": {
+  "cases": 23,
+  "checks": 6
+ }
+}

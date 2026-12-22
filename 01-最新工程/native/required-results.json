@@ -1,0 +1,77 @@
+{
+ "item": "A023",
+ "checks": [
+  {
+   "name": "typed-props",
+   "evidence": {
+    "ReqMulti": {
+     "kind": "text",
+     "multiline": true,
+     "readable": true,
+     "required": true
+    },
+    "ReqCheckOff": {
+     "kind": "check",
+     "multiline": null,
+     "readable": true,
+     "required": true
+    }
+   }
+  },
+  {
+   "name": "states",
+   "evidence": {
+    "ReqEmpty": "missing",
+    "ReqFilled": "filled",
+    "ReqMulti": "missing",
+    "OptMulti": "optional",
+    "ReqCheckOff": "missing",
+    "ReqCheckOn": "filled",
+    "ReqCombo": "missing",
+    "ReqRadio": "unsupported",
+    "ReqButton": "notApplicable"
+   }
+  },
+  {
+   "name": "scope",
+   "evidence": {
+    "analysed": [
+     0
+    ],
+    "unanalysed": 1,
+    "complete": false
+   }
+  },
+  {
+   "name": "after-edits-draft",
+   "evidence": {
+    "missingRequired": 1,
+    "saved": true,
+    "afterStates": {
+     "ReqEmpty": "filled",
+     "ReqFilled": "filled",
+     "ReqMulti": "missing",
+     "OptMulti": "optional",
+     "ReqCheckOff": "filled",
+     "ReqCheckOn": "filled",
+     "ReqCombo": "filled",
+     "ReqRadio": "unsupported",
+     "ReqButton": "notApplicable"
+    }
+   }
+  },
+  {
+   "name": "reopened",
+   "evidence": {
+    "missingRequired": 1
+   }
+  },
+  {
+   "name": "capacity-guard-kept",
+   "evidence": {}
+  }
+ ],
+ "summary": {
+  "checks": 6
+ }
+}

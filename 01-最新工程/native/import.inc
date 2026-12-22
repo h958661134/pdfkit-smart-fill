@@ -116,6 +116,7 @@ string policy(Page& p,Document& doc){
     return "";
 }
 #include "controls.inc"
+#include "regions.inc"
 void analyse(Page& p,Document& doc,const Raster& img){
     vector<Box> blocked;
     if(!p.raw["widgets"].empty())indexNames(doc);
@@ -146,7 +147,7 @@ void analyse(Page& p,Document& doc,const Raster& img){
         if(code.empty()&&occupied(p,b))code="occupied";
         w["reasonCode"]=code;w["duplicate"]=duplicate;
         if(!code.empty()&&offerControl(p,w,duplicate,reserved(name)||reserved(alt)||reserved(ctx.label)||reserved(ctx.role)))continue;
-        if(!code.empty()){p.lock(b,widgetMessage(code)+" · "+name);p.locks.back()["reasonCode"]=code;continue;}
+        if(!code.empty()){p.lock(b,widgetMessage(code)+" · "+name+actions::suffix(w));p.locks.back()["reasonCode"]=code;continue;}
         string key=keyOf(ctx.label,ctx.role),fallback=keyOf(name,ctx.role);
         if(fallback.empty())fallback=keyOf(alt,ctx.role);
         if(key.empty()){key=fallback;if(!fallback.empty()||ctx.label.empty()){ctx.label=alt.empty()?name:alt;ctx.evidence={};}}
@@ -255,7 +256,8 @@ void manual(Page& p,const Raster& img,const J& list){
         auto& coords=v.at("rect");check(coords.is_array()&&coords.size()==4,"选择框无效");
         auto b=box(coords);string id=v.at("id");
         check(id.find("m"+to_string(p.index)+"_")==0&&id.size()<50&&ids.insert(id).second,"补填标识无效");
-        check(valid(p,b),"补填范围太小或超过页面");
+        check(valid(p,b)&&b.r-b.l>=12&&b.t-b.b>=10,"补填范围太小或超过页面");
+        for(auto& other:p.fields)if(other["method"]=="manual")check(!b.hits(box(other["rect"])),"补填框之间不能重叠：同一位置有多份内容，请取消重复输入");
         for(auto& w:p.raw["widgets"])check(!b.hits(box(w["rect"])),"不能覆盖控件，请在蓝框输入");
         for(auto& w:p.locks)check(!b.hits(box(w["rect"])),"不能在保护区域补填");
         auto ctx=context(p,b);check(!reserved(ctx.label)&&!reserved(ctx.role),"不能在审批、合计或签署区域补填");
@@ -276,11 +278,15 @@ J importPDF(const J& q,const Bytes& in){
         if(why.empty())analyse(p,doc,img);
         result["controls"]=p.controls;result["fields"]=p.fields;result["targets"]=p.locks;result["raw"]=p.raw;result["grid"]=p.grid;
         result["blocked"]=why;result["image"]=img.png();
+        result["regions"]=regions::classify(p,doc.p,img);
+        J one=J::object();one[to_string(index)]=validate::page(p.raw["widgets"],index);
+        result["validation"]=validate::summary(one,total,false);
         return result;
     }
     check(q.at("sourceHash")==q.at("hash"),"文档已改变，请重新分析");
     const auto& plans=q.at("plans");
     check(plans.is_array()&&!plans.empty()&&plans.size()<=size_t(total),"提交页数错误");
+    const bool dry=q.value("dryRun",false);
     J writes=J::array();wstring chars;map<int,Page> pages;set<string> widgetNames;
     auto style=q.value("style",J::object());check(style.is_object(),"样式无效");style.erase("lab");validateFormat(style);size_t pixels=0;
     for(auto& plan:plans){
@@ -288,7 +294,7 @@ J importPDF(const J& q,const Bytes& in){
         doc.page(i);auto p=extract(doc,i);Raster img(doc.p,doc.f);
         auto why=policy(p,doc);check(why.empty(),why);analyse(p,doc,img);
         manual(p,img,plan.value("manual",J::array()));
-        auto edits=plan.at("edits");check(edits.is_object()&&!edits.empty(),"本页没有填写内容");
+        auto edits=plan.at("edits");check(edits.is_object()&&(dry||!edits.empty()),"本页没有填写内容");
         for(auto& c:p.controls)p.fields.push_back(c);
         auto formats=plan.value("styles",J::object());check(formats.is_object(),"逐格样式无效");
         vector<Box> used;
@@ -347,6 +353,11 @@ J importPDF(const J& q,const Bytes& in){
         }
         if(changed)check(FPDFPage_GenerateContent(doc.p),"页面更新失败");
     }
+    if(dry){
+        if(font)FPDFFont_Close(font);
+        J ids=J::array();for(auto& [i,p]:pages)for(auto& f:p.fields)if(f["method"]=="manual")ids.push_back(f["id"]);
+        return {{"engine","PDFium + C++17"},{"llmCalls",0},{"dryRun",true},{"ok",true},{"frames",ids},{"checked",writes.size()},{"saved",false}};
+    }
     auto bytes=doc.save();if(font)FPDFFont_Close(font);
     Document before(in),after(bytes);before.init(true);after.init(true);
     check(FPDF_GetPageCount(after.d)==total&&FPDF_GetFormType(after.d)==FPDF_GetFormType(doc.d),"副本结构变化");
@@ -356,6 +367,16 @@ J importPDF(const J& q,const Bytes& in){
         verify(p,after,writes,a,b,checks,false);
         if(i==index)result["image"]=b.png();
     }
+    J validated=J::object();
+    for(auto& [i,p]:pages){
+        map<int,J> edited;
+        for(auto& w:writes)if(w["page"]==i&&w["method"]=="widget"){
+            bool filled=w.contains("checked")?w["checked"]==true:w.contains("selectedIndex")?true:!w.value("text",string()).empty();
+            edited[w.at("widgetIndex").get<int>()]={{"filled",filled}};
+        }
+        validated[to_string(i)]=validate::page(p.raw["widgets"],i,&edited);
+    }
+    result["validation"]=validate::summary(validated,total,true);
     result["pdf"]=enc(bytes);result["writes"]=writes;result["checks"]=checks;
     return result;
 }

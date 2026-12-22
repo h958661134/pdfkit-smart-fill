@@ -1,0 +1,142 @@
+{
+  "browser": "msedge.exe",
+  "steps": [
+    {
+      "step": "A010/A023 cards: 4 required missing, 4 widgets with actions, risky checkbox not offered",
+      "controls": [
+        "Dept",
+        "Agree",
+        "City"
+      ],
+      "summaries": [
+        "必填与多行 · 本页必填 4，缺失 4",
+        "按钮动作 · 4 个控件带动作",
+        "页面类型 · 纯文字页"
+      ]
+    },
+    {
+      "step": "live validation: Name typed 4→3, cleared 3→4; check/combo count only when confirmed, withdraw and clear restore; focus and draft kept",
+      "summary": "必填与多行 · 本页必填 4，缺失 3"
+    },
+    {
+      "step": "P017 layer: page 2 picture+icon+text, page 3 and 4 scan candidates",
+      "p2": [
+        "picture",
+        "icon",
+        "text",
+        "text"
+      ],
+      "p3": [
+        "scanCandidate"
+      ],
+      "p4": [
+        "scanCandidate"
+      ],
+      "summary": "页面类型 · 扫描页（含不可见文字层）"
+    },
+    {
+      "step": "manual frame drawn",
+      "rect": {
+        "x0": 79.9998,
+        "x1": 259.9998,
+        "yTop": 240,
+        "yBottom": 200
+      }
+    },
+    {
+      "step": "draft copy with missing required fields is still generated",
+      "notice": "验证通过 · 1 页写入 2 项（控件 0、图片 0、多行文字 0），区域外变化 0 像素。提交页仍有 3 个必填项缺失，这是草稿副本；未分析页的必填项未检查。可保存副本。"
+    },
+    {
+      "step": "drag at 100% moves the frame and invalidates the old copy",
+      "before": {
+        "x0": 79.9998,
+        "x1": 259.9998,
+        "yTop": 240,
+        "yBottom": 200
+      },
+      "after": {
+        "x0": 118.30019999999999,
+        "x1": 298.3002,
+        "yTop": 259.14959999999996,
+        "yBottom": 219.14959999999996
+      }
+    },
+    {
+      "step": "east handle resizes the frame",
+      "before": {
+        "x0": 118.30019999999999,
+        "x1": 298.3002,
+        "yTop": 259.14959999999996,
+        "yBottom": 219.14959999999996
+      },
+      "after": {
+        "x0": 118.30019999999999,
+        "x1": 323.8302,
+        "yTop": 259.14959999999996,
+        "yBottom": 219.14959999999996
+      }
+    },
+    {
+      "step": "drag after zoom keeps correct pt coordinates",
+      "zoomScale": 0.45592705167173253,
+      "before": {
+        "x0": 118.30019999999999,
+        "x1": 323.8302,
+        "yTop": 259.14959999999996,
+        "yBottom": 219.14959999999996
+      },
+      "after": {
+        "x0": 95.5002,
+        "x1": 301.03020000000004,
+        "yTop": 240.90959999999995,
+        "yBottom": 200.90959999999995
+      }
+    },
+    {
+      "step": "page switch preserves frame rectangle and text",
+      "rect": {
+        "x0": 95.5002,
+        "x1": 301.03020000000004,
+        "yTop": 240.90959999999995,
+        "yBottom": 200.90959999999995
+      }
+    },
+    {
+      "step": "drag onto a control is refused and rolled back",
+      "notice": "已还原：与保护区重叠。"
+    },
+    {
+      "step": "overlap between manual frames is refused and rolled back",
+      "notice": "已还原：与其他补填框重叠。"
+    },
+    {
+      "step": "content capacity re-validated by C++, shrink rolled back",
+      "notice": "已还原：文字在允许字号内放不下，请缩短内容",
+      "widthBefore": 205.53000000000003,
+      "widthAfter": 205.53000000000003
+    },
+    {
+      "step": "native/detected frames cannot be dragged",
+      "class": "mark done"
+    },
+    {
+      "step": "saved copy reopened: text sits inside the moved frame; required state matches",
+      "runRect": [
+        98.0719985961914,
+        216.0019989013672,
+        154.13600158691406,
+        225.8179931640625
+      ],
+      "frame": {
+        "x0": 95.5002,
+        "x1": 301.03020000000004,
+        "yTop": 240.90959999999995,
+        "yBottom": 200.90959999999995
+      },
+      "missingRequired": 3
+    }
+  ],
+  "browserErrors": 0,
+  "modelCalls": 0
+}

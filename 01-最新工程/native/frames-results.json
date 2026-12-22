@@ -1,0 +1,104 @@
+{
+ "item": "P055",
+ "checks": [
+  {
+   "name": "dry-run-validates-without-output",
+   "evidence": {
+    "frames": [
+     "m0_1"
+    ],
+    "checked": 1
+   }
+  },
+  {
+   "name": "legal-move-and-resize",
+   "evidence": {}
+  },
+  {
+   "name": "onto-control",
+   "evidence": {
+    "rejected": "/不能覆盖控件|保护区/"
+   }
+  },
+  {
+   "name": "onto-body-text",
+   "evidence": {
+    "rejected": "/有文字|边线|图案|保护区|控件/"
+   }
+  },
+  {
+   "name": "below-min-size",
+   "evidence": {
+    "rejected": "/太小/"
+   }
+  },
+  {
+   "name": "outside-page",
+   "evidence": {
+    "rejected": "/太小|超过页面/"
+   }
+  },
+  {
+   "name": "frame-overlap",
+   "evidence": {
+    "rejected": "/重叠/"
+   }
+  },
+  {
+   "name": "capacity",
+   "evidence": {
+    "rejected": "/放不下|容量/"
+   }
+  },
+  {
+   "name": "native-id-as-manual",
+   "evidence": {
+    "rejected": "/补填标识无效/"
+   }
+  },
+  {
+   "name": "wrong-page-prefix",
+   "evidence": {
+    "rejected": "/补填标识无效/"
+   }
+  },
+  {
+   "name": "native-rect-from-analysis",
+   "evidence": {
+    "id": "p0_w0",
+    "rect": [
+     200,
+     720,
+     420,
+     742
+    ]
+   }
+  },
+  {
+   "name": "write-result-unchanged-after-dry-run",
+   "evidence": {
+    "writes": 1
+   }
+  },
+  {
+   "name": "written-inside-moved-frame",
+   "evidence": {
+    "frame": [
+     300,
+     150,
+     520,
+     190
+    ],
+    "run": [
+     302.572021484375,
+     165.09201049804688,
+     335.32000732421875,
+     174.9080047607422
+    ]
+   }
+  }
+ ],
+ "summary": {
+  "checks": 13
+ }
+}

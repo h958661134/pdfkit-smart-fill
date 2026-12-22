@@ -17,10 +17,11 @@ J readWidget(FPDF_ANNOTATION a,FPDF_FORMHANDLE f,int index,bool readValue){
             }
         }
     }
-    return {{"name",name},{"nameOK",nameOK},{"alternate",annotText(a,f,3)},
+    J out={{"name",name},{"nameOK",nameOK},{"alternate",annotText(a,f,3)},
         {"value",value},{"valueState",state},{"rectOK",rectOK},{"rect",Box{r.left,r.bottom,r.right,r.top}.json()},
         {"fieldType",type},{"fieldFlags",FPDFAnnot_GetFormFieldFlags(f,a)},
         {"annotationFlags",FPDFAnnot_GetFlags(a)},{"fontSize",size},{"index",index}};
+    validate::props(out);return out;
 }
 string widgetReason(const J& w,double width,double height){
     int type=w.at("fieldType"),flags=w.at("fieldFlags"),ann=w.at("annotationFlags");
