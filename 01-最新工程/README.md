@@ -1,6 +1,6 @@
 ﻿# PDFKit 智能填表实验室 · C++17 通用导入版
 
-**v0.2.0**　[能力清单](http://127.0.0.1:18766/brief.html) · [47 项能力与限制](../02-预研文档/识别与编辑能力总表.md) · [C++ 探测接口与性能](../02-预研文档/AcroForm快速探测.md) · [版本差异](../CHANGELOG.md)
+**v0.3.0**　[能力清单](http://127.0.0.1:18766/brief.html) · [55 项能力与限制](../02-预研文档/识别与编辑能力总表.md) · [C++ 探测接口与性能](../02-预研文档/AcroForm快速探测.md) · [版本差异](../CHANGELOG.md)
 
 **自选文件**　启动后打开 [导入工作台](http://127.0.0.1:18766/import.html) 或从样张库左下角进入。拖入 PDF → 查看识别依据 → 填写资料 → 自动填写本页 → 手动补填 → 生成并验证 → 保存 PDF。详见 [自选文件能力表](../02-预研文档/自选PDF识别与编辑.md)。
 
@@ -12,6 +12,7 @@
 
 | 入口 | 建议操作 |
 |---|---|
+| [v0.3.0 合成演示](http://127.0.0.1:18766/import.html#demo) | 点工作台右上角「合成演示样例」。逐项确认复选框、下拉框、已有文本值，并试多行换行、本机图片和单格样式。详见 [v0.3.0 开发验证](../02-预研文档/v0.3.0开发验证.md) |
 | [快速判断](http://127.0.0.1:18766/import.html) | 点「仅探测 AcroForm」选择文件，单独读取控件。正常打开可看本页、全文及首候选页 |
 | [样张库](http://127.0.0.1:18766/) | 选样张 → 识别区域 → 展开实现过程 → 一键填写 → 前后对照 → 保存副本 |
 | [并列登记](http://127.0.0.1:18766/#employee/process) | 对照姓名、年龄、编号与审批区，取消勾选部分资料再填。切换前请保存 |
@@ -32,6 +33,7 @@
 | [server.cjs](server.cjs) · [sources.js](sources.js) | 本机服务、样张路由、摘要和示例记录，用户选资料与浏览器展示。内网 SDK 不需要 Node 服务 |
 | [导入实现](native/import.inc) · [界面](import.js) · [导入测试](native/import-test.cjs) | 导入与样张分开，按页面证据识别，草稿仅在本机。详见 [回归记录](native/import-results.json) |
 | [测试](native/test.cjs) · [最近验收](native/verification.json) | 测试才读取预期表。浏览器逐项演示记录与 CLI 回归分开统计 |
+| [choice.inc](native/choice.inc) · [controls.inc](native/controls.inc) · [wrap.inc](native/wrap.inc) · [picture.inc](native/picture.inc) | v0.3.0：复选框与下拉框读取写回、显式确认控件、多行换行与单格样式、等比嵌入图片。测试见 [features-test.cjs](native/features-test.cjs)、[ui-test.cjs](native/ui-test.cjs) |
 | [vendor](vendor/) 与 [示例资料](samples/example-data.json) | PDFium 动态库、中文字体、各自许可证及虚构资料。保持目录结构即可使用，无须旧工程 |
 
 ## 构建和复测
@@ -42,6 +44,11 @@
 .\native\build.ps1
 node native/test.cjs
 node native/import-test.cjs
+node native/widget-test.cjs
+node native/probe-test.cjs
+node native/features-test.cjs   # v0.3.0 八项
+node native/cross-page-test.cjs # 跨页控件复核
+node native/ui-test.cjs         # 需要本机 Edge 或 Chrome，用独立端口，不干扰 18766
 ```
 
 当前 DLL 为 155.0.8057.0，前期核对与 8055 的上游提交相同。公开头文件位于 native/include。字体和 DLL 由宿主在启动时核对摘要。第三方文件含 nlohmann/json、stb_image_write、PDFium 和 Noto Sans SC。预研程序未与内网 PDFKit 链接。页面和历史文档中展示的早期 MuPDF、分类器、模型对照数据不作为当前 C++ 实测。

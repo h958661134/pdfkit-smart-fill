@@ -115,6 +115,7 @@ string policy(Page& p,Document& doc){
         if(s.find(w)!=string::npos)return "检测到禁填或审批限制，本页只读";
     return "";
 }
+#include "controls.inc"
 void analyse(Page& p,Document& doc,const Raster& img){
     vector<Box> blocked;
     if(!p.raw["widgets"].empty())indexNames(doc);
@@ -144,6 +145,7 @@ void analyse(Page& p,Document& doc,const Raster& img){
         if(code.empty()&&(reserved(name)||reserved(alt)||reserved(ctx.label)||reserved(ctx.role)))code="reserved";
         if(code.empty()&&occupied(p,b))code="occupied";
         w["reasonCode"]=code;w["duplicate"]=duplicate;
+        if(!code.empty()&&offerControl(p,w,duplicate,reserved(name)||reserved(alt)||reserved(ctx.label)||reserved(ctx.role)))continue;
         if(!code.empty()){p.lock(b,widgetMessage(code)+" · "+name);p.locks.back()["reasonCode"]=code;continue;}
         string key=keyOf(ctx.label,ctx.role),fallback=keyOf(name,ctx.role);
         if(fallback.empty())fallback=keyOf(alt,ctx.role);
@@ -272,7 +274,7 @@ J importPDF(const J& q,const Bytes& in){
         doc.page(index);Page p=extract(doc,index);Raster img(doc.p,doc.f);
         auto why=policy(p,doc);
         if(why.empty())analyse(p,doc,img);
-        result["fields"]=p.fields;result["targets"]=p.locks;result["raw"]=p.raw;result["grid"]=p.grid;
+        result["controls"]=p.controls;result["fields"]=p.fields;result["targets"]=p.locks;result["raw"]=p.raw;result["grid"]=p.grid;
         result["blocked"]=why;result["image"]=img.png();
         return result;
     }
@@ -280,36 +282,50 @@ J importPDF(const J& q,const Bytes& in){
     const auto& plans=q.at("plans");
     check(plans.is_array()&&!plans.empty()&&plans.size()<=size_t(total),"提交页数错误");
     J writes=J::array();wstring chars;map<int,Page> pages;set<string> widgetNames;
-    auto style=q.value("style",J::object());check(style.is_object(),"样式无效");style.erase("lab");
+    auto style=q.value("style",J::object());check(style.is_object(),"样式无效");style.erase("lab");validateFormat(style);size_t pixels=0;
     for(auto& plan:plans){
         int i=plan.at("page");check(i>=0&&i<total&&!pages.count(i),"提交页码重复或越界");
         doc.page(i);auto p=extract(doc,i);Raster img(doc.p,doc.f);
         auto why=policy(p,doc);check(why.empty(),why);analyse(p,doc,img);
         manual(p,img,plan.value("manual",J::array()));
         auto edits=plan.at("edits");check(edits.is_object()&&!edits.empty(),"本页没有填写内容");
+        for(auto& c:p.controls)p.fields.push_back(c);
+        auto formats=plan.value("styles",J::object());check(formats.is_object(),"逐格样式无效");
         vector<Box> used;
         map<int,map<string,long long>> ledger;
         for(auto f:p.fields){
             string id=f["id"],key=f["key"];
             if(!edits.contains(id))continue;
-            string s=edits.at(id);edits.erase(id);
-            auto t=wide(s);auto b=box(f["rect"]);
+            auto b=box(f["rect"]);
+            for(auto a:used)check(!b.hits(a),"同一位置有多份内容，请取消重复输入");
+            used.push_back(b);
+            if(f["method"]!="widget"&&edits.at(id).is_object()){
+                check(key.empty(),"请在空白图片框或手动画框内插图");
+                queuePicture(f,edits.at(id),pixels);edits.erase(id);writes.push_back(std::move(f));continue;
+            }
+            check(f.contains("control")||edits.at(id).is_string(),"该位置只接受文字内容");
+            string s=f.contains("control")?controlInput(f,edits.at(id)):edits.at(id).get<string>();edits.erase(id);
+            auto t=wide(s);
             check(!t.empty()&&t.size()<=256&&t.find_first_not_of(L" ")!=wstring::npos,"单格限 1–256 个字符");
             for(auto c:t)check(c>=32&&(c<0xd800||c>0xdfff),"仅支持单行文字，暂不支持表情和增补字符");
             if(key=="person.age"||key=="other.age")check(digits(s)&&stoi(s)<=130,"年龄应在 0–130 岁");
             if(key=="records[].qty"||key=="records[].price"||key=="records[].amount")ledger[f["row"].get<int>()][key.substr(10)]=cents(s);
-            for(auto a:used)check(!b.hits(a),"同一位置有多份内容，请取消重复输入");
-            used.push_back(b);
             if(f["method"]=="widget"){
                 for(auto& w:p.raw["widgets"])if(w["index"]==f.at("widgetIndex")){
                     check(widgetNames.insert(w["name"].get<string>()).second,"跨页同名控件需要人工确认");
+                    if(f.contains("checked")||f.contains("selectedIndex"))continue;
                     double width=0,pt=w["fontSize"];if(pt<=0)pt=8;
                     for(auto c:t)width+=c>127?pt:pt*.57;
                     check(width<=b.r-b.l-2&&b.t-b.b>=pt,"控件容量不足，请缩短内容");
                 }
-            }else chars+=t;
+            }else {
+                chars+=t;auto options=style;
+                if(formats.contains(id)){validateFormat(formats.at(id));options.update(formats.at(id));formats.erase(id);}
+                f["style"]=options;
+            }
             f["text"]=s;writes.push_back(f);
         }
+        check(formats.empty(),"存在无效或未填写位置的样式");
         check(edits.empty(),"包含未识别、不可写或已失效的字段");
         for(auto& [row,m]:ledger)if(m.size()==3)check((m.at("qty")*m.at("price")+50)/100==m.at("amount"),"明细金额与数量、单价不符");
         check(writes.size()<=2000,"单次填写超过 2000 格");
@@ -326,13 +342,8 @@ J importPDF(const J& q,const Bytes& in){
         doc.page(i);bool changed=false;
         for(auto& w:writes)if(w["page"]==i){
             if(w["method"]=="widget"){
-                auto a=FPDFPage_GetAnnot(doc.p,w["widgetIndex"].get<int>());
-                check(a&&FORM_SetFocusedAnnot(doc.f,a),"原生控件无法聚焦");
-                auto s=wide(w["text"].get<string>());
-                FORM_ReplaceSelection(doc.f,doc.p,reinterpret_cast<FPDF_WIDESTRING>(s.c_str()));
-                check(FORM_ForceToKillFocus(doc.f)&&annotText(a,doc.f,1)==w["text"],"控件值被截断或无法提交");
-                FPDFPage_CloseAnnot(a);
-            }else {place(doc,font,w,style);changed=true;}
+                writeControl(doc,w);
+            }else {if(w.contains("image"))embedPicture(doc,w);else placeStatic(doc,font,w);changed=true;}
         }
         if(changed)check(FPDFPage_GenerateContent(doc.p),"页面更新失败");
     }

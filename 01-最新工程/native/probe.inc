@@ -4,7 +4,9 @@ double elapsedMs(Clock::time_point start){return chrono::duration<double,milli>(
 J scanForms(Document& doc,int current,bool full){
     int pages=FPDF_GetPageCount(doc.d),type=FPDF_GetFormType(doc.d);
     check(current>=0&&current<pages,"无效页码");
-    J out={{"pageCount",pages},{"page",current},{"formType",type},{"scanned",0},
+    // Scope is part of the contract: only empty native text fields count as candidates.
+    // Checkboxes, combo boxes, filled values and picture frames need the page-level analysis.
+    J out={{"scope","emptyNativeText"},{"pageCount",pages},{"page",current},{"formType",type},{"scanned",0},
            {"status","none"},{"complete",true},{"firstPage",nullptr},{"candidateCount",0},
            {"currentCount",0},{"widgetCount",0},{"byPage",J::object()},
            {"reasons",J::object()},{"types",J::object()}};

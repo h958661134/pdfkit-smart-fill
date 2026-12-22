@@ -5,7 +5,7 @@ void strokeLine(FPDF_PAGE page,float x,float y,float X,float Y,int rgb=0,float w
         FPDFPageObj_SetStrokeColor(path,rgb>>16,(rgb>>8)&255,rgb&255,255)&&FPDFPath_SetDrawMode(path,0,1),"路径创建失败");
     FPDFPage_InsertObject(page,path);
 }
-void place(Document& doc,FPDF_FONT font,J& w,const J& options){
+bool tryPlace(Document& doc,FPDF_FONT font,J& w,const J& options,bool commit){
     auto b=box(w["rect"]);auto s=wide(w["text"].get<string>());
     bool lab=options.value("lab",false);
     auto color=options.value("color",string("#000000"));
@@ -30,13 +30,16 @@ void place(Document& doc,FPDF_FONT font,J& w,const J& options){
         check(FPDFPageObj_SetMatrix(o,&m),"落点无效");
         t=bounds(o);
         if(t.l<b.l+1||t.r>b.r-1||t.b<b.b+(line?4:1)||t.t>b.t-1){FPDFPageObj_Destroy(o);continue;}
+        if(!commit){FPDFPageObj_Destroy(o);return true;}
         FPDFPage_InsertObject(doc.p,o);
         w["pt"]=size;w["bounds"]=t.json();
         if(line)strokeLine(doc.p,t.l,t.b-2,t.r,t.b-2,rgb,1);
-        return;
+        return true;
     }
-    throw runtime_error("文字在允许字号内放不下，请缩短内容");
+    return false;
 }
+#include "wrap.inc"
+#include "picture.inc"
 void fillPage(Document& doc,Page& page,J& writes,FPDF_FONT font,const J& options){
     for(auto& w:writes){
         if(w["page"]!=page.index)continue;
@@ -88,7 +91,14 @@ void verify(Page& p,Document& re,const J& writes,const Raster& before,const Rast
         if(re.f && (!w.contains("method") || w.at("method")=="widget")){
             for(auto& widget:p.raw["widgets"])if(w.contains("widgetIndex")?widget["index"]==w.at("widgetIndex"):widget["name"]==id){
                 auto a=FPDFPage_GetAnnot(re.p,widget["index"].get<int>());
-                check(a,"重开控件失败");t=annotText(a,re.f,1);FPDFPage_CloseAnnot(a);
+                check(a,"重开控件失败");t=verifyControl(re,a,w);FPDFPage_CloseAnnot(a);
+            }
+        }else if(w.contains("imageSize")){
+            verifyPicture(re.p,w);t="[image]";checks["images"][id]=w.at("bounds");
+        }else if(w.contains("parts")){
+            for(const auto& part:w.at("parts")){
+                auto line=readText(re.p,box(part.at("rect")));
+                check(line==part.at("text"),"重开后分行文字不符 "+id);t+=line;
             }
         }else t=readText(re.p,b);
         check(t==w["text"],"重开文字不一致 "+id);

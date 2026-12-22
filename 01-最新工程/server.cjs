@@ -90,6 +90,8 @@ if(require.main===module){
      if(route==='/alive')return send('PDFKitLocal-Import','txt');
      if(route==='/'||route==='/work.html'||route==='/import.html')return send(fs.readFileSync(route==='/'?'show.html':route==='/import.html'?'import.html':'index.html','utf8').replace('__KEY__',token),'html');
      if(route.startsWith('/thumb/')&&ids.includes(route.slice(7)))return send(fs.readFileSync('guide/thumbs/'+route.slice(7)+'.png'),'png');
+     // The v0.3.0 demo is synthesized on request from literals, so no binary fixture has to be tracked.
+     if(route==='/samples/features-demo.pdf')return send(require('./native/features-sample.cjs').sample({demo:true}),'pdf');
      if(root.includes(route.slice(1)))return send(fs.readFileSync(route.slice(1)),route.split('.').pop());
      return send('','txt',404);
     }

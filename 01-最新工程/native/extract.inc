@@ -3,7 +3,7 @@ struct Edge{double x,y,X,Y;};
 struct Cell{Box rect;int r,c,rs,cs;string text;};
 struct Page{
     int index;double width,height;
-    J raw=J::object(),fields=J::array(),locks=J::array(),columns=J::array(),seq=J::array(),grid=J::array();
+    J controls=J::array(),raw=J::object(),fields=J::array(),locks=J::array(),columns=J::array(),seq=J::array(),grid=J::array();
     vector<Glyph> glyphs,runs;
     vector<Edge> lines;
     vector<Box> boxes,colors;
@@ -41,6 +41,7 @@ string annotText(FPDF_ANNOTATION a,FPDF_FORMHANDLE f,int type,bool* ok=nullptr){
     if(ok)*ok=true;return utf8(s);
 }
 #include "widget.inc"
+#include "choice.inc"
 void readGlyphs(Page& a,FPDF_PAGE p){
     auto tp=FPDFText_LoadPage(p);check(tp,"文字层读取失败");
     int count=FPDFText_CountChars(tp);check(count>=0&&count<=30000,"字符数量超限");
@@ -115,6 +116,7 @@ Page extract(Document& doc,int idx){
         FS_RECTF r{};FPDFAnnot_GetRect(an,&r);Box b{r.left,r.bottom,r.right,r.top};
         if(doc.f&&FPDFAnnot_GetSubtype(an)==FPDF_ANNOT_WIDGET){
             auto widget=readWidget(an,doc.f,i,true);
+            if(doc.imported)readChoice(widget,doc.f,an);
             if(!doc.imported)check(widget["valueState"]!="error"&&widget["name"]!=""&&names.insert(widget["name"].get<string>()).second,"控件信息异常或名称重复");
             raw["widgets"].push_back(std::move(widget));
         }else{

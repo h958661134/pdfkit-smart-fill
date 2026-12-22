@@ -11,12 +11,34 @@ const defaults=()=>{const d=new Date(),date=new Date(d-d.getTimezoneOffset()*600
  return {...Object.fromEntries(Object.keys(sources).map((k,i)=>[k,examples[i]||''])),'system.date':date,'system.time':d.toTimeString().slice(0,5),'system.zone':Intl.DateTimeFormat().resolvedOptions().timeZone,'system.language':navigator.language}};
 let profile=defaults(),records='纸张,2,12.30,24.60\n墨水,1,37.00,37.00',sample=true;
 let pdf='',fileName='',hash='',count=0,pg=0,cache=new Map(),out=null,tab='edit',layer='fields',drawing=false,selected='',zoom=100,pick=null;
-const style={size:12,color:'#184f8b',align:'left',bold:false,italic:false,underline:false,fit:true};
+const style={size:12,color:'#184f8b',align:'left',bold:false,italic:false,underline:false,fit:true,wrap:false};
+const kindName={check:'复选框',combo:'下拉框',replace:'已有文本值'};
+// Control choices, per-cell styles and pictures are drafts. They live apart from the analysis JSON
+// so that exporting evidence never carries pictures or pending edits.
+const drafts=new Map(),LIMIT_SIDE=1200,LIMIT_PIXELS=6000000;
+const draft=(i=pg)=>{let d=drafts.get(i);if(!d){d={ctl:{},styles:{},pics:{}};drafts.set(i,d)}return d};
 const page=()=>cache.get(pg);
 const all=p=>p.fields.concat(p.manual);
 const title=f=>(f.section?f.section+' · ':'')+(f.row&&f.key.startsWith('records')?'第 '+f.row+' 行 · ':'')+f.label;
 const filled=p=>Object.entries(p.edits).filter(([,v])=>v.trim());
-const amount=()=>[...cache.values()].reduce((n,p)=>n+filled(p).length,0);
+// A control change exists only when the chosen value really differs from the original state.
+const change=(c,i=pg)=>{
+ const s=draft(i).ctl[c.id];if(!s||s.value===undefined||s.value===null)return null;
+ if(c.control==='replace'){const v=String(s.value).trim();return v&&v!==c.expected?{...s,value:v}:null}
+ return s.value!==c.expected?s:null
+};
+const confirmedChange=(c,i=pg)=>{const s=change(c,i);return s&&s.confirmed?s:null};
+const controls=(p)=>p.controls||[];
+const pictureCount=i=>Object.keys(draft(i).pics).length;
+const pixelsUsed=()=>[...drafts.values()].reduce((n,d)=>n+Object.values(d.pics).reduce((m,x)=>m+x.width*x.height,0),0);
+const amount=()=>[...cache].reduce((n,[i,p])=>n+filled(p).length+controls(p).filter(c=>confirmedChange(c,i)).length+pictureCount(i),0);
+const unconfirmed=()=>[...cache].reduce((n,[i,p])=>n+controls(p).filter(c=>change(c,i)&&!change(c,i).confirmed).length,0);
+const effective=(p,f)=>({...style,...draft(p.page).styles[f.id]});
+const originalText=c=>c.control==='check'?(c.expected?'已勾选':'未勾选')+' · 导出值 '+c.exportValue:
+ c.control==='combo'?(c.expected>=0?'第 '+(c.expected+1)+' 项 · 显示 '+c.options[c.expected].label+' · 提交值 '+c.currentValue:'未选择'):'“'+c.expected+'”';
+const afterText=(c,s)=>c.control==='check'?(s.value?'勾选':'取消勾选'):c.control==='combo'?'选「'+c.options[s.value].label+'」':'改为“'+s.value+'”';
+// Unchanged controls show nothing: PDFium's own page image already draws the original state.
+const markText=(c,s)=>!s?'':c.control==='check'?(s.value?'☑':'☐'):c.control==='combo'?c.options[s.value].label:s.value;
 const info=(s,error=false)=>{const el=$(pdf?'notice':'error');el.textContent=s;el.classList.toggle('error',error)};
 const busy=(s='')=>{$('loading').hidden=!s;$('progress').textContent=s};
 async function call(body){
@@ -33,19 +55,20 @@ function boot(file){
   document.querySelectorAll('link[rel="stylesheet"]').forEach(l=>{if(!l.href.endsWith('import.css'))l.remove()});
   if(!document.querySelector('link[href="/import.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='/import.css';document.head.append(l)}
   document.body.innerHTML= `
-  <nav id="pdfkitImport"><b>PDF<i>Kit</i></b><span>本地 PDF 工作台</span><a href="/">样张库</a><a href="/brief.html" target="_blank">识别与编辑能力</a><a href="/lab.html" target="_blank">网格编辑实验</a><span class="push"></span><small>仅在本机处理 · 无模型调用</small><button id="open" class="primary">＋ 打开 PDF</button><input type="file" id="file" hidden accept="application/pdf,.pdf"></nav>
-  <main id="empty"><div id="drop"><svg width="50" height="52" viewBox="0 0 48 52" fill="none" stroke="#087c71" stroke-width="2"><path d="M8 3h21l10 10v35H8z M29 3v11h10 M15 23h17M15 30h8M15 37h12"/></svg><h1>打开自己的 PDF，试试能填哪些位置</h1><p>拖入文件，或从本机选择。可逐页修改，最后另存副本。</p><button id="choose" class="primary">选择 PDF 文件</button> <button id="quick">仅探测 AcroForm</button><input type="file" hidden id="quickFile" accept="application/pdf,.pdf"><p id="quickResult" role="status"></p><p id="error">支持多页文件 · 最大 50 MB · 请使用可信 PDF</p></div>
+  <nav id="pdfkitImport"><b>PDF<i>Kit</i></b><span>本地 PDF 工作台</span><a href="/">样张库</a><a href="/brief.html" target="_blank">识别与编辑能力</a><a href="/lab.html" target="_blank">网格编辑实验</a><span class="push"></span><small>仅在本机处理 · 无模型调用</small><button id="demo" title="打开内置合成样例，演示复选框、下拉框、替换、换行、图片与单格样式">合成演示样例</button><button id="open" class="primary">＋ 打开 PDF</button><input type="file" id="file" hidden accept="application/pdf,.pdf"></nav>
+  <main id="empty"><div id="drop"><svg width="50" height="52" viewBox="0 0 48 52" fill="none" stroke="#087c71" stroke-width="2"><path d="M8 3h21l10 10v35H8z M29 3v11h10 M15 23h17M15 30h8M15 37h12"/></svg><h1>打开自己的 PDF，试试能填哪些位置</h1><p>拖入文件，或从本机选择。可逐页修改，最后另存副本。</p><button id="choose" class="primary">选择 PDF 文件</button> <button id="quick">仅探测 AcroForm</button> <button id="demo2">打开合成演示样例</button><input type="file" hidden id="quickFile" accept="application/pdf,.pdf"><p id="quickResult" role="status"></p><p class="scope">快速探测只统计「空白原生文本域」。复选框、下拉框、已有文本值和图片位置要打开页面后逐页识别。</p><p id="error">支持多页文件 · 最大 50 MB · 请使用可信 PDF</p></div>
   <div id="intro"><div><b>01　查看识别结果</b><p>检查控件、文字、表线和空格，了解每个位置的识别依据。</p></div><div><b>02　自动或手动填写</b><p>按标签匹配资料，紫框由你确认。漏检和扫描页可以手动画框。</p></div><div><b>03　生成副本</b><p>写入前看草稿，保存前用 PDFium 重新打开，核对文字和区域外变化。</p></div></div></main>
   <main id="desk" hidden><article>
    <div class="bar"><strong id="filename"></strong><span class="push"></span><button id="prev">上一页</button><input id="pageNo" type="number" min="1" aria-label="页码"><span id="pages"></span><button id="next">下一页</button></div>
    <div class="bar"><button id="orig">原件</button><button id="draft" class="on">填写草稿</button><button id="result" disabled>已填副本</button><span class="push"></span><select id="layer" aria-label="分析图层"><option value="fields">填写位置</option><option value="widgets">控件</option><option value="grid">物理格</option><option value="runs">文字</option><option value="glyphs">字框</option><option value="segments">表线</option><option value="shapes">图形</option><option value="annotations">批注</option><option value="none">无标记</option></select>
    <button id="minus">−</button><button id="zoom">100%</button><button id="plus">＋</button></div>
    <div id="viewport"><div id="sheet"><img id="paper" alt="PDFium 页面"><div id="overlay"></div></div></div>
-   <div id="legend"><b style="color:#197dd3">蓝框　可匹配</b><b style="color:#7452ba">紫框　手填</b><b style="color:#008572">绿框　已有草稿</b><b style="color:#a36106">橙框　保护</b></div>
+   <div id="legend"><b style="color:#197dd3">蓝框　可匹配</b><b style="color:#7452ba">紫框　手填</b><b style="color:#008572">绿框　已有草稿</b><b style="color:#a36106">橙框　保护</b><b style="color:#0a7c8c">青框　原生控件（需确认）</b></div>
   </article>
   <aside><div id="summary"></div><div id="probeBar" role="status"></div><div id="tabs"><button data-t="edit">填写编辑</button><button data-t="data">填写资料</button><button data-t="inspect">识别依据</button></div><div id="panel"></div>
   <div id="actions"><div id="notice" role="status"></div><div class="row"><button id="preview" class="primary" disabled>生成并验证副本</button><button id="download" disabled>保存 PDF</button></div></div></aside></main>
   <div id="loading" hidden><b id="progress"></b></div>`;
+  $('demo').onclick=$('demo2').onclick=openDemo;
   $('quick').onclick=()=>$('quickFile').click();
   $('quickFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)checkOnly(f)};
   $('open').onclick=$('choose').onclick=()=>$('file').click();
@@ -64,7 +87,7 @@ function boot(file){
   $('download').onclick=()=>{if(out)save(Uint8Array.from(atob(out.pdf),c=>c.charCodeAt(0)),'application/pdf',fileName.replace(/\.pdf$/i,'')+'-已填写.pdf')};
   window.addEventListener('resize',()=>{if(page())marks()});wireDraw();
  }
- if(file)load(file)
+ if(file)load(file);else if(location.hash==='#demo')openDemo()
 }
 const statusText={none:'没有原生表单，可继续识别静态位置',empty:'有 AcroForm 字典，未找到页面控件',noCandidate:'有控件，无独立空白文本域',protected:'签名或加密限制，仅可预览',xfa:'XFA 表单，仅可预览',unknown:'探测不完整，不能判断是否可填'};
 const reasonText={nonText:'非文本',unreadable:'不可读',readOnly:'只读',valueError:'值异常',missingName:'无字段名',hidden:'隐藏',special:'特殊域',hasValue:'已有值',bounds:'边界异常',reserved:'保护区',sharedPages:'跨页联动',samePage:'同页重名',pageRestricted:'受限页面'};
@@ -82,7 +105,7 @@ function renderProbe(){
   const b=document.createElement('button');b.textContent='去第 '+(r.firstPage+1)+' 页';b.onclick=()=>go(r.firstPage);bar.append(b)
  }
  if(r?.scanned!=null){
-  const sub=document.createElement('small');sub.textContent='已查 '+r.scanned+' 页 · '+r.widgetCount+' 个控件'+(r.cacheHit?' · 命中本机缓存':'')+' · 写入以逐页检查为准';bar.append(sub);
+  const sub=document.createElement('small');sub.textContent='已查 '+r.scanned+' 页 · '+r.widgetCount+' 个控件'+(r.cacheHit?' · 命中本机缓存':'')+' · 仅统计空白原生文本域，复选框/下拉框/已有值以逐页识别为准';bar.append(sub);
  }
 }
 async function probeDocument(bytes,update){
@@ -100,11 +123,36 @@ async function checkOnly(file){
     const reasons=Object.entries(r.reasons||{}).map(([k,v])=>(reasonText[k]||k)+' '+v).join('、');
     el.textContent=file.name+' · '+describe(r,0)+(r.status==='candidate'?'，首个在第 '+(r.firstPage+1)+' 页':'')+
       (r.scanned==null?'':'。已查 '+r.scanned+'/'+r.pageCount+' 页，'+r.widgetCount+' 个控件'+(reasons?'（'+reasons+'）':'')+
-      (r.cacheHit?' · 本机缓存':' · 本次内核 '+r.elapsedMs.toFixed(1)+' ms'))+'。未渲染，填写前仍需打开文件核对。'
+      (r.cacheHit?' · 本机缓存':' · 本次内核 '+r.elapsedMs.toFixed(1)+' ms'))+'。口径：只统计空白原生文本域，不含复选框、下拉框、已有值和图片位置。未渲染，填写前仍需打开文件核对。'
   })
  }catch(e){el.textContent=e.message}finally{$('quick').disabled=false}
 }
 function readPDF(file){return new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>fail(Error('文件读取失败'));r.readAsDataURL(file)})}
+async function openDemo(){
+ try{
+  const r=await fetch('/samples/features-demo.pdf');if(!r.ok)throw Error('演示样例不可用');
+  await load(new File([await r.blob()],'features-demo.pdf',{type:'application/pdf'}));
+ }catch(e){info(e.message,true)}
+}
+// The browser only decodes the picture. PDFKit receives a headerless top-down RGB8 raster on a white
+// background, never a file name, path or URL. Size is capped here and checked again by the native side.
+async function readPicture(file){
+ const head=new Uint8Array(await file.slice(0,8).arrayBuffer());
+ const png=head[0]===0x89&&head[1]===0x50&&head[2]===0x4e&&head[3]===0x47,jpeg=head[0]===0xff&&head[1]===0xd8&&head[2]===0xff;
+ if(!png&&!jpeg)throw Error('仅支持 PNG 或 JPEG 图片');
+ if(!file.size||file.size>20*1024*1024)throw Error('图片应不超过 20 MB');
+ let bmp;try{bmp=await createImageBitmap(file)}catch{throw Error('图片无法解码')}
+ const k=Math.min(1,LIMIT_SIDE/Math.max(bmp.width,bmp.height));
+ const width=Math.max(1,Math.round(bmp.width*k)),height=Math.max(1,Math.round(bmp.height*k));
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+ const g=canvas.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,width,height);g.drawImage(bmp,0,0,width,height);
+ const small=Math.min(1,160/Math.max(width,height)),t=document.createElement('canvas');t.width=Math.max(1,Math.round(width*small));t.height=Math.max(1,Math.round(height*small));
+ t.getContext('2d').drawImage(canvas,0,0,t.width,t.height);bmp.close?.();
+ const px=g.getImageData(0,0,width,height).data,rgb=new Uint8Array(width*height*3);
+ for(let i=0,j=0;i<px.length;i+=4){rgb[j++]=px[i];rgb[j++]=px[i+1];rgb[j++]=px[i+2]}
+ let text='';for(let i=0;i<rgb.length;i+=0x8000)text+=String.fromCharCode.apply(null,rgb.subarray(i,i+0x8000));
+ return {name:file.name,width,height,rgb:btoa(text),thumb:t.toDataURL('image/jpeg',.85)}
+}
 async function load(file){
  if(!file.size||file.size>50*1024*1024)return info('请选择 50 MB 以内的非空 PDF',true);
  if(pdf&&amount()&&!confirm('更换文件将清除当前草稿和副本，继续吗？'))return;
@@ -118,7 +166,7 @@ async function load(file){
     else if(!$('loading').hidden)$('progress').textContent=describe(r,0)+' · 正在识别首页…';
   });
   const p=await call({pdf:bytes,page:0});
-  if(sample&&p.system)for(const k of Object.keys(p.system))profile['system.'+k]=p.system[k];pdf=bytes;hash=p.sourceHash;fileName=file.name;count=p.pageCount;cache=new Map();out=null;
+  if(sample&&p.system)for(const k of Object.keys(p.system))profile['system.'+k]=p.system[k];pdf=bytes;hash=p.sourceHash;fileName=file.name;count=p.pageCount;cache=new Map();drafts.clear();out=null;
   installed=true;summaryResult=pending;
   pg=0;tab='edit';zoom=100;
   $('empty').hidden=true;$('desk').hidden=false;$('filename').textContent=fileName;$('filename').title=fileName;
@@ -168,22 +216,35 @@ function marks(){
    if(rect)mark(rect,'evidence',(x.text||x.name||x.kind||layer+' '+(i+1))+' · '+rect.map(Math.round).join(' / '));
   }return
  }
+ const d=draft(pg),fontPx=pt=>Math.max(8,$('sheet').clientWidth*pt/p.raw.bounds[2])+'px';
  for(const x of p.targets)mark(x.rect,'lock',x.label);
+ for(const c of controls(p)){
+  const s=change(c);
+  const e=mark(c.rect,'ctl '+(s?s.confirmed?'done':'pend':'')+(selected===c.id?' active':''),c.label+' · '+kindName[c.control]+' · 原值 '+originalText(c)+(s?' → '+afterText(c,s)+(s.confirmed?'（已确认）':'（待确认）'):''));
+  e.textContent=markText(c,s);e.dataset.id=c.id;e.style.fontSize=fontPx(c.control==='check'?16:11);
+  e.onclick=()=>{if(drawing)return;selected=c.id;tab='edit';panel();const input=$('c'+c.id);input.focus({preventScroll:true});input.scrollIntoView({block:'nearest'})}
+ }
  for(const f of all(p)){
-  const v=p.edits[f.id]||'';
-  const e=mark(f.rect,(v?'done':f.key?'':'review')+(selected===f.id?' active':''),title(f)+' · '+label[f.method]);
-  e.textContent=v;e.dataset.id=f.id;e.style.fontSize=Math.max(8,$('sheet').clientWidth*(f.method==='widget'?11:style.size)/p.raw.bounds[2])+'px';
-  if(v&&f.method!=='widget'){e.style.color=style.color;e.style.justifyContent=({center:'center',right:'flex-end',left:'flex-start'})[style.align];e.style.fontWeight=style.bold?700:400;e.style.fontStyle=style.italic?'italic':'normal';e.style.textDecoration=style.underline?'underline':'none'}
+  const v=p.edits[f.id]||'',pic=d.pics[f.id],eff=effective(p,f);
+  const e=mark(f.rect,(v||pic?'done':f.key?'':'review')+(selected===f.id?' active':''),title(f)+' · '+label[f.method]+(pic?' · 图片 '+pic.width+'×'+pic.height:''));
+  e.dataset.id=f.id;e.style.fontSize=fontPx(f.method==='widget'?11:eff.size);
+  if(pic){e.classList.add('pic');e.style.backgroundImage='url('+pic.thumb+')'}
+  else e.textContent=v;
+  if(v&&f.method!=='widget'){
+   e.style.color=eff.color;e.style.justifyContent=({center:'center',right:'flex-end',left:'flex-start'})[eff.align];e.style.fontWeight=eff.bold?700:400;e.style.fontStyle=eff.italic?'italic':'normal';e.style.textDecoration=eff.underline?'underline':'none';
+   if(eff.wrap){e.style.whiteSpace='normal';e.style.lineHeight='1.3';e.style.textAlign=eff.align}
+  }
   e.onclick=()=>{if(drawing)return;selected=f.id;tab='edit';panel();const input=$('v'+f.id);input.focus({preventScroll:true});input.scrollIntoView({block:'nearest'})}
  }
 }
 function actions(){
- const n=amount();$('preview').disabled=!n;$('preview').textContent=n?'生成并验证 · '+n+' 格':'生成并验证副本';
+ const n=amount();$('preview').disabled=!n;$('preview').textContent=n?'生成并验证 · '+n+' 项':'生成并验证副本';
  $('download').disabled=!out;$('result').disabled=!out
 }
 function dirty(){
  out=null;layer='fields';if(mode!=='draft')view('draft');else {marks();$('layer').value='fields'}actions();
- info('全文件草稿 '+amount()+' 格。生成副本后可核对最终排版。')
+ const wait=unconfirmed();
+ info('全文件草稿 '+amount()+' 项。生成副本后可核对最终排版。'+(wait?'另有 '+wait+' 个控件改动尚未确认，不会写入。':''),!!wait)
 }
 const profileVal=(f,rows)=>{
  if(!f.key)return '';
@@ -198,13 +259,102 @@ function auto(){
  let n=0;
  for(const f of p.fields){
   const v=profileVal(f,rows);
-  if(v&&!p.edits[f.id]?.trim()){p.edits[f.id]=v;n++}
+  if(v&&!p.edits[f.id]?.trim()&&!draft().pics[f.id]){p.edits[f.id]=v;n++}
  }
  drawing=false;tab='edit';panel();dirty();info(n?'自动带入 '+n+' 格，保留已有输入。请逐项核对'+(count>1?'，翻页后可继续填写。':'。'):'没有新增内容。请核对填写资料，紫框可点「选资料」，已有输入会保留。')
 }
+function ctlCard(c){
+ const s=draft().ctl[c.id],ch=change(c);let input;
+ if(c.control==='check')input='<select id="c'+c.id+'" aria-label="'+esc(c.label)+'"><option value="">保持不变</option><option value="'+!c.expected+'"'+(s&&s.value===!c.expected?' selected':'')+'>改为'+(c.expected?'未勾选':'已勾选')+'</option></select>';
+ else if(c.control==='combo')input='<select id="c'+c.id+'" aria-label="'+esc(c.label)+'"><option value="">保持不变</option>'+c.options.filter(o=>o.index!==c.expected).map(o=>'<option value="'+o.index+'"'+(s&&s.value===o.index?' selected':'')+'>'+(o.index+1)+'. '+esc(o.label)+'</option>').join('')+'</select>';
+ else input='<input id="c'+c.id+'" maxlength="256" autocomplete="off" aria-label="'+esc(c.label)+'" placeholder="输入新内容替换原值" value="'+esc(s&&s.value!==undefined?s.value:'')+'">';
+ return '<div class="entry ctl-entry" id="e'+c.id+'"><div><strong>'+esc(c.label)+'</strong><small>'+kindName[c.control]+'</small></div><p class="was">原值：'+esc(originalText(c))+(c.control==='combo'?'（下拉项显示文字；提交值在写入后读回）':'')+'</p>'+input+
+  '<label class="confirm"><input type="checkbox" id="k'+c.id+'">我已核对原值，确认写入此项修改</label><div><small class="state"></small><button data-clear="'+c.id+'">清除</button></div></div>'
+}
+function syncCtl(c){
+ const ch=change(c),card=$('e'+c.id),ok=$('k'+c.id);
+ ok.disabled=!ch;ok.checked=!!(ch&&ch.confirmed);
+ card.classList.toggle('ready',!!(ch&&ch.confirmed));card.classList.toggle('wait',!!(ch&&!ch.confirmed));
+ card.querySelector('.state').textContent=ch?(ch.confirmed?'已确认，将写入：'+afterText(c,ch):'待确认：'+afterText(c,ch)+'。勾选确认后才会写入'):'未选择改动，保持原值'
+}
+function wireControl(c){
+ const input=$('c'+c.id),ok=$('k'+c.id);syncCtl(c);
+ const read=()=>{
+  if(c.control==='replace')return input.value;
+  return input.value===''?undefined:c.control==='check'?input.value==='true':Number(input.value)
+ };
+ // Editing a choice always withdraws the confirmation, so the user confirms the final value.
+ input.oninput=input.onchange=()=>{draft().ctl[c.id]={value:read(),confirmed:false};syncCtl(c);dirty()};
+ ok.onchange=()=>{const s=draft().ctl[c.id];if(s&&change(c))s.confirmed=ok.checked;syncCtl(c);dirty()};
+ input.onfocus=()=>{selected=c.id;drawing=false;layer='fields';if(mode!=='draft')view('draft');else marks();
+  document.querySelectorAll('.entry.hot').forEach(v=>v.classList.remove('hot'));$('e'+c.id).classList.add('hot');
+  info(kindName[c.control]+' · 原值 '+originalText(c)+' · 需手动确认后才写入')};
+ $('e'+c.id).querySelector('[data-clear]').onclick=()=>{delete draft().ctl[c.id];input.value='';syncCtl(c);dirty()}
+}
+const cellFlag=[['wrap','自动换行'],['bold','粗体'],['italic','斜体'],['underline','下划线'],['fit','缩小适配']];
+function wireCell(p,f,input){
+ const head=input.parentNode.firstElementChild,d=()=>draft(),extra=document.createElement('div');extra.className='extra';input.after(extra);
+ const tri=(k,text)=>{
+  const cur=d().styles[f.id]?.[k];
+  return '<label>'+text+'<select data-k="'+k+'"><option value="">沿用</option><option value="1"'+(cur===true?' selected':'')+'>开</option><option value="0"'+(cur===false?' selected':'')+'>关</option></select></label>'
+ };
+ const st=d().styles[f.id]||{};
+ const styleBox=document.createElement('div');styleBox.className='cellstyle';styleBox.hidden=true;
+ styleBox.innerHTML='<div class="form">'+
+  '<label>字号<select data-k="size"><option value="">沿用</option>'+[8,9,10,11,12,14,16,18,20,22,24].map(n=>'<option '+(st.size===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
+  '<label>对齐<select data-k="align"><option value="">沿用</option>'+[['left','左'],['center','中'],['right','右']].map(([v,t])=>'<option value="'+v+'"'+(st.align===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
+  cellFlag.map(([k,t])=>tri(k,t)).join('')+
+  '<label>单独颜色<input type="checkbox" data-k="own"'+(st.color?' checked':'')+'><input type="color" data-k="color" value="'+(st.color||style.color)+'"'+(st.color?'':' disabled')+'></label></div><div class="row"><button data-k="reset">恢复沿用全局</button></div>';
+ const refresh=()=>{btn.textContent=d().styles[f.id]?'样式 ●':'样式'};
+ const write=(k,v)=>{
+  const m=d().styles,o={...(m[f.id]||{})};
+  if(v===undefined)delete o[k];else o[k]=v;
+  if(Object.keys(o).length)m[f.id]=o;else delete m[f.id];refresh();dirty()
+ };
+ const btn=document.createElement('button');btn.title='只对这一格覆盖字号、颜色、对齐、换行等样式';head.append(btn);refresh();
+ btn.onclick=()=>{styleBox.hidden=!styleBox.hidden};
+ styleBox.addEventListener('change',e=>{
+  const t=e.target,k=t.dataset.k;if(!k)return;
+  if(k==='size')write(k,t.value?+t.value:undefined);
+  else if(k==='align')write(k,t.value||undefined);
+  else if(k==='own'){const c=styleBox.querySelector('[data-k=color]');c.disabled=!t.checked;write('color',t.checked?c.value:undefined)}
+  else if(k==='color')write(k,t.value);
+  else if(k!=='reset')write(k,t.value===''?undefined:t.value==='1')
+ });
+ styleBox.querySelector('[data-k=reset]').onclick=()=>{delete d().styles[f.id];styleBox.querySelectorAll('select').forEach(s=>s.value='');const o=styleBox.querySelector('[data-k=own]');o.checked=false;styleBox.querySelector('[data-k=color]').disabled=true;refresh();dirty()};
+ extra.append(styleBox);
+ if(f.key)return;
+ // Pictures are only offered where no source key is bound: blank frames and manual frames.
+ const pic=d().pics[f.id],pickBtn=document.createElement('button'),file=document.createElement('input');
+ file.type='file';file.hidden=true;file.accept='image/png,image/jpeg';pickBtn.textContent=pic?'换图片':'图片';pickBtn.title='从本机选择 PNG 或 JPEG，等比嵌入此框';head.append(pickBtn);
+ pickBtn.onclick=()=>file.click();
+ file.onchange=async()=>{
+  const chosen=file.files[0];file.value='';if(!chosen)return;
+  if((p.edits[f.id]||'').trim())return info('该位置已有文字，请先清空文字再插图。',true);
+  busy('正在读取图片并转换为 RGB…');
+  try{
+   const r=await readPicture(chosen),old=d().pics[f.id];
+   if(pixelsUsed()-(old?old.width*old.height:0)+r.width*r.height>LIMIT_PIXELS)throw Error('各页图片累计超过 600 万像素，请移除其他图片或选择较小的图');
+   d().pics[f.id]=r;panel();dirty()
+  }catch(e){info(e.message,true)}finally{busy()}
+ };
+ extra.append(file);
+ if(pic){
+  const row=document.createElement('div');row.className='picrow';
+  const img=document.createElement('img');img.src=pic.thumb;img.alt='所选图片预览';
+  const text=document.createElement('span');text.textContent=pic.name+' · '+pic.width+'×'+pic.height+' · 白底 RGB，等比嵌入';
+  const rm=document.createElement('button');rm.textContent='移除图片';rm.onclick=()=>{delete d().pics[f.id];panel();dirty()};
+  row.append(img,text,rm);extra.append(row)
+ }
+}
+function verifyHTML(){
+ if(!out)return '';
+ const rows=out.report.map(r=>'<tr><td>'+esc(r.label)+'</td><td>'+esc(r.kind)+'</td><td>'+esc(r.result)+'</td></tr>').join('');
+ return '<details class="verify" open><summary>保存后核验 · '+out.report.length+' 项已用 PDFium 重新打开读回</summary><table><tr><td><b>位置</b></td><td><b>类型</b></td><td><b>读回结果</b></td></tr>'+rows+'</table></details>'
+}
 function panel(){
  const p=page(),el=$('panel'),known=p.fields.filter(f=>f.key).length,widgets=p.fields.filter(f=>f.method==='widget').length;
- $('summary').innerHTML='<strong>第 '+(pg+1)+' 页 · 识别 '+p.fields.length+' 个位置</strong><p>原生 '+widgets+'　静态 '+(p.fields.length-widgets)+'　可匹配 '+known+'　保护 '+p.targets.length+'　补填 '+p.manual.length+'</p>';
+ $('summary').innerHTML='<strong>第 '+(pg+1)+' 页 · 识别 '+p.fields.length+' 个位置</strong><p>原生 '+widgets+'　静态 '+(p.fields.length-widgets)+'　可匹配 '+known+'　保护 '+p.targets.length+'　补填 '+p.manual.length+'　需确认控件 '+controls(p).length+'</p>';
  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  el.scrollTop=0;
  if(tab==='data'){
@@ -219,31 +369,40 @@ function panel(){
   const r=p.raw;
   const rows=[['PDFium 原生',r.widgets.length+' 个控件 · '+r.glyphs.length+' 个字符 · '+r.shapes.length+' 个图形 · '+r.segments.length+' 条线段 · '+r.annotations.length+' 个批注'],
     ['C++ 封装','恢复 '+p.grid.length+' 个物理格，识别 '+p.fields.length+' 个可填位置，'+known+' 个有来源键。网格按相邻标签或表头配对，未匹配时保留可手填框。'],
-    ['编辑方式',widgets+' 个文本域保持原生交互。静态和补填位置新增文字对象，可调样式。未开放原文替换、任意合并或拆分。'],
+    ['编辑方式',widgets+' 个文本域保持原生交互。静态和补填位置新增文字对象，可全局或逐格调样式，并可自动换行或等比插入图片。'+controls(p).length+' 个复选框、下拉框或已有文本值只能逐项确认后修改，不会被自动填写。未开放任意合并或拆分。'],
     ['模型能力','本次调用 0 次。'+(!r.glyphs.length?'缺少文字层。扫描图需 OCR，当前可在空白处手动补填。':'角色或版面不明时需要语义或视觉建议，当前由你确认。')],
     ['写后复核',out?'已重开检查 '+out.writes.length+' 格。写入区域外变化 0 像素。':'将复核提交页的文字、控件值及像素差。']];
   el.innerHTML='<table>'+rows.map(([k,v])=>'<tr><td>'+k+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table><h3>本页证据</h3><p>左侧切换图层可查看位置。坐标单位 pt，原点在左下。</p><div class="row"><button id="export">导出本页识别 JSON</button></div><p>导出包含本页原始文字，请在本机妥善保管。</p>'+
-   [['全文件 AcroForm 探测',summaryResult?[summaryResult]:[]],['候选位置与来源',p.fields],['手动补填',p.manual],['保护与跳过',p.targets],['物理格',p.grid],['控件与标志',r.widgets],['文字片段',r.runs],['字号与颜色',r.styles],['本次校验',out?.checks?.pages]].filter(x=>x[1]?.length).map(([k,v])=>'<details><summary>'+k+' · '+v.length+'</summary><pre>'+pretty(v.slice(0,120))+'</pre></details>').join('');
+   [['全文件 AcroForm 探测',summaryResult?[summaryResult]:[]],['候选位置与来源',p.fields],['原生控件（需逐项确认）',p.controls],['手动补填',p.manual],['保护与跳过',p.targets],['物理格',p.grid],['控件与标志',r.widgets],['文字片段',r.runs],['字号与颜色',r.styles],['本次校验',out?.checks?.pages]].filter(x=>x[1]?.length).map(([k,v])=>'<details><summary>'+k+' · '+v.length+'</summary><pre>'+pretty(v.slice(0,120))+'</pre></details>').join('');
+  // Drafts (control choices, picture bytes, cell styles) are stored outside the page, so evidence stays clean.
   $('export').onclick=()=>{const {image,edits,...evidence}=p;save(JSON.stringify(evidence,null,2),'application/json','page-'+(pg+1)+'-识别.json')};return
  }
  if(p.blocked){el.innerHTML='<div class="warn">'+esc(p.blocked)+'</div><p>可以切换图层或查看识别依据。其他可编辑页面的草稿会保留。</p>';return}
- el.innerHTML='<div class="row"><button id="fill" class="primary">自动填写本页</button><button id="draw">＋ 框选补填</button></div><p>'+(sample?'默认使用示例与本机信息。':'当前使用本次会话的资料。')+'在「填写资料」中修改来源。自动填写仅补空项。</p>'+
- (!p.fields.length?'<div class="tip">'+(!p.raw.glyphs.length?'没有可读文字层，未调用 OCR。':'未识别到确定的填写框。')+'点「框选补填」，在页面空白处拖出矩形后输入文字。</div>':'')+
+ el.innerHTML='<div class="row"><button id="fill" class="primary">自动填写本页</button><button id="draw">＋ 框选补填</button></div><p>'+(sample?'默认使用示例与本机信息。':'当前使用本次会话的资料。')+'在「填写资料」中修改来源。自动填写仅补空项，不会改动复选框、下拉框、已有文本值和图片。</p>'+verifyHTML()+
+ (controls(p).length?'<h3>原生控件 · 逐项确认</h3><p>这些位置已有状态。先选择新值，再勾选「确认」才会写入，保存后会重开核对。</p>'+controls(p).map(ctlCard).join(''):'')+
+ (!p.fields.length&&!controls(p).length?'<div class="tip">'+(!p.raw.glyphs.length?'没有可读文字层，未调用 OCR。':'未识别到确定的填写框。')+'点「框选补填」，在页面空白处拖出矩形后输入文字。</div>':'')+
  (p.raw.limited?'<div class="warn">页面对象较多，已限制自动分析，可继续补填。</div>':'')+
  (p.targets.some(t=>t.reasonCode)?'<div class="warn">'+[...new Set(p.targets.filter(t=>t.reasonCode).map(t=>t.label.split(' · ')[0]))].map(esc).join('、')+'。详见「识别依据」。</div>':'')+
- '<details id="styleBox"><summary>静态文字样式 · '+style.size+' pt</summary><p>应用于全文件的静态和补填文字，原生域沿用表单外观。</p><div class="row"><select id="size" aria-label="字号">'+[8,9,10,11,12,14,16,18,20,22,24].map(n=>'<option '+(n===style.size?'selected':'')+'>'+n+'</option>').join('')+'</select><input id="color" type="color" aria-label="文字颜色" value="'+style.color+'"><select id="align" aria-label="对齐">'+['left','center','right'].map((v,i)=>'<option value="'+v+'" '+(v===style.align?'selected':'')+'>'+['左对齐','居中','右对齐'][i]+'</option>').join('')+'</select></div><div class="row">'+['bold','italic','underline','fit'].map((k,i)=>'<label><input id="'+k+'" type="checkbox" '+(style[k]?'checked':'')+'>'+['粗体','斜体','下划线','缩小适配'][i]+'</label>').join('')+'</div></details>'+
+ '<details id="styleBox"><summary>静态文字样式 · '+style.size+' pt</summary><p>应用于全文件的静态和补填文字，原生域沿用表单外观。单格可在各条目的「样式」中单独覆盖。</p><div class="row"><select id="size" aria-label="字号">'+[8,9,10,11,12,14,16,18,20,22,24].map(n=>'<option '+(n===style.size?'selected':'')+'>'+n+'</option>').join('')+'</select><input id="color" type="color" aria-label="文字颜色" value="'+style.color+'"><select id="align" aria-label="对齐">'+['left','center','right'].map((v,i)=>'<option value="'+v+'" '+(v===style.align?'selected':'')+'>'+['左对齐','居中','右对齐'][i]+'</option>').join('')+'</select></div><div class="row">'+['bold','italic','underline','fit','wrap'].map((k,i)=>'<label><input id="'+k+'" type="checkbox" '+(style[k]?'checked':'')+'>'+['粗体','斜体','下划线','缩小适配','自动换行'][i]+'</label>').join('')+'</div></details>'+
  '<div class="row"><button id="clear">清空本页草稿</button><button id="inspectBtn">查看识别依据</button></div>'+
- all(p).map(f=>'<div class="entry" id="e'+f.id+'"><div><strong>'+esc(title(f))+'</strong><small>'+label[f.method]+'</small>'+(f.method==='manual'?'<button data-del="'+f.id+'">移除</button>':'')+'</div><input autocomplete="off" id="v'+f.id+'" aria-label="'+esc(title(f))+'" maxlength="256" placeholder="'+esc(f.key?(sources[f.key]||f.key)+' · 可自动匹配':'待确认 · 手动输入')+'" value="'+esc(p.edits[f.id])+'"></div>').join('');
+ all(p).map(f=>'<div class="entry" id="e'+f.id+'"><div><strong>'+esc(title(f))+'</strong><small>'+label[f.method]+'</small>'+(f.method==='manual'?'<button data-del="'+f.id+'">移除</button>':'')+'</div><input autocomplete="off" id="v'+f.id+'" aria-label="'+esc(title(f))+'" maxlength="256"'+(draft().pics[f.id]?' disabled':'')+' placeholder="'+esc(draft().pics[f.id]?'已选图片，移除图片后可输入文字':f.key?(sources[f.key]||f.key)+' · 可自动匹配':'待确认 · 手动输入')+'" value="'+esc(p.edits[f.id])+'"></div>').join('');
+ for(const c of controls(p))wireControl(c);
  $('fill').onclick=auto;$('fill').disabled=!known;
  $('inspectBtn').onclick=()=>{tab='inspect';panel()};
- $('clear').onclick=()=>{if((filled(p).length||p.manual.length)&&confirm('清空本页输入和手动画框？')){p.edits={};p.manual=[];drawing=false;panel();dirty()}};
+ $('clear').onclick=()=>{
+  const d=draft(),has=filled(p).length||p.manual.length||Object.keys(d.ctl).length||Object.keys(d.pics).length||Object.keys(d.styles).length;
+  if(has&&confirm('清空本页输入、控件选择、图片、单格样式和手动画框？')){p.edits={};p.manual=[];drafts.delete(pg);drawing=false;panel();dirty()}
+ };
  $('draw').onclick=()=>{drawing=!drawing;layer='fields';view('draft');info(drawing?'在空白处按住鼠标拖出矩形。按 Esc 取消。':'已取消框选')};
  for(const k of Object.keys(style))$(k).onchange=()=>{style[k]=$(k).type==='checkbox'?$(k).checked:k==='size'?+$(k).value:$(k).value;el.querySelector('summary').textContent='静态文字样式 · '+style.size+' pt';dirty()};
- el.querySelectorAll('[data-del]').forEach(btn=>btn.onclick=()=>{p.manual=p.manual.filter(f=>f.id!==btn.dataset.del);delete p.edits[btn.dataset.del];panel();dirty()});
+ el.querySelectorAll('[data-del]').forEach(btn=>btn.onclick=()=>{
+  const id=btn.dataset.del,d=draft();p.manual=p.manual.filter(f=>f.id!==id);delete p.edits[id];delete d.pics[id];delete d.styles[id];panel();dirty()
+ });
  for(const f of all(p)){
   const input=$('v'+f.id);
   const source=document.createElement('button');source.textContent='选资料';source.title='为这个位置手动选择一个资料值';
   input.parentNode.firstElementChild.append(source);
+  if(f.method!=='widget')wireCell(p,f,input);
   source.onclick=()=>{
     const old=input.parentNode.querySelector('select');if(old){old.remove();return}
     const sel=document.createElement('select');sel.style.width='100%';sel.style.marginTop='6px';sel.ariaLabel='为此处选择资料';
@@ -268,7 +427,7 @@ function wireDraw(){
  el.onpointerup=e=>{
   if(!pick)return;const b=rect(e),p=page();pick.box.remove();pick=null;
   if(b[2]-b[0]<12||b[3]-b[1]<10)return info('框选区域太小，请按住拖动，给文字留出足够高度。',true);
-  if([...p.targets,...p.raw.widgets,...p.manual,...p.fields.filter(f=>p.edits[f.id])].some(f=>b[0]<f.rect[2]&&b[2]>f.rect[0]&&b[1]<f.rect[3]&&b[3]>f.rect[1]))return info('框选区域与控件、保护区或已填写位置重叠。',true);
+  if([...p.targets,...p.raw.widgets,...p.manual,...p.fields.filter(f=>p.edits[f.id]||draft().pics[f.id]),...controls(p)].some(f=>b[0]<f.rect[2]&&b[2]>f.rect[0]&&b[1]<f.rect[3]&&b[3]>f.rect[1]))return info('框选区域与控件、保护区或已填写位置重叠。',true);
   const f={id:'m'+pg+'_'+Date.now(),rect:b,method:'manual',label:'补填位置 '+(p.manual.length+1),key:'',page:pg};
   p.manual.push(f);drawing=false;selected=f.id;panel();dirty();$('v'+f.id).focus()
  };
@@ -276,19 +435,43 @@ function wireDraw(){
  el.onpointercancel=()=>{pick=null;marks()}
 }
 async function generate(){
- const plans=[];
+ const wait=unconfirmed();
+ if(wait)return info('还有 '+wait+' 个控件改动尚未确认。请在对应条目勾选「确认」，或点「清除」放弃这项改动。',true);
+ const plans=[],expected={},kinds={};
  for(const [page,p] of cache){
-  let edits=Object.fromEntries(filled(p).map(([id,v])=>[id,v.trim()]));
-  if(Object.keys(edits).length)plans.push({page,edits,manual:p.manual.filter(f=>edits[f.id]).map(({id,rect})=>({id,rect}))})
+  const d=draft(page),edits={},styles={};
+  for(const [id,v] of filled(p)){edits[id]=v.trim();expected[id]=v.trim()}
+  for(const c of controls(p)){
+   const s=confirmedChange(c,page);if(!s)continue;
+   edits[c.id]={kind:c.control,expected:c.expected,value:s.value,confirmed:true};
+   expected[c.id]=c.control==='check'?(s.value?c.exportValue:'Off'):c.control==='combo'?c.options[s.value].label:s.value;
+  }
+  for(const [id,pic] of Object.entries(d.pics)){
+   if(edits[id]!==undefined)return info('「'+title(all(p).find(f=>f.id===id)||{label:id,key:''})+'」同时有文字和图片，请保留其中一种。',true);
+   edits[id]={kind:'image',width:pic.width,height:pic.height,rgb:pic.rgb};expected[id]='[image]';
+  }
+  for(const [id,st] of Object.entries(d.styles))if(typeof edits[id]==='string')styles[id]=st;
+  if(!Object.keys(edits).length)continue;
+  const plan={page,edits,manual:p.manual.filter(f=>edits[f.id]!==undefined).map(({id,rect})=>({id,rect}))};
+  if(Object.keys(styles).length)plan.styles=styles;
+  plans.push(plan);
  }
  if(!plans.length)return;
- busy('正在写入副本并逐页核对文字和像素…');
+ busy('正在写入副本并逐页核对文字、控件状态、图片和像素…');
  try{
   const r=await call({pdf,sourceHash:hash,page:pg,plans,style});
-  const expected=Object.assign({},...plans.map(x=>x.edits));
-  if(!r.pdf||Object.keys(expected).length!==r.writes.length||Object.keys(expected).some(id=>expected[id]!==r.checks.reopenedText[id])||r.checks.pdfiumDelta.outsideChangedPixels)throw Error('副本核对失败');
-  out=r;out.shown=r.image||page().image;actions();view('result');
-  info('验证通过 · '+plans.length+' 页写入 '+r.writes.length+' 格，区域外变化 0 像素。可保存完整副本。')
+  const images=Object.keys(expected).filter(id=>expected[id]==='[image]');
+  if(!r.pdf||Object.keys(expected).length!==r.writes.length||Object.keys(expected).some(id=>expected[id]!==r.checks.reopenedText[id])||
+     images.some(id=>!r.checks.images?.[id])||r.checks.pdfiumDelta.outsideChangedPixels)throw Error('副本核对失败');
+  out=r;out.shown=r.image||page().image;
+  out.report=r.writes.map(w=>({label:w.label,
+   kind:w.control?kindName[w.control]:w.imageSize?'图片':w.parts?'多行文字（'+w.lines+' 行）':'文字',
+   result:w.imageSize?'图片 '+w.imageSize.join('×')+'，位置 '+w.bounds.map(x=>Math.round(x)).join('/'):
+    w.control==='combo'?'选中第 '+(w.selectedIndex+1)+' 项，显示「'+r.checks.reopenedText[w.id]+'」，提交值 '+w.submittedValue:
+    w.control==='check'?(w.checked?'已勾选，导出值 '+w.exportValue:'未勾选'):r.checks.reopenedText[w.id]}));
+  actions();view('result');tab='edit';panel();
+  const n={control:r.writes.filter(w=>w.control).length,image:images.length,wrapped:r.writes.filter(w=>w.parts).length};
+  info('验证通过 · '+plans.length+' 页写入 '+r.writes.length+' 项（控件 '+n.control+'、图片 '+n.image+'、多行文字 '+n.wrapped+'），区域外变化 0 像素。可保存完整副本。')
  }catch(e){out=null;actions();view('draft');info('未保存。'+e.message,true)}finally{busy()}
 }
 async function showResult(){

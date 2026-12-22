@@ -1,0 +1,85 @@
+{
+  "browser": "msedge.exe",
+  "steps": [
+    {
+      "step": "demo opens with 4 confirm-only controls",
+      "cards": [
+        "Newsletter",
+        "City",
+        "Reference",
+        "Agree"
+      ]
+    },
+    {
+      "step": "auto fill leaves controls and filled value untouched",
+      "preview": "生成并验证 · 1 项"
+    },
+    {
+      "step": "unconfirmed control change blocks generation",
+      "notice": "还有 2 个控件改动尚未确认。请在对应条目勾选「确认」，或点「清除」放弃这项改动。"
+    },
+    {
+      "step": "check, uncheck, combo and replace all confirmed; editing withdraws confirmation"
+    },
+    {
+      "step": "notes wrapped, photo chosen from a local PNG, cell style set",
+      "picture": "photo.png · 80×40 · 白底 RGB，等比嵌入"
+    },
+    {
+      "step": "generated and re-opened by PDFium",
+      "notice": "验证通过 · 1 页写入 8 项（控件 4、图片 1、多行文字 1），区域外变化 0 像素。可保存完整副本。",
+      "report": [
+        [
+          "Name:",
+          "文字",
+          "林晓"
+        ],
+        [
+          "More:",
+          "文字",
+          "右侧红色粗体"
+        ],
+        [
+          "Photo:",
+          "图片",
+          "图片 80×40，位置 372/234/500/298"
+        ],
+        [
+          "Notes:",
+          "多行文字（3 行）",
+          "Hello wonderful world, 这是一个很长的中文和English混排的备注，需要自动换行 and keep words whole."
+        ],
+        [
+          "Newsletter",
+          "复选框",
+          "已勾选，导出值 Include"
+        ],
+        [
+          "City",
+          "下拉框",
+          "选中第 3 项，显示「Shanghai」，提交值 SH"
+        ],
+        [
+          "Reference",
+          "已有文本值",
+          "界面改写 UI"
+        ],
+        [
+          "Agree",
+          "复选框",
+          "未勾选"
+        ]
+      ]
+    },
+    {
+      "step": "saved copy re-read independently",
+      "Newsletter": true,
+      "City": "SH",
+      "Reference": "界面改写 UI",
+      "Agree": false,
+      "Name": "林晓"
+    }
+  ],
+  "browserErrors": 0,
+  "modelCalls": 0
+}

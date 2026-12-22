@@ -1,0 +1,812 @@
+{
+  "summary": {
+    "cases": 89,
+    "items": {
+      "A021": 3,
+      "A022": 1,
+      "A036": 12,
+      "A038": 12,
+      "A045": 14,
+      "P050": 4,
+      "P052": 19,
+      "P062": 10,
+      "combo": 3,
+      "demo": 1,
+      "guard": 9,
+      "probe": 1
+    },
+    "modelCalls": 0,
+    "hashes": {
+      "base": "180cbb75249c587634fd33d11e2201da173de21573b3f2ba6156f514a63c72be",
+      "on": "55374d547369a624811f0b3239bbf8d500048dc5782b178b9db52ec6bc938f4e",
+      "demo": "2a29961e5a43521b316a9140752f98f7ee39a2ecac0a44aab88a3497ff770025"
+    }
+  },
+  "cases": [
+    {
+      "item": "A021",
+      "name": "checkbox state, export value and group size read",
+      "evidence": {
+        "off": [
+          false,
+          "Include",
+          0,
+          1
+        ],
+        "on": [
+          true,
+          "Include",
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "item": "A021",
+      "name": "radio group id is never writable",
+      "evidence": {
+        "rejected": "/未识别/"
+      }
+    },
+    {
+      "item": "A021",
+      "name": "radio group index and export value read, writing refused",
+      "evidence": {
+        "index": [
+          0,
+          1
+        ],
+        "count": 2,
+        "exports": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "item": "A022",
+      "name": "options, selected index and submitted value read",
+      "evidence": {
+        "label": "Shenzhen",
+        "submitted": "SZ",
+        "emptyIndex": -1,
+        "multiSelectIndices": [
+          0,
+          2
+        ],
+        "multiSelectOffered": false
+      }
+    },
+    {
+      "item": "A036",
+      "name": "check, uncheck and reverse after reopening",
+      "evidence": {
+        "forward": "Include",
+        "reverse": "Off",
+        "fromChecked": "Off",
+        "outsidePixels": 0
+      }
+    },
+    {
+      "item": "A036",
+      "name": "stale source state",
+      "evidence": {
+        "rejected": "/原值已变化/"
+      }
+    },
+    {
+      "item": "A036",
+      "name": "unconfirmed",
+      "evidence": {
+        "rejected": "/确认/"
+      }
+    },
+    {
+      "item": "A036",
+      "name": "confirmed false",
+      "evidence": {
+        "rejected": "/确认/"
+      }
+    },
+    {
+      "item": "A036",
+      "name": "confirmed as string",
+      "evidence": {
+        "rejected": "/确认/"
+      }
+    },
+    {
+      "item": "A036",
+      "name": "plain text on a control",
+      "evidence": {
+        "rejected": "/确认/"
+      }
+    },
+    {
+      "item": "A036",
+      "name": "no change",
+      "evidence": {
+        "rejected": "/没有变化/"
+      }
+    },
+    {
+      "item": "A036",
+      "name": "non boolean value",
+      "evidence": {
+        "rejected": "/勾选值无效/"
+      }
+    },
+    {
+      "item": "A036",
+      "name": "numeric value",
+      "evidence": {
+        "rejected": "/勾选值无效/"
+      }
+    },
+    {
+      "item": "A036",
+      "name": "missing value",
+      "evidence": {
+        "rejected": "/缺少/"
+      }
+    },
+    {
+      "item": "A036",
+      "name": "wrong kind",
+      "evidence": {
+        "rejected": "/类型/"
+      }
+    },
+    {
+      "item": "A036",
+      "name": "extra edit for same control position",
+      "evidence": {
+        "rejected": "/未识别/"
+      }
+    },
+    {
+      "item": "A038",
+      "name": "select from list, from empty and plain options",
+      "evidence": {
+        "label": "Shanghai",
+        "submitted": "SH",
+        "fromEmpty": "BJ",
+        "plainValue": "Beijing",
+        "reopenedIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "item": "A038",
+      "name": "reverse selection after reopen",
+      "evidence": {
+        "expected": 2,
+        "value": 0,
+        "submitted": "SZ"
+      }
+    },
+    {
+      "item": "A038",
+      "name": "negative index",
+      "evidence": {
+        "rejected": "/选项索引无效/"
+      }
+    },
+    {
+      "item": "A038",
+      "name": "past end",
+      "evidence": {
+        "rejected": "/选项索引无效/"
+      }
+    },
+    {
+      "item": "A038",
+      "name": "fraction",
+      "evidence": {
+        "rejected": "/选项索引无效/"
+      }
+    },
+    {
+      "item": "A038",
+      "name": "string index",
+      "evidence": {
+        "rejected": "/选项索引无效/"
+      }
+    },
+    {
+      "item": "A038",
+      "name": "same option",
+      "evidence": {
+        "rejected": "/没有变化/"
+      }
+    },
+    {
+      "item": "A038",
+      "name": "null",
+      "evidence": {
+        "rejected": "/选项索引无效|没有变化/"
+      }
+    },
+    {
+      "item": "A038",
+      "name": "stale selected index",
+      "evidence": {
+        "rejected": "/原值已变化/"
+      }
+    },
+    {
+      "item": "A038",
+      "name": "unconfirmed",
+      "evidence": {
+        "rejected": "/确认/"
+      }
+    },
+    {
+      "item": "A038",
+      "name": "text instead of index",
+      "evidence": {
+        "rejected": "/确认/"
+      }
+    },
+    {
+      "item": "A038",
+      "name": "listbox id is not a control",
+      "evidence": {
+        "rejected": "/未识别/"
+      }
+    },
+    {
+      "item": "A045",
+      "name": "replace confirmed original value",
+      "evidence": {
+        "from": "Demo-2026",
+        "to": "改写后 Updated 01"
+      }
+    },
+    {
+      "item": "A045",
+      "name": "second replacement needs the new original value",
+      "evidence": {
+        "expected": "改写后 Updated 01"
+      }
+    },
+    {
+      "item": "A045",
+      "name": "wrong original",
+      "evidence": {
+        "rejected": "/原值已变化/"
+      }
+    },
+    {
+      "item": "A045",
+      "name": "unconfirmed",
+      "evidence": {
+        "rejected": "/确认/"
+      }
+    },
+    {
+      "item": "A045",
+      "name": "plain text refuses silent overwrite",
+      "evidence": {
+        "rejected": "/确认/"
+      }
+    },
+    {
+      "item": "A045",
+      "name": "same value",
+      "evidence": {
+        "rejected": "/没有变化/"
+      }
+    },
+    {
+      "item": "A045",
+      "name": "non text value",
+      "evidence": {
+        "rejected": "/文本/"
+      }
+    },
+    {
+      "item": "A045",
+      "name": "empty value",
+      "evidence": {
+        "rejected": "/1–256/"
+      }
+    },
+    {
+      "item": "A045",
+      "name": "spaces only",
+      "evidence": {
+        "rejected": "/1–256/"
+      }
+    },
+    {
+      "item": "A045",
+      "name": "too long",
+      "evidence": {
+        "rejected": "/1–256/"
+      }
+    },
+    {
+      "item": "A045",
+      "name": "control character",
+      "evidence": {
+        "rejected": "/单行/"
+      }
+    },
+    {
+      "item": "A045",
+      "name": "emoji",
+      "evidence": {
+        "rejected": "/单行|增补/"
+      }
+    },
+    {
+      "item": "A045",
+      "name": "exceeds field capacity",
+      "evidence": {
+        "rejected": "/容量/"
+      }
+    },
+    {
+      "item": "A045",
+      "name": "auto-fill id for filled field",
+      "evidence": {
+        "rejected": "/未识别/"
+      }
+    },
+    {
+      "item": "guard",
+      "name": "protected locked",
+      "evidence": {
+        "rejected": "/未识别/"
+      }
+    },
+    {
+      "item": "guard",
+      "name": "protected hidden",
+      "evidence": {
+        "rejected": "/未识别/"
+      }
+    },
+    {
+      "item": "guard",
+      "name": "protected protectedName",
+      "evidence": {
+        "rejected": "/未识别/"
+      }
+    },
+    {
+      "item": "guard",
+      "name": "protected shared",
+      "evidence": {
+        "rejected": "/未识别/"
+      }
+    },
+    {
+      "item": "guard",
+      "name": "protected outside",
+      "evidence": {
+        "rejected": "/未识别/"
+      }
+    },
+    {
+      "item": "guard",
+      "name": "locked, hidden, reserved-name, shared-name and out-of-page controls are never offered",
+      "evidence": {
+        "locked": {
+          "controls": [],
+          "targets": 5
+        },
+        "hidden": {
+          "controls": [],
+          "targets": 5
+        },
+        "protectedName": {
+          "controls": [],
+          "targets": 5
+        },
+        "shared": {
+          "controls": [],
+          "targets": 5
+        },
+        "outside": {
+          "controls": [
+            "Newsletter",
+            "Reference"
+          ],
+          "targets": 3
+        }
+      }
+    },
+    {
+      "item": "guard",
+      "name": "changed original",
+      "evidence": {
+        "rejected": "/改变/"
+      }
+    },
+    {
+      "item": "guard",
+      "name": "page out of range",
+      "evidence": {
+        "rejected": "/页码/"
+      }
+    },
+    {
+      "item": "guard",
+      "name": "empty plan",
+      "evidence": {
+        "rejected": "/没有填写/"
+      }
+    },
+    {
+      "item": "P050",
+      "name": "same text without wrap does not fit one line",
+      "evidence": {
+        "rejected": "/放不下/"
+      }
+    },
+    {
+      "item": "P050",
+      "name": "too long for the whole cell",
+      "evidence": {
+        "rejected": "/高度或宽度不足|放不下/"
+      }
+    },
+    {
+      "item": "P050",
+      "name": "wrap flag must be boolean",
+      "evidence": {
+        "rejected": "/未知样式|无效/"
+      }
+    },
+    {
+      "item": "P050",
+      "name": "mixed Chinese/English wrapped, reopened and verified",
+      "evidence": {
+        "lines": 3,
+        "parts": [
+          "Hello wonderful world, 这是一个很长的中文和",
+          "English混排的备注，需要自动换行 and keep words ",
+          "whole."
+        ],
+        "englishLines": 2,
+        "cjkLines": 4,
+        "singleLine": 1,
+        "outsidePixels": 0
+      }
+    },
+    {
+      "item": "P052",
+      "name": "picture embedded with aspect ratio kept, centered, readable on reopen",
+      "evidence": {
+        "frame": [
+          370,
+          180,
+          502,
+          320
+        ],
+        "bounds": [
+          372,
+          218,
+          500,
+          282
+        ],
+        "ratio": 2,
+        "tall": [
+          413.3333333333333,
+          182,
+          458.6666666666667,
+          318
+        ],
+        "outsidePixels": 0
+      }
+    },
+    {
+      "item": "P052",
+      "name": "short data",
+      "evidence": {
+        "rejected": "/长度/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "long data",
+      "evidence": {
+        "rejected": "/长度/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "bad base64",
+      "evidence": {
+        "rejected": "/编码/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "zero width",
+      "evidence": {
+        "rejected": "/尺寸/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "too wide",
+      "evidence": {
+        "rejected": "/尺寸|长度/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "too many pixels",
+      "evidence": {
+        "rejected": "/尺寸/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "fractional size",
+      "evidence": {
+        "rejected": "/参数/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "rgb not string",
+      "evidence": {
+        "rejected": "/参数/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "missing rgb",
+      "evidence": {
+        "rejected": "/参数/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "unknown kind",
+      "evidence": {
+        "rejected": "/参数/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "path style kind",
+      "evidence": {
+        "rejected": "/参数/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "too thin",
+      "evidence": {
+        "rejected": "/过小|比例/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "four large pictures exceed the batch budget",
+      "evidence": {
+        "rejected": "/总像素/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "picture into a native control",
+      "evidence": {
+        "rejected": "/类型|控件/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "picture text mixed with style on same id",
+      "evidence": {
+        "rejected": "/样式/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "picture over a control rectangle",
+      "evidence": {
+        "rejected": "/控件/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "key bound field refuses a picture",
+      "evidence": {
+        "rejected": "/空白图片框|手动/"
+      }
+    },
+    {
+      "item": "P052",
+      "name": "manual frame accepts pictures, invalid data and bound fields refused",
+      "evidence": {
+        "manual": [
+          137,
+          22,
+          183,
+          68
+        ],
+        "rejectedCases": 17
+      }
+    },
+    {
+      "item": "P062",
+      "name": "two cells with independent size, colour, alignment and underline",
+      "evidence": {
+        "right": [
+          "right",
+          "#cc0000",
+          16
+        ],
+        "left": [
+          "#112233",
+          12
+        ],
+        "reopenedColours": [
+          "#cc0000",
+          "#112233"
+        ]
+      }
+    },
+    {
+      "item": "P062",
+      "name": "unknown id",
+      "evidence": {
+        "rejected": "/样式/"
+      }
+    },
+    {
+      "item": "P062",
+      "name": "style for an unfilled cell",
+      "evidence": {
+        "rejected": "/样式/"
+      }
+    },
+    {
+      "item": "P062",
+      "name": "style for a native control",
+      "evidence": {
+        "rejected": "/样式/"
+      }
+    },
+    {
+      "item": "P062",
+      "name": "unknown option",
+      "evidence": {
+        "rejected": "/未知样式/"
+      }
+    },
+    {
+      "item": "P062",
+      "name": "size too large",
+      "evidence": {
+        "rejected": "/字号/"
+      }
+    },
+    {
+      "item": "P062",
+      "name": "size not integer",
+      "evidence": {
+        "rejected": "/字号/"
+      }
+    },
+    {
+      "item": "P062",
+      "name": "bad colour",
+      "evidence": {
+        "rejected": "/颜色/"
+      }
+    },
+    {
+      "item": "P062",
+      "name": "bad alignment",
+      "evidence": {
+        "rejected": "/对齐/"
+      }
+    },
+    {
+      "item": "P062",
+      "name": "styles must be an object",
+      "evidence": {
+        "rejected": "/样式/"
+      }
+    },
+    {
+      "item": "combo",
+      "name": "one stale expectation fails the whole submission",
+      "evidence": {
+        "rejected": "/原值已变化/"
+      }
+    },
+    {
+      "item": "combo",
+      "name": "two things on one position",
+      "evidence": {
+        "rejected": "/多份内容|重复/"
+      }
+    },
+    {
+      "item": "combo",
+      "name": "controls, wrapped text, picture and style submitted together, reopened and reversed",
+      "evidence": {
+        "writes": 6,
+        "outsidePixels": 0,
+        "reopened": {
+          "checked": true,
+          "city": "BJ",
+          "reference": "Combined 合并"
+        },
+        "reversed": {
+          "checked": false,
+          "city": "SZ",
+          "reference": "Back"
+        },
+        "untouched": [
+          "Interests",
+          "Group"
+        ]
+      }
+    },
+    {
+      "item": "probe",
+      "name": "fast probe stays limited to empty native text fields",
+      "evidence": {
+        "controlsSample": {
+          "status": "noCandidate",
+          "candidates": 0,
+          "widgets": 5
+        },
+        "demo": {
+          "status": "candidate",
+          "candidates": 1,
+          "widgets": 7
+        },
+        "reasons": {
+          "hasValue": 1,
+          "nonText": 5
+        }
+      }
+    },
+    {
+      "item": "demo",
+      "name": "demo sample exposes every control kind and static cells",
+      "evidence": {
+        "controls": [
+          [
+            "Newsletter",
+            "check"
+          ],
+          [
+            "City",
+            "combo"
+          ],
+          [
+            "Reference",
+            "replace"
+          ],
+          [
+            "Agree",
+            "check"
+          ]
+        ],
+        "static": [
+          "More:",
+          "Nickname:",
+          "Notes:",
+          "Photo:",
+          "Short:"
+        ],
+        "locked": [
+          "非文本控件 · Interests",
+          "非文本控件 · Group"
+        ]
+      }
+    }
+  ]
+}
