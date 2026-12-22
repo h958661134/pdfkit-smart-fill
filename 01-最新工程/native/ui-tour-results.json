@@ -1,0 +1,37 @@
+{
+  "browser": "msedge.exe",
+  "steps": [
+    {
+      "step": "original PDF rendered with ten writable native text fields"
+    },
+    {
+      "step": "batch fill builds a 30-item draft from local data"
+    },
+    {
+      "step": "refill preserves a manual override"
+    },
+    {
+      "step": "schedule and local system fields"
+    },
+    {
+      "step": "reordered price and quantity columns"
+    },
+    {
+      "step": "verified PDF copy available"
+    },
+    {
+      "step": "side-by-side comparison of original and reloaded copy"
+    },
+    {
+      "step": "page-aware comparison and stale-copy invalidation"
+    },
+    {
+      "step": "gallery shortcut and deep link to logical table"
+    },
+    {
+      "step": "switch to scan sample by name"
+    }
+  ],
+  "browserErrors": 0,
+  "modelCalls": 0
+}

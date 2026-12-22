@@ -3,7 +3,7 @@
 // Server-based UI tests use their own ports (ui 18792/18793, ui-v4 18795/18796, ui-v5 18797/18798); the 18766 service is never touched.
 const {spawnSync}=require('node:child_process'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const tests=['features-test','cross-page-test','widget-test','probe-test','import-test','actions-test','required-test','regions-test','frames-test',
- 'limits-test','conflict-test','roles-test','tables-test','appearance-test','test','ui-test','ui-v4-test','ui-v5-test'];
+ 'limits-test','conflict-test','roles-test','tables-test','appearance-test','tour-test','test','ui-test','ui-v4-test','ui-v5-test','ui-tour-test'];
 const results=[];let failed=0;
 for(const t of tests){
  const started=Date.now();

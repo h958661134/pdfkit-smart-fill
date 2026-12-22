@@ -76,15 +76,24 @@ Nearby context(Page& p,Box b){
         vector<size_t> row;
         for(size_t k=0;k<heads.size();k++)if(abs(heads[k].r.y()-h.r.y())<4)row.push_back(k);
         sort(row.begin(),row.end(),[&](size_t x,size_t y){return heads[x].r.l<heads[y].r.l;});
-        double lo=-1e9,hi=1e9;bool inZone=true;
+        double lo=-1e9,hi=1e9;bool inZone=true,alignedLabel=false;
         if(row.size()>1){
             size_t at=find(row.begin(),row.end(),i)-row.begin();
             if(at>0)lo=(heads[row[at-1]].r.l+h.r.l)/2;
             if(at+1<row.size())hi=(h.r.l+heads[row[at+1]].r.l)/2;
-            inZone=b.x()>=lo&&b.x()<hi;
+            inZone=b.x()>=lo&&b.x()<hi&&b.l>=lo;
+            // A long empty box can cross the midpoint between two left-aligned headings.
+            // Only extend this zone if its own same-line label is aligned to this heading
+            // and the entire box ends before the next heading starts. Never bridge columns.
+            if(!inZone&&at+1<row.size()&&b.x()>=hi&&!z.label.empty()&&
+               z.evidence.l>=lo&&z.evidence.r<hi&&z.evidence.r<=b.l+1&&
+               abs(z.evidence.l-h.r.l)<=18&&abs(z.evidence.y()-b.y())<=10&&
+               b.r+4<heads[row[at+1]].r.l){
+                inZone=true;alignedLabel=true;hi=heads[row[at+1]].r.l-4;
+            }
         }
         candidates.push_back({{"text",h.text},{"rect",h.r.json()},{"distance",round((h.r.b-b.t)*10)/10},
-            {"rowHeadings",int(row.size())},{"zone",row.size()>1?J::array({lo<-1e8?J(nullptr):J(lo),hi>1e8?J(nullptr):J(hi)}):J(nullptr)},{"inZone",inZone}});
+            {"rowHeadings",int(row.size())},{"alignedLabel",alignedLabel},{"zone",row.size()>1?J::array({lo<-1e8?J(nullptr):J(lo),hi>1e8?J(nullptr):J(hi)}):J(nullptr)},{"inZone",inZone}});
         if(!inZone){blocked=true;continue;}
         if(h.r.b<top){top=h.r.b;chosen=int(i);rule=row.size()>1?"row-zone":"single-heading";zl=lo;zr=hi;}
     }

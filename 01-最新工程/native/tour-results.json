@@ -1,0 +1,23 @@
+{
+  "pages": [
+    {
+      "candidates": 10,
+      "protected": 1,
+      "grid": "notAttempted"
+    },
+    {
+      "candidates": 12,
+      "protected": 0,
+      "grid": "complete"
+    },
+    {
+      "candidates": 8,
+      "protected": 1,
+      "grid": "complete"
+    }
+  ],
+  "reopened": 30,
+  "changedOutside": 0,
+  "invalidAmountBlocked": true,
+  "wideFieldGuards": 2
+}

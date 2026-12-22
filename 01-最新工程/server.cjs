@@ -93,6 +93,7 @@ if(require.main===module){
      // The v0.3.0 demo is synthesized on request from literals, so no binary fixture has to be tracked.
      if(route==='/samples/features-demo.pdf')return send(require('./native/features-sample.cjs').sample({demo:true}),'pdf');
      if(route==='/samples/v4-demo.pdf')return send(require('./native/v4-sample.cjs').sample(),'pdf');
+     if(route==='/samples/tour-demo.pdf')return send(require('./native/tour-sample.cjs').sample(),'pdf');
      if(route==='/samples/v5-demo.pdf')return send(require('./native/v5-sample.cjs').sample(),'pdf');
      if(root.includes(route.slice(1)))return send(fs.readFileSync(route.slice(1)),route.split('.').pop());
      return send('','txt',404);
@@ -105,7 +106,7 @@ if(require.main===module){
     send(JSON.stringify(await processPDF(JSON.parse(Buffer.concat(chunks).toString()))));
    }catch(e){send(JSON.stringify({error:e.message}))}
  });
- function open(){console.log(url);if(!process.argv.includes('--silent'))execFile('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true})}
+ function open(){console.log(url);if(!process.argv.includes('--silent'))execFile('rundll32.exe',['url.dll,FileProtocolHandler',url+'/import.html#tour'],{windowsHide:true})}
  server.on('error',async e=>{if(e.code==='EADDRINUSE'&&await (await fetch(url+'/alive')).text()==='PDFKitLocal-Import')open();else throw e});
  server.listen(port,'127.0.0.1',open)
 }

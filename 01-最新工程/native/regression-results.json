@@ -1,6 +1,6 @@
 {
- "exeSha256": "2eccf24149647d7f6a2878b321a7d7ec91ed89da8468a9172d07e775d33d0a0a",
- "total": 18,
+ "exeSha256": "cab35cb3b0aa656fd3f78fe32da4803aaf8d1e226c7f0785e889855a473d54db",
+ "total": 20,
  "failed": 0,
  "results": [
   {
@@ -60,19 +60,19 @@
   {
    "test": "limits-test",
    "ok": true,
-   "seconds": 3.3,
+   "seconds": 2.6,
    "last": "limits-test OK {\"checks\":10}"
   },
   {
    "test": "conflict-test",
    "ok": true,
-   "seconds": 1.8,
+   "seconds": 1.7,
    "last": "conflict-test OK {\"checks\":10}"
   },
   {
    "test": "roles-test",
    "ok": true,
-   "seconds": 3.9,
+   "seconds": 4,
    "last": "roles-test OK {\"checks\":11}"
   },
   {
@@ -88,9 +88,15 @@
    "last": "appearance-test OK {\"checks\":5,\"verdict\":\"nonEmbedded\",\"summary\":{\"nonEmbedded\":1}}"
   },
   {
+   "test": "tour-test",
+   "ok": true,
+   "seconds": 1.4,
+   "last": "tour-test OK {\"pages\":[{\"candidates\":10,\"protected\":1,\"grid\":\"notAttempted\"},{\"candidates\":12,\"protected\":0,\"grid\":\"complete\"},{\"candidates\":8,\"protected\":1,\"gr"
+  },
+  {
    "test": "test",
    "ok": true,
-   "seconds": 13.5,
+   "seconds": 13.4,
    "last": "}"
   },
   {
@@ -108,8 +114,14 @@
   {
    "test": "ui-v5-test",
    "ok": true,
-   "seconds": 6.5,
+   "seconds": 6.9,
    "last": "{ steps: 10, browserErrors: 0 }"
+  },
+  {
+   "test": "ui-tour-test",
+   "ok": true,
+   "seconds": 5.9,
+   "last": "ok switch to scan sample by name"
   }
  ]
 }
