@@ -1,0 +1,28 @@
+{
+  "version": "gap-v1",
+  "task": "ocr",
+  "coordinates": "PDF pt, bottom left, page index starts at 0",
+  "pages": [
+    {
+      "bounds": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "evidence": [
+        {
+          "id": "p0e0",
+          "kind": "图像",
+          "rect": [
+            0,
+            0,
+            595,
+            842
+          ]
+        }
+      ],
+      "page": 0
+    }
+  ]
+}

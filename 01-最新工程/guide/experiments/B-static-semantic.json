@@ -1,0 +1,37 @@
+{
+  "version": "p2.1",
+  "task": "semantic",
+  "page": 0,
+  "allowedKeys": [
+    "records[].item",
+    "records[].qty",
+    "records[].price",
+    "records[].amount"
+  ],
+  "targets": [
+    {
+      "targetId": "u1",
+      "label": "品名",
+      "section": "费用明细",
+      "writable": true
+    },
+    {
+      "targetId": "u2",
+      "label": "数量",
+      "section": "费用明细",
+      "writable": true
+    },
+    {
+      "targetId": "u3",
+      "label": "单价",
+      "section": "费用明细",
+      "writable": true
+    },
+    {
+      "targetId": "u4",
+      "label": "金额",
+      "section": "费用明细",
+      "writable": true
+    }
+  ]
+}

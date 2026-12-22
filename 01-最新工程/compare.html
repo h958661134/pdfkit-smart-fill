@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><title>模型对照 · PDFKit</title><header><b>PDFKit</b><span class="divider"></span><strong>模型对照</strong><span class="push"></span><a href="http://127.0.0.1:18766/">识别与填表</a><a href="http://127.0.0.1:18766/lab.html">编辑实验</a><a href="compare.html">模型对照</a><a href="brief.html">能力清单</a></header><main class="book"><small>一次合成输入 · 结果离线回放 · 非 GLM 测试</small>
+<h1>模型能读出行位置，写入仍要看本地证据</h1>
+<div class="ok">Codex 在 10 个字段中匹配 7 个、正确弃答 3 个。轻量分类器判断对 9 个，误把万元映射为元。视觉任务中，3 个区域均符合人工预期。回放写入仅放行有底纹证据的 A 区，写对 8 格。</div>
+<h2>同一张空白图上的三个区域</h2>
+<div style="display:grid;grid-template-columns:38% 1fr;gap:25px"><a href="guide/comparison/blank.png"><img alt="合成对照页" src="guide/comparison/blank.png"></a><div>
+<b>A 区　3 条独立底纹</b><p>模型给出 3 个行中心。本地逐一匹配底纹、表头顺序与单元格边界。写入两条虚构记录，第三行留空。前期双引擎核验通过。当前 C++ 版回放由 PDFium 重开核验。</p>
+<b>B 区　2 个实心方块</b><p>模型正确指出两个标记的高度。此次回放只接受有完整色带支持的行范围。方块还需人工确认，实际写入 0 格。</p>
+<b>C 区　只有上下边线</b><p>模型返回空数组。没有足够行依据，本地未写入。</p>
+<a href="guide/comparison/filled.pdf">查看实际副本</a>　<a href="guide/comparison/replay.json">写回核验证据</a>
+<p>归一化坐标采用整张图左上角原点，高度 1000。5 个中心换算到原页的最大纵向偏差 0.4 pt。首行人为偏移和调换单价数量两次负向测试均被拦截。</p></div></div>
+<h2>同名字段、角色与单位</h2>
+<table><tr><th>区域及标签</th><th>人工预期</th><th>本地轻量分类器</th><th>Codex CLI</th></tr><tr><td>申请人 · 姓名</td><td>申请人姓名</td><td class="">申请人姓名</td><td class="">申请人姓名</td></tr><tr><td>紧急联系人 · 姓名</td><td>紧急联系人姓名</td><td class="">紧急联系人姓名</td><td class="">紧急联系人姓名</td></tr><tr><td>申请人 · 联络号码</td><td>申请人电话</td><td class="">申请人电话</td><td class="">申请人电话</td></tr><tr><td>紧急联系人 · 移动电话</td><td>紧急联系人电话</td><td class="">紧急联系人电话</td><td class="">紧急联系人电话</td></tr><tr><td>审批人 · 姓名</td><td>弃答</td><td class="">弃答</td><td class="">弃答</td></tr><tr><td>费用明细 · 单价（元）</td><td>单价</td><td class="">单价</td><td class="">单价</td></tr><tr><td>费用明细 · 申领件数</td><td>数量</td><td class="">数量</td><td class="">数量</td></tr><tr><td>费用明细 · 金额（万元）</td><td>弃答</td><td class="warn">金额</td><td class="">弃答</td></tr><tr><td>费用明细 · 物资名称</td><td>品名</td><td class="">品名</td><td class="">品名</td></tr><tr><td>人员 · 姓名</td><td>弃答</td><td class="">弃答</td><td class="">弃答</td></tr></table>
+<p>这里对比原始语义建议。轻量分类器只使用区域与标签，Codex 额外接收任务说明、单位约束和白名单。规则复核与图像分析未计入本地分类器得分。10 个字段属于一次请求，不能外推为稳定准确率。</p>
+<h2>复验材料</h2><p>Codex CLI 0.178.0，运行日志标识 gpt-6.3-astra，单次命令总时长 17.51 秒，含 CLI 启动。独立临时目录、只读、无持久会话。只提供自造字段、输出约束和空白图片。未传原始业务 PDF、填写值、项目代码。当前页面不发起推理。</p>
+<p><a href="guide/comparison/prompt.txt">提示词</a>　<a href="guide/comparison/schema.json">输出约束</a>　<a href="guide/comparison/response.json">实际回包</a>　<a href="guide/comparison/score.json">逐项判分</a>　<a href="guide/comparison/synthetic.pdf">空白原件</a></p>
+<div class="hint">这是单页合成样例的专用验证，回放脚本锁定样本摘要。没有把返回值直接送入通用写入路径。GLM 仍需在同一批独立模板上测净增益、错误建议和误写。</div></main></html>

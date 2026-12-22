@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDFKit 能力清单</title><link rel="stylesheet" href="style.css">
+<header><b>PDFKit</b><span class="divider"></span><strong>能力清单</strong><span class="push"></span><a href="http://127.0.0.1:18766/">识别与填表</a><a href="http://127.0.0.1:18766/lab.html">编辑实验</a><a href="compare.html">模型对照</a></header>
+<main class="book"><small>文件预览 · 智能填表预研　/　PDFKit 与模型组讨论稿</small>
+<h1>以自动填表为主，结构编辑限定在受控模板</h1>
+<div class="ok">已有控件或可验证行列的表格，可以在本机完成识别、填充和复核。复杂无框页需要视觉模型建议。任意 PDF 的表格重排需另外立项。当前演示没有改 PDFium 内核。</div>
+<p>本机双击 <code>start.cmd</code> 后使用顶部链接。此页和模型对照可直接离线打开。<a href="guide/experiments/merge2.pdf">合并示例</a>　<a href="guide/experiments/split2.pdf">拆分示例</a>　<a href="guide/experiments/plain4.pdf">四行示例</a>　<a href="guide/comparison/filled.pdf">模型回放实填</a></p>
+<h2>1　可以直接读到什么？</h2>
+<table><tr><th>需要的信息</th><th>PDFium 原生接口提供</th><th>PDFKit 预研层负责</th></tr>
+<tr><td>全文与样式</td><td>当前页 Unicode、字符框、基线、字体名、字号、填充色及字体标志</td><td>按坐标合并字串和标签，保留来源。读到的字体名可能为子集名，不能假定有完整字体可以复用。</td></tr>
+<tr><td>字段与填写状态</td><td>AcroForm 控件名、类型、当前值、矩形、只读等标志</td><td>归属到申请人、紧急联系人或审批人，区分空白和占用。本次写回覆盖文本域。</td></tr>
+<tr><td>表框与行列</td><td>页面对象及矩阵、描边路径、填色区域、图像边界</td><td>按横竖线闭合关系推断单元格。无框时结合可见行号、分隔线、表头中心推断行带和列宽。保留不确定状态。</td></tr>
+<tr><td>限制与权限</td><td>签名数量、加密状态、批注内容和位置、控件标志</td><td>检查脚注、审批角色、限制范围和覆盖冲突。不能从“仅限财务”推断当前用户有权限。</td></tr>
+<tr><td>图片表格</td><td>渲染图片及矩形。演示中同一页从 43 个字符变为 0 个</td><td>先需要 OCR 给出文字、多边形、方向和置信度，再做版面分析。此项未接入。</td></tr></table>
+<p>PDFium 提供对象和读写原语。本次没有直接读取通用的表格对象树。行列、合并关系、可填性和语义均需额外计算。未验证 Tagged PDF 结构树、XFA、跨页或旋转表格。</p>
+<h2>2　解析后给模型什么？</h2>
+<table><tr><th>对象</th><th>示例字段</th><th>使用边界</th></tr>
+<tr><td>本地文档证据</td><td>raw.glyphs / styles / widgets / segments / shapes / annotations</td><td>含原文与已有值。内部调试，禁止整份作为模型输入。</td></tr>
+<tr><td>本地表格与单元格</td><td>geometry、targets[].cells[]、row、rect、writable、capacity、localIdMap</td><td>保存 PDF 坐标、目标位置和容量。坐标以左下为原点，单位 pt。</td></tr>
+<tr><td>语义请求</td><td>临时 targetId、section、label、writable、allowedKeys</td><td>仅通过白名单的可写标签。模型返回 ID、键或 null、理由。不能返回填写值和写入指令。</td></tr>
+<tr><td>视觉请求</td><td>已去值空白图、页码、尺寸、任务</td><td>模型建议列标题与范围、行区域和依据。回放实验缩减成列名与行中心，单独验证。图像去值流程仍需生产设计。</td></tr></table>
+<p><a href="guide/experiments/A-native-semantic.json">申请表去值输入</a>　<a href="guide/experiments/swap-semantic.json">换列费用表去值输入</a></p>
+<p>先由本地适配器记录请求 ID 和输入摘要。模型输入与适配器外层信封分开。回包先检查完整性、重复 ID、白名单、单位、角色、坐标及可观测依据，再由本地将数据绑定到原始目标。输入模板、图像与字段值不可混传。</p>
+<h2>3　怎么判定能否填、能填多少？</h2>
+<p>先检查文件和区域权限，再确认行界、可写列、占用、记录数和文字尺寸。用户确认后另存副本，再通过 PDFium 重开检查。记录数超限不截断，不根据待填数据反推行数。</p>
+<table><tr><th>演示样例</th><th>识别到的结构</th><th>开放写入</th></tr>
+<tr><td>原生申请表</td><td>5 个控件</td><td>4 个文本域，审批人只读</td></tr>
+<tr><td>静态有框费用表</td><td>2 行 4 列</td><td>2 条 8 格，合计不填</td></tr>
+<tr><td>换列无框费用表</td><td>3 行 4 列</td><td>3 条 12 格，填两条时留一行</td></tr>
+<tr><td>角色限制 / 批注审批</td><td>分别有 3 行和 2 行</td><td>均为 0 条，能识别不等于有权限</td></tr>
+<tr><td>无行依据、底纹、方块</td><td>常规规则无法确认行数</td><td>当前开放 0 条，真实容量未知。底纹仅在锁定的 Codex 回放中单独演示。</td></tr></table>
+<p>完整记录容量按可用的四列行数计，文字容量按实际字形边界与留白计，不承诺固定汉字数。常规静态填字从 12 pt 尝试到 8 pt，原生域沿用模板字号。现有值、字体或边距有冲突时整批暂停。未实现按部分空行跳填、复杂换行和自动跨页。</p>
+<h2>4　哪些编辑可以交付演示？</h2>
+<table><tr><th>操作</th><th>已验证</th><th>范围或缺口</th></tr>
+<tr><td>表单和静态填充</td><td>AcroForm 通过焦点和替换输入；静态页插入文字对象，生成内容并另存</td><td>现有内容不覆盖。草稿可反复修改，普通 PDF 不提供任意正文替换。</td></tr>
+<tr><td>文字样式</td><td>编辑实验采用 Noto Sans SC 字重 400/700、8–24 pt 档位、RGB 色、倾斜、下划线、左中右对齐、按需缩小</td><td>倾斜由矩阵实现，下划线是独立路径。暂不支持任意字体家族、混排、多行、原生表单外观自由重设。</td></tr>
+<tr><td>合并、拆分</td><td>首行前两格合为一格，或首格平分为两格，重开后分别读回 3、5 格</td><td>仅空白受控静态模板。重建可见网格，不创建电子表格语义，未自动重排原有内容或重写表头。</td></tr>
+<tr><td>增减行</td><td>固定 80 pt 高度，切换 2、3、4 行。4 行时部分 18 pt 文字缩至 16 pt</td><td>仅调整模板内行高，不移动合计和页脚。任意插列、跨页扩容、公式及合并关系泛化待开发。</td></tr></table>
+<div class="warn">实际风险　原始静态样例整页使用同一个内容流，直接移除路径并重生成后，表头和合计区域产生像素差。编辑实验先在制样时把网格隔离为独立流，确认外观一致。修改时由 PDFium 删除 8 个原路径对象，按目标网格重新画线并写字，再检查格数和区域外像素。不能据此承诺任意现存表格都支持无损编辑。</div>
+<h2>给模型组的建议</h2><p>第一项测同名字段和单位冲突。第二项测底纹、重复符号与纯空白的行定位和弃答。第三项补扫描件 OCR。用同一底座、同一批未参与开发的样本分别记录模型建议、规则采纳和最终整表填对，另外统计危险建议、禁区误写、耗时和成本。</p>
+<p>二期原 24 份合成样本回归中，10 份可定位表填对 6 份，其中原生 2/2、静态 4/8。此次模型试验和编辑样例单独统计。运行库标记为 8057，与 8055 上游提交相同，尚未接入正式内网 SDK。现有证据不足以判定必须修改内核。</p>
+<p><a href="guide/experiments/checks.json">编辑实测与容量记录</a>　<a href="compare.html">一次 Codex 实测</a></p></main></html>

@@ -1,0 +1,97 @@
+{
+  "employee": {
+    "sourceHash": "c1e3e8ea2d50f802f79e198b611df6ad95bb060e9bcb2ffa6d1bc52976fc0ae5",
+    "grid": 40,
+    "writes": 14,
+    "protected": 4,
+    "outputHash": "f5ee11046fadd88a39375408f2805ee58cf32c590e1b41427f3f8115ce0808cf",
+    "maxPairs": 2,
+    "checks": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 14
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 14
+      }
+    ]
+  },
+  "joint": {
+    "sourceHash": "d05c5eb95a0885a68773e7248e9d4b7522b0ebe27e4400e5be93abc7be94e0a8",
+    "grid": 38,
+    "writes": 13,
+    "protected": 4,
+    "outputHash": "c7872d29ef75329dc146e1e2462e149b0f6a7159a32d6d2ba7e7815467ef1d04",
+    "maxPairs": 2,
+    "checks": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 13
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 13
+      }
+    ]
+  },
+  "course": {
+    "sourceHash": "15537990ded27afc1bf6dd3d0ceff04e0992411376e32db2ec38de0472d3e241",
+    "grid": 44,
+    "writes": 15,
+    "protected": 5,
+    "outputHash": "0f2940dd8b97578c1fc389918e729da15933cc65bf796afbddc8487dc99faf05",
+    "maxPairs": 3,
+    "checks": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 15
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 15
+      }
+    ]
+  },
+  "dispatch": {
+    "sourceHash": "6501990d2379c4bc93c4f1b25267754c7804b92eb0e48bcc08497f1e48c980b3",
+    "grid": 38,
+    "writes": 13,
+    "protected": 4,
+    "outputHash": "09db6b9d91446602a21b0ca0cdbeb65eba9c39faac8a0e1140eeb28f1173f07f",
+    "maxPairs": 3,
+    "checks": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 13
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 13
+      }
+    ]
+  },
+  "unclear": {
+    "sourceHash": "2f198e098f44259ab69e78044822dab2d2e3421a000c38faf4ebefacd01d5d42",
+    "grid": 38,
+    "writes": 0,
+    "protected": 17,
+    "blocked": "左右分区缺少可区分的人员角色，不能按顺序猜测姓名和电话。整份停止。"
+  }
+}

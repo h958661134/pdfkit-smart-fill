@@ -1,0 +1,479 @@
+{
+  "summary": [
+    {
+      "section": "A",
+      "suggestions": 3,
+      "status": "confirmed",
+      "writes": 8,
+      "capacity": 3
+    },
+    {
+      "section": "B",
+      "suggestions": 2,
+      "status": "protected",
+      "writes": 0
+    },
+    {
+      "section": "C",
+      "suggestions": 0,
+      "status": "abstain",
+      "writes": 0
+    }
+  ],
+  "evidence": {
+    "structureType": "borderless_fixed_rows",
+    "headerEvidence": [
+      {
+        "label": "品名",
+        "headerBox": [
+          100.93599700927734,
+          793.7039794921875,
+          128.93600463867188,
+          808.2479858398438
+        ]
+      },
+      {
+        "label": "单价",
+        "headerBox": [
+          236.7519989013672,
+          793.27197265625,
+          267.31201171875,
+          808.3759765625
+        ]
+      },
+      {
+        "label": "数量",
+        "headerBox": [
+          364.75201416015625,
+          793.3839721679688,
+          395.3760070800781,
+          808.31201171875
+        ]
+      },
+      {
+        "label": "金额",
+        "headerBox": [
+          480.75201416015625,
+          793.3839721679688,
+          511.3760070800781,
+          808.31201171875
+        ]
+      }
+    ],
+    "placement": {
+      "cell-01-01": {
+        "fontSize": 12,
+        "placedPdfBounds": [
+          103.34400177001953,
+          733.3720092773438,
+          126.52799987792969,
+          744.6279907226562
+        ],
+        "headerCenterX": 114.93600082397461,
+        "positioning": "printed heading center",
+        "reopenedInk": {
+          "pdfiumDelta": {
+            "inkCenterPdf": [
+              114.75,
+              739.25
+            ],
+            "headingErrorPt": 0.18600082397460938,
+            "closestOtherHeadingPt": 137.2820053100586
+          },
+          "mupdfDelta": {
+            "inkCenterPdf": [
+              114.75,
+              739.0
+            ],
+            "headingErrorPt": 0.18600082397460938,
+            "closestOtherHeadingPt": 137.2820053100586
+          }
+        }
+      },
+      "cell-02-01": {
+        "fontSize": 12,
+        "placedPdfBounds": [
+          103.41600036621094,
+          680.4140014648438,
+          126.45599365234375,
+          691.5859985351562
+        ],
+        "headerCenterX": 114.93600082397461,
+        "positioning": "printed heading center",
+        "reopenedInk": {
+          "pdfiumDelta": {
+            "inkCenterPdf": [
+              115.0,
+              686.25
+            ],
+            "headingErrorPt": 0.06399917602539062,
+            "closestOtherHeadingPt": 137.0320053100586
+          },
+          "mupdfDelta": {
+            "inkCenterPdf": [
+              114.75,
+              686.25
+            ],
+            "headingErrorPt": 0.18600082397460938,
+            "closestOtherHeadingPt": 137.2820053100586
+          }
+        }
+      },
+      "cell-01-02": {
+        "fontSize": 12,
+        "placedPdfBounds": [
+          237.86599731445312,
+          734.3860473632812,
+          266.197998046875,
+          743.614013671875
+        ],
+        "headerCenterX": 252.0320053100586,
+        "positioning": "printed heading center",
+        "reopenedInk": {
+          "pdfiumDelta": {
+            "inkCenterPdf": [
+              251.75,
+              738.75
+            ],
+            "headingErrorPt": 0.28200531005859375,
+            "closestOtherHeadingPt": 128.3140106201172
+          },
+          "mupdfDelta": {
+            "inkCenterPdf": [
+              252.0,
+              738.75
+            ],
+            "headingErrorPt": 0.03200531005859375,
+            "closestOtherHeadingPt": 128.0640106201172
+          }
+        }
+      },
+      "cell-02-02": {
+        "fontSize": 12,
+        "placedPdfBounds": [
+          237.5120086669922,
+          681.3860473632812,
+          266.552001953125,
+          690.614013671875
+        ],
+        "headerCenterX": 252.0320053100586,
+        "positioning": "printed heading center",
+        "reopenedInk": {
+          "pdfiumDelta": {
+            "inkCenterPdf": [
+              251.75,
+              685.75
+            ],
+            "headingErrorPt": 0.28200531005859375,
+            "closestOtherHeadingPt": 128.3140106201172
+          },
+          "mupdfDelta": {
+            "inkCenterPdf": [
+              252.25,
+              685.75
+            ],
+            "headingErrorPt": 0.21799468994140625,
+            "closestOtherHeadingPt": 127.81401062011719
+          }
+        }
+      },
+      "cell-01-03": {
+        "fontSize": 12,
+        "placedPdfBounds": [
+          377.2740173339844,
+          734.4580078125,
+          382.85400390625,
+          743.5419921875
+        ],
+        "headerCenterX": 380.0640106201172,
+        "positioning": "printed heading center",
+        "reopenedInk": {
+          "pdfiumDelta": {
+            "inkCenterPdf": [
+              379.75,
+              739.0
+            ],
+            "headingErrorPt": 0.3140106201171875,
+            "closestOtherHeadingPt": 116.31401062011719
+          },
+          "mupdfDelta": {
+            "inkCenterPdf": [
+              380.0,
+              739.0
+            ],
+            "headingErrorPt": 0.0640106201171875,
+            "closestOtherHeadingPt": 116.06401062011719
+          }
+        }
+      },
+      "cell-02-03": {
+        "fontSize": 12,
+        "placedPdfBounds": [
+          377.6520080566406,
+          681.5360107421875,
+          382.47601318359375,
+          690.4639892578125
+        ],
+        "headerCenterX": 380.0640106201172,
+        "positioning": "printed heading center",
+        "reopenedInk": {
+          "pdfiumDelta": {
+            "inkCenterPdf": [
+              380.0,
+              686.0
+            ],
+            "headingErrorPt": 0.0640106201171875,
+            "closestOtherHeadingPt": 116.06401062011719
+          },
+          "mupdfDelta": {
+            "inkCenterPdf": [
+              380.0,
+              686.0
+            ],
+            "headingErrorPt": 0.0640106201171875,
+            "closestOtherHeadingPt": 116.06401062011719
+          }
+        }
+      },
+      "cell-01-04": {
+        "fontSize": 12,
+        "placedPdfBounds": [
+          481.6100158691406,
+          734.3860473632812,
+          510.51800537109375,
+          743.614013671875
+        ],
+        "headerCenterX": 496.0640106201172,
+        "positioning": "printed heading center",
+        "reopenedInk": {
+          "pdfiumDelta": {
+            "inkCenterPdf": [
+              495.75,
+              738.75
+            ],
+            "headingErrorPt": 0.3140106201171875,
+            "closestOtherHeadingPt": 115.68598937988281
+          },
+          "mupdfDelta": {
+            "inkCenterPdf": [
+              496.25,
+              738.75
+            ],
+            "headingErrorPt": 0.1859893798828125,
+            "closestOtherHeadingPt": 116.18598937988281
+          }
+        }
+      },
+      "cell-02-04": {
+        "fontSize": 12,
+        "placedPdfBounds": [
+          481.54400634765625,
+          681.3860473632812,
+          510.5840148925781,
+          690.614013671875
+        ],
+        "headerCenterX": 496.0640106201172,
+        "positioning": "printed heading center",
+        "reopenedInk": {
+          "pdfiumDelta": {
+            "inkCenterPdf": [
+              496.0,
+              685.75
+            ],
+            "headingErrorPt": 0.0640106201171875,
+            "closestOtherHeadingPt": 115.93598937988281
+          },
+          "mupdfDelta": {
+            "inkCenterPdf": [
+              496.25,
+              685.75
+            ],
+            "headingErrorPt": 0.1859893798828125,
+            "closestOtherHeadingPt": 116.18598937988281
+          }
+        }
+      }
+    },
+    "pdfiumDelta": {
+      "outsideChangedPixels": 0,
+      "targets": {
+        "cell-01-01": {
+          "bboxDevice": [
+            206,
+            310,
+            253,
+            333
+          ],
+          "changedPixels": 674,
+          "minimumMarginPt": 12.0
+        },
+        "cell-02-01": {
+          "bboxDevice": [
+            206,
+            416,
+            254,
+            439
+          ],
+          "changedPixels": 649,
+          "minimumMarginPt": 12.0
+        },
+        "cell-01-02": {
+          "bboxDevice": [
+            474,
+            313,
+            533,
+            332
+          ],
+          "changedPixels": 538,
+          "minimumMarginPt": 13.0
+        },
+        "cell-02-02": {
+          "bboxDevice": [
+            474,
+            419,
+            533,
+            438
+          ],
+          "changedPixels": 560,
+          "minimumMarginPt": 13.0
+        },
+        "cell-01-03": {
+          "bboxDevice": [
+            753,
+            313,
+            766,
+            331
+          ],
+          "changedPixels": 118,
+          "minimumMarginPt": 13.5
+        },
+        "cell-02-03": {
+          "bboxDevice": [
+            754,
+            419,
+            766,
+            437
+          ],
+          "changedPixels": 97,
+          "minimumMarginPt": 13.5
+        },
+        "cell-01-04": {
+          "bboxDevice": [
+            962,
+            313,
+            1021,
+            332
+          ],
+          "changedPixels": 588,
+          "minimumMarginPt": 13.0
+        },
+        "cell-02-04": {
+          "bboxDevice": [
+            962,
+            419,
+            1022,
+            438
+          ],
+          "changedPixels": 560,
+          "minimumMarginPt": 13.0
+        }
+      }
+    },
+    "mupdfDelta": {
+      "outsideChangedPixels": 0,
+      "targets": {
+        "cell-01-01": {
+          "bboxDevice": [
+            206,
+            310,
+            253,
+            334
+          ],
+          "changedPixels": 552,
+          "minimumMarginPt": 12.0
+        },
+        "cell-02-01": {
+          "bboxDevice": [
+            206,
+            416,
+            253,
+            439
+          ],
+          "changedPixels": 578,
+          "minimumMarginPt": 12.0
+        },
+        "cell-01-02": {
+          "bboxDevice": [
+            475,
+            313,
+            533,
+            332
+          ],
+          "changedPixels": 451,
+          "minimumMarginPt": 13.0
+        },
+        "cell-02-02": {
+          "bboxDevice": [
+            475,
+            419,
+            534,
+            438
+          ],
+          "changedPixels": 483,
+          "minimumMarginPt": 13.0
+        },
+        "cell-01-03": {
+          "bboxDevice": [
+            754,
+            313,
+            766,
+            331
+          ],
+          "changedPixels": 103,
+          "minimumMarginPt": 13.5
+        },
+        "cell-02-03": {
+          "bboxDevice": [
+            755,
+            419,
+            765,
+            437
+          ],
+          "changedPixels": 81,
+          "minimumMarginPt": 13.5
+        },
+        "cell-01-04": {
+          "bboxDevice": [
+            963,
+            313,
+            1022,
+            332
+          ],
+          "changedPixels": 499,
+          "minimumMarginPt": 13.0
+        },
+        "cell-02-04": {
+          "bboxDevice": [
+            963,
+            419,
+            1022,
+            438
+          ],
+          "changedPixels": 483,
+          "minimumMarginPt": 13.0
+        }
+      }
+    },
+    "reopenedText": {
+      "cell-01-01": "纸张",
+      "cell-02-01": "墨水",
+      "cell-01-02": "12.30",
+      "cell-02-02": "37.00",
+      "cell-01-03": "2",
+      "cell-02-03": "1",
+      "cell-01-04": "24.60",
+      "cell-02-04": "37.00"
+    }
+  },
+  "sha256": "42f6b5d127eb2449b5a680a02694731818a86d2f1c5f95b99a78096842493217"
+}

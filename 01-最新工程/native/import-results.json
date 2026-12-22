@@ -1,0 +1,99 @@
+{
+  "summary": {
+    "generated": 3,
+    "variants": 10,
+    "guards": 9,
+    "writes": 101
+  },
+  "general": [
+    {
+      "id": "new-static",
+      "pages": 3,
+      "methods": [
+        "cell",
+        "line",
+        "label"
+      ],
+      "recognised": 7,
+      "matched": 6,
+      "manual": 1,
+      "writes": 8
+    },
+    {
+      "id": "new-typed-underline",
+      "page": 2,
+      "writes": 1
+    },
+    {
+      "id": "new-native",
+      "pages": 3,
+      "widgets": 2,
+      "readonly": 1,
+      "writes": 1
+    }
+  ],
+  "variants": [
+    {
+      "id": "scan",
+      "manual": 1,
+      "writes": 1
+    },
+    {
+      "id": "A-native",
+      "recognised": 4,
+      "writes": 4
+    },
+    {
+      "id": "A-static",
+      "recognised": 4,
+      "writes": 4
+    },
+    {
+      "id": "B-native",
+      "recognised": 8,
+      "writes": 8
+    },
+    {
+      "id": "B-static",
+      "recognised": 8,
+      "writes": 8
+    },
+    {
+      "id": "employee",
+      "recognised": 14,
+      "writes": 14
+    },
+    {
+      "id": "joint",
+      "recognised": 13,
+      "writes": 13
+    },
+    {
+      "id": "course",
+      "recognised": 15,
+      "writes": 15
+    },
+    {
+      "id": "swap",
+      "recognised": 12,
+      "writes": 12
+    },
+    {
+      "id": "continuation",
+      "recognised": 12,
+      "writes": 12
+    }
+  ],
+  "guards": [
+    "protected widget",
+    "occupied text",
+    "wrong original",
+    "bogus target",
+    "outside page",
+    "repeated page",
+    "rotation",
+    "note",
+    "role"
+  ],
+  "modelCalls": 0
+}

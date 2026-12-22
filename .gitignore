@@ -1,0 +1,38 @@
+# Build and machine state
+*.obj
+*.o
+*.pdb
+*.lib
+*.ilk
+*.exp
+*.tmp
+*.log
+.vs/
+.vscode/
+.idea/
+.zig-cache/
+zig-cache/
+node_modules/
+.DS_Store
+Thumbs.db
+# Local confidential data and exports
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.zip
+*.7z
+*.pdf
+*.vcf
+*.ics
+*.exe
+*.dll
+*.ttf
+*.png
+local/
+private/
+exports/
+downloads/
+# The vetted demo fixtures and binaries are already tracked.

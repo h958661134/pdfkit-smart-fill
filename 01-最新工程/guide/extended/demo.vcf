@@ -1,0 +1,9 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:李晓禾
+TEL:00000000009
+EMAIL:xiaohe@example.org
+ORG:星桥示例公司
+TITLE:项目经理
+ADR:;;风景路五号;示例市;;000009;
+END:VCARD

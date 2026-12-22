@@ -1,0 +1,76 @@
+{
+  "type": "object",
+  "properties": {
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "applicant.name",
+              "emergencyContact.name",
+              "applicant.phone",
+              "emergencyContact.phone",
+              "records[].price",
+              "records[].qty",
+              "records[].amount",
+              "records[].item",
+              null
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rowCentersY": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "basis": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "labels",
+          "rowCentersY",
+          "basis"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "fields",
+    "tables"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,7 @@
+{
+  "elapsedSeconds": 17.51,
+  "cli": "0.178.0",
+  "model": "model: gpt-6.3-astra",
+  "imageSha256": "1f4ee72097673d8a27e23c861544843a8f9115282067056da817cf104de535a9",
+  "promptSha256": "16388848f97a12b072143935742cc8f9a6d5b6b5fa198732a7e2c78915eb9a8a"
+}

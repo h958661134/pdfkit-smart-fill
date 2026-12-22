@@ -1,0 +1,12 @@
+[
+  "applicant.name",
+  "emergencyContact.name",
+  "applicant.phone",
+  "emergencyContact.phone",
+  null,
+  "records[].price",
+  "records[].qty",
+  "records[].amount",
+  "records[].item",
+  null
+]

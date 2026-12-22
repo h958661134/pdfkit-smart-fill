@@ -1,0 +1,27 @@
+{
+  "semantics": [
+    "applicant.name",
+    "emergencyContact.name",
+    "applicant.phone",
+    "emergencyContact.phone",
+    null,
+    "records[].price",
+    "records[].qty",
+    null,
+    "records[].item",
+    null
+  ],
+  "layout": {
+    "A": [
+      161,
+      214,
+      267
+    ],
+    "B": [
+      460,
+      527
+    ],
+    "C": []
+  },
+  "tolerancePt": 15
+}

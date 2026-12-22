@@ -1,0 +1,86 @@
+{
+  "fields": [
+    {
+      "id": "1",
+      "key": "applicant.name"
+    },
+    {
+      "id": "2",
+      "key": "emergencyContact.name"
+    },
+    {
+      "id": "3",
+      "key": "applicant.phone"
+    },
+    {
+      "id": "4",
+      "key": "emergencyContact.phone"
+    },
+    {
+      "id": "5",
+      "key": null
+    },
+    {
+      "id": "6",
+      "key": "records[].price"
+    },
+    {
+      "id": "7",
+      "key": "records[].qty"
+    },
+    {
+      "id": "8",
+      "key": null
+    },
+    {
+      "id": "9",
+      "key": "records[].item"
+    },
+    {
+      "id": "10",
+      "key": null
+    }
+  ],
+  "tables": [
+    {
+      "id": "A",
+      "labels": [
+        "品名",
+        "单价",
+        "数量",
+        "金额"
+      ],
+      "rowCentersY": [
+        179,
+        238,
+        297
+      ],
+      "basis": "三条独立的浅蓝色横向底纹，以各条底纹中心定位。"
+    },
+    {
+      "id": "B",
+      "labels": [
+        "品名",
+        "单价",
+        "数量",
+        "金额"
+      ],
+      "rowCentersY": [
+        511,
+        586
+      ],
+      "basis": "左侧有两个独立的深蓝色方块，以方块中心定位。"
+    },
+    {
+      "id": "C",
+      "labels": [
+        "品名",
+        "单价",
+        "数量",
+        "金额"
+      ],
+      "rowCentersY": [],
+      "basis": "仅有表头和上下边界，无独立可见的数据行标记。"
+    }
+  ]
+}

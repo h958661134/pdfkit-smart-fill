@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="token" content="__KEY__">
+<title>PDFKit · 智能填表实验室</title><link rel="stylesheet" href="/style.css"><link rel="icon" href="data:,">
+<header><div class="logo"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h5"/></svg></div><b>PDFKit</b><span class="divider"></span><strong>填表工作台</strong><a href="/">样张演示</a><a href="/lab.html" target="_blank">编辑实验</a><a href="/compare.html" target="_blank">模型对照</a><a href="/brief.html" target="_blank">能力清单</a><span class="push"></span><small class="live">本机运行　·　无外部推理</small><button id="stop" class="link">退出服务</button></header>
+<main>
+<div class="bar"><select aria-label="演示样例" id="sample">
+<optgroup label="可编辑样例"><option value="swap">无框费用表 · 单价在前</option><option value="A-native">申请表 · 原生控件</option><option value="A-static">申请表 · 静态方框</option><option value="B-native">费用表 · 原生控件</option><option value="B-static">费用表 · 静态网格</option></optgroup>
+<optgroup label="待确认或禁止写入"><option value="bands">底纹分行 · 待定位</option><option value="markers">重复方块 · 待定位</option><option value="d18">空白区域 · 无行依据</option><option value="scan">同一费用表 · 纯图片版</option><option value="note">批注限制 · 需审批</option><option value="role">角色限制 · 财务专填</option></optgroup></select>
+<button id="open">＋ 打开本地 PDF</button><input type="file" id="file" hidden accept=".pdf,application/pdf"><span id="fileName"></span><span class="push"></span><span id="meta"></span><button id="export">导出提取 JSON</button></div>
+<div class="desk">
+<section class="doc"><div class="tools"><button class="seg on" id="orig">原件</button><button id="result" class="seg" disabled>已填副本</button><span class="push"></span><select aria-label="证据图层" id="layer"><option value="fields">可填区域</option><option value="runs">文字与坐标</option><option value="glyphs">单字边界</option><option value="widgets">原生控件</option><option value="segments">描边线段</option><option value="shapes">页面图形</option><option value="annotations">批注</option><option value="none">关闭标记</option></select><button id="minus">−</button><button id="zoom">100%</button><button id="plus">＋</button></div>
+<div id="viewport"><div id="page"><img id="pdf" alt="PDFium 渲染"><div id="overlay"></div></div></div>
+<div id="inspect">点击页面标记，查看对应信息</div></section>
+<section class="side"><div class="tabs"><button data-tab="edit" class="active">填写编辑</button><button data-tab="extract">提取信息</button><button data-tab="model">模型分工</button></div>
+<div id="panel"></div><div id="actions"><div id="notice" role="status"></div><div class="buttons"><button id="preview" class="primary">生成并验证副本</button><button id="download" disabled>保存 PDF</button></div></div></section>
+</div>
+<footer><span>PDFium 8057 · 与 8055 同上游提交　 /　 PDFKit 预研适配层</span><span>本地 PDF · 多页识别与补填 · 文件上限 50 MB　·　不覆盖原件</span></footer>
+</main><div id="loading" hidden>正在解析 PDF…</div><script src="/import.js"></script><script src="/app.js"></script></html>

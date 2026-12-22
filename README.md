@@ -1,0 +1,61 @@
+# PDFKit 智能填表预研
+
+[预研结论与目录](00-结论与目录.md) · [自选 PDF 能力表](02-预研文档/自选PDF识别与编辑.md) · [工程说明](01-最新工程/README.md) · [GLM 开发交接](00-GLM接手提示词.md) · [反馈问题](https://github.com/h958661134/pdfkit-smart-fill/issues/new/choose)
+
+当前版本用 PDFium 和 C++17 识别控件、文字和表线。用户可逐页核对自动带入的资料、修订草稿、框选空白区域补填，再生成并验证副本。扫描图可手动补填，OCR 和真实内网 GLM 增益待测。内网 PDFKit SDK 尚未接入。
+
+## 下载与更新
+
+本仓库为私有仓库，需要有权限的 GitHub 账号。在允许访问 GitHub 的环境中，可以[下载 main 分支 ZIP](https://github.com/h958661134/pdfkit-smart-fill/archive/refs/heads/main.zip)，或用 Git 保留更新能力。请遵守所在网络的文件引入规定。
+
+```powershell
+git clone https://github.com/h958661134/pdfkit-smart-fill.git
+Set-Location pdfkit-smart-fill
+node 03-内网GLM交接/verify.cjs
+.\01-最新工程\start.cmd
+```
+
+Windows x64 主机使用 Node.js 24 实测。仓库已包含演示用 exe、DLL 和字库，无需 npm install。启动后打开 [自选文件工作台](http://127.0.0.1:18766/import.html)。先用可信的合成 PDF 验证，真实文档放在仓库外。
+
+已克隆的工作区可在退出演示服务后运行 `git pull --ff-only`，再重复校验和启动。ZIP 解压目录需要重新下载。校验清单覆盖原交接包的工程与文档资产，仓库首页、Git 配置与问题模板不在原清单内。
+
+## PDFium 到底用的哪个版本
+
+| 项目 | 证据与结论 |
+|---|---|
+| 内网对齐目标 | PDFium `chromium/8055`。工程使用的 [22 份公开头文件](01-最新工程/native/include) 与预研留存的 8055 头文件逐一比对一致 |
+| 实际运行库 | **Windows x64 155.0.8057.0**。可查看 [VERSION](01-最新工程/vendor/pdfium-8057/VERSION)、[C++ 加载路径](01-最新工程/native/main.cpp) 和 [启动摘要校验](01-最新工程/server.cjs) |
+| 为什么选了 8057 | 预研时没有找到标为 8055 的 Windows x64 预编译包。[官方 8055 分支](https://pdfium.googlesource.com/pdfium/+/refs/heads/chromium/8055)和[官方 8057 分支](https://pdfium.googlesource.com/pdfium/+/refs/heads/chromium/8057)核对时都指向 [a5a7089234f121990b336b3841008009dca143bf](https://pdfium.googlesource.com/pdfium/+/a5a7089234f121990b336b3841008009dca143bf) |
+| 二进制来源 | [bblanchon 8057 发行页](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8057) 的 `pdfium-win-x64.tgz`。重新下载并核验，压缩包 SHA-256 为 `e307d519e42f2e69b1b531f0c2a32dffcdf3891ec0eba60328ba51a57cec01ed`，解出的 DLL 与仓库文件摘要一致 |
+| 验收边界 | 上游提交相同，打包补丁、导出符号与构建配置可能不同。下列回归均使用 8057 分发 DLL。内网团队需用自己的 8055 构建与匹配头文件再次验收 |
+
+在仓库根目录通过 PowerShell 查看实际文件版本和 SHA-256。
+
+```powershell
+$dll = '.\01-最新工程\vendor\pdfium-8057\bin\pdfium.dll'
+(Get-Item -LiteralPath $dll).VersionInfo.FileVersion
+(Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash
+```
+
+预期版本为 `155.0.8057.0`，SHA-256 为 `55e7ebef29a1ec9523d1adb8b260a73e7dfb0f64d3f0285121d20ecd6148ef18`。切换内网构建时，请在独立分支同步调整库路径、匹配头文件和可信摘要，重新编译并核对所需导出，保留两套构建的回归记录。
+
+## 离线复测
+
+在工程目录运行以下命令。复测会更新测试结果文件，提交前请核对差异。
+
+```powershell
+Set-Location 01-最新工程
+node native/import-test.cjs
+node native/test.cjs
+```
+
+| 测试 | 当前基线 |
+|---|---|
+| [自选导入](01-最新工程/native/import-results.json) | 3 份新生成文档、10 份变体，核对写入 101 格，含手动补填。9 项拒写检查通过 |
+| [样张库](01-最新工程/native/verification.json) | 31 份样张中 22 份生成副本，写入 202 格，9 份按预期停写。另有 9 组编辑、6 项保护测试 |
+
+两组数据分开统计，不能推算真实业务准确率。模型协作验证见[独立评测说明](03-内网GLM交接/README.md)。
+
+## 问题同步
+
+请通过 [Issues](https://github.com/h958661134/pdfkit-smart-fill/issues) 记录复现步骤、预期与实际结果、运行库版本和可公开的合成样张编号。不要上传业务 PDF、原始识别 JSON、个人资料、账号凭据或未获准外发的内网源码。

@@ -1,0 +1,294 @@
+{
+  "visitor": {
+    "pages": 1,
+    "gridCells": 14,
+    "candidates": 6,
+    "written": 6,
+    "sourceHash": "15ad15296a16e07395c46b85d1882f7675cc8ed4a1a55bcd5ea66fd64e361b54",
+    "reopened": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 6
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 6
+      }
+    ],
+    "outputHash": "901b50ba80c20c3d9d1c83af5c6bbe76a58b1976d565892f39b521a52c6a2277"
+  },
+  "family": {
+    "pages": 1,
+    "gridCells": 12,
+    "candidates": 5,
+    "written": 5,
+    "sourceHash": "9a275e7af03d1293e788b4c352dec0d5683bd7604b2526b12632697c0d198111",
+    "reopened": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 5
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 5
+      }
+    ],
+    "outputHash": "01f5d8878c5b63f54292e3d1051a11e37b2e08abbfd7e178db5e846a3bdee9cc"
+  },
+  "shipping": {
+    "pages": 1,
+    "gridCells": 12,
+    "candidates": 5,
+    "written": 5,
+    "sourceHash": "9d16292bcbf21f5f9f1494f79f834344d1dadccf1b221498b0888a2144dffa6b",
+    "reopened": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 5
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 5
+      }
+    ],
+    "outputHash": "10e708998377c067a00e4a32e6b0a4ada0b6e34e54591328993d409b5cc18adc"
+  },
+  "badge": {
+    "pages": 1,
+    "gridCells": 14,
+    "candidates": 6,
+    "written": 6,
+    "sourceHash": "677d825b9abe4579530e99adfd09a9c7d000711c219bcab32e46e884c1b75abc",
+    "reopened": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 6
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 6
+      }
+    ],
+    "outputHash": "3550dfb8050113784f5ee1e6b2979157437d1455674b954647f430054a2dea9e"
+  },
+  "room": {
+    "pages": 1,
+    "gridCells": 16,
+    "candidates": 7,
+    "written": 7,
+    "sourceHash": "8fe330b1e45abd5ca17f856f95d0b6dac16df6381afc219db34ac31ac9d5d04e",
+    "reopened": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 7
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 7
+      }
+    ],
+    "outputHash": "debdf830cdd497540e8b5c5da218930d8e4d06c7f72b3d73695c1696ac4b3d17"
+  },
+  "travel": {
+    "pages": 1,
+    "gridCells": 16,
+    "candidates": 7,
+    "written": 7,
+    "sourceHash": "990e95e50a1feb4db2ef3440af06129823bae95d4f741b5b1f96e2d7ec4f502f",
+    "reopened": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 7
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 7
+      }
+    ],
+    "outputHash": "07a8c4c59200e8dd50e9c802496451466ea1075de6b6d7fa5d560c7f7c3186e2"
+  },
+  "support": {
+    "pages": 1,
+    "gridCells": 16,
+    "candidates": 7,
+    "written": 7,
+    "sourceHash": "e78db3da3393c86b5a5de85018d95bc9d9f8335ce811c1f0b08a7ce67f6af64b",
+    "reopened": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 7
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 7
+      }
+    ],
+    "outputHash": "cab287001b31c81d2d340692acde51220b26c4accfe6dbb4d833d54ea93316c9"
+  },
+  "profile": {
+    "pages": 1,
+    "gridCells": 16,
+    "candidates": 7,
+    "written": 7,
+    "sourceHash": "d7abec228ee79d2effce856c0585ef829c06962f1f1e216d1076d8c0cbd5fdb1",
+    "reopened": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 7
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 7
+      }
+    ],
+    "outputHash": "936d6262fd29290254485beff50f62df1c2aa28434a6625df6909c7cbe60032b"
+  },
+  "budget": {
+    "pages": 1,
+    "gridCells": 27,
+    "candidates": 15,
+    "written": 15,
+    "sourceHash": "18e5db3c97f6ddc50b59b48ccb81739684ff977ccf5284f35399c51700655a6c",
+    "reopened": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 15
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 15
+      }
+    ],
+    "outputHash": "42722eb765f316f96d33bb504e98bfec894ac3b217607b275e55f7d6e1967e91"
+  },
+  "department": {
+    "pages": 1,
+    "gridCells": 24,
+    "candidates": 14,
+    "written": 14,
+    "sourceHash": "d456552ca1712f13384e6345f433fd06994d426a2b477e2910b03305f1de0091",
+    "reopened": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 14
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 14
+      }
+    ],
+    "outputHash": "9517f486ebecb7b2e6ebab4f5b442a76d5bee09e36e21fbc258a8def549ebe07"
+  },
+  "continuation": {
+    "pages": 2,
+    "gridCells": 42,
+    "candidates": 24,
+    "written": 20,
+    "sourceHash": "d7ecb9fbd8bbe44c8eea2a09ab8860928cbedd96f9ddf630a140af59dd26f519",
+    "reopened": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 12
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 12
+      },
+      {
+        "page": 1,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 8
+      },
+      {
+        "page": 1,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 8
+      }
+    ],
+    "outputHash": "64fcfce1a14b4c02306a0e23edbb09d6b04fdc5d70999d07e1717434540bb68e"
+  },
+  "ambiguous": {
+    "pages": 2,
+    "gridCells": 42,
+    "candidates": 24,
+    "written": 0,
+    "sourceHash": "ef0194759a27df5eedbfcf51bf41ae531923fbbf03584cab5bb196ed375badc1",
+    "blocked": "续页列名重复，无法区分数量与单价。两页都不写入。 跨页列集合不一致。"
+  },
+  "conflict": {
+    "pages": 1,
+    "gridCells": 24,
+    "candidates": 14,
+    "written": 0,
+    "sourceHash": "d456552ca1712f13384e6345f433fd06994d426a2b477e2910b03305f1de0091",
+    "blocked": "同一合并格对应研发部和设计部，无法用一个值表示。整表停止。"
+  },
+  "agenda": {
+    "pages": 1,
+    "gridCells": 21,
+    "candidates": 12,
+    "written": 8,
+    "sourceHash": "7f307ccdf26bcf5250651b7e05f4aa188ca942be969b68fe3d9c98dc5c47e737",
+    "reopened": [
+      {
+        "page": 0,
+        "renderer": "pdfium",
+        "outside": 0,
+        "count": 8
+      },
+      {
+        "page": 0,
+        "renderer": "mupdf",
+        "outside": 0,
+        "count": 8
+      }
+    ],
+    "outputHash": "df8fab45f250fff21315da51c36b10ee76c1992d1e242ae7c64d67f574bb49c3"
+  }
+}

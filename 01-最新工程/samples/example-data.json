@@ -1,0 +1,26 @@
+{
+  "applicant": {
+    "name": "林晓",
+    "phone": "000-0001"
+  },
+  "emergencyContact": {
+    "name": "叶青",
+    "phone": "000-0002"
+  },
+  "records": [
+    {
+      "id": "r01",
+      "item": "纸张",
+      "qty": "2",
+      "price": "12.30",
+      "amount": "24.60"
+    },
+    {
+      "id": "r02",
+      "item": "墨水",
+      "qty": "1",
+      "price": "37.00",
+      "amount": "37.00"
+    }
+  ]
+}

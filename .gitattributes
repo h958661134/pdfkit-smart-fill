@@ -1,0 +1,7 @@
+# Preserve exact file bytes used by the SHA-256 manifest across platforms.
+* -text
+*.pdf binary
+*.dll binary
+*.exe binary
+*.ttf binary
+*.png binary

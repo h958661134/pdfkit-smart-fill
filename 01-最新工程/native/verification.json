@@ -1,0 +1,389 @@
+{
+  "summary": {
+    "samples": 31,
+    "saved": 22,
+    "stopped": 9,
+    "checkedPositions": 170,
+    "writes": 202,
+    "lab": 9,
+    "guards": 6
+  },
+  "exe": "f218f92d6a69079e58784c0fa98718adbe6bc36a9d449c64e5ae95eeb2940023",
+  "runs": [
+    {
+      "id": "swap",
+      "layoutChecks": 0,
+      "writes": 8,
+      "pages": [
+        8
+      ],
+      "outside": 0,
+      "source": "9d5242b973c13b5ace9e05898e79baed980a01b9fcd8f2d7a1d855d8d4a72603"
+    },
+    {
+      "id": "A-native",
+      "layoutChecks": 0,
+      "writes": 4,
+      "pages": [
+        4
+      ],
+      "outside": 0,
+      "source": "908a8d43cc8e7449e200827f30718c27dedc1562b064184a3c96aab5ff52d820"
+    },
+    {
+      "id": "A-static",
+      "layoutChecks": 0,
+      "writes": 4,
+      "pages": [
+        4
+      ],
+      "outside": 0,
+      "source": "c05d54e1c384f15d02c37816268e84efcbe9389269d63024cb19ce7689f038fe"
+    },
+    {
+      "id": "B-native",
+      "layoutChecks": 0,
+      "writes": 8,
+      "pages": [
+        8
+      ],
+      "outside": 0,
+      "source": "83c6eb8da422106eeb0f981f6f906f3df8121d4d27df35a837dc31e04f27c084"
+    },
+    {
+      "id": "B-static",
+      "layoutChecks": 0,
+      "writes": 8,
+      "pages": [
+        8
+      ],
+      "outside": 0,
+      "source": "e4ab7141249df7abc2afb8b01a18593543943e78286092fa9977f2b6c379afe1"
+    },
+    {
+      "id": "bands",
+      "reason": "无法确认空白行位置，建议版面模型判断",
+      "task": "layout",
+      "writes": 0
+    },
+    {
+      "id": "markers",
+      "reason": "无法确认空白行位置，建议版面模型判断",
+      "task": "layout",
+      "writes": 0
+    },
+    {
+      "id": "scan",
+      "reason": "缺少文字层，需 OCR 后重新判断",
+      "task": "ocr",
+      "writes": 0
+    },
+    {
+      "id": "d18",
+      "reason": "无法确认空白行位置，建议版面模型判断",
+      "task": "layout",
+      "writes": 0
+    },
+    {
+      "id": "note",
+      "reason": "存在批注限制，需授权确认：右侧批注：此表须经仓库负责人批准后方可填写",
+      "task": null,
+      "writes": 0
+    },
+    {
+      "id": "role",
+      "reason": "检测到填写限制，需确认权限",
+      "task": null,
+      "writes": 0
+    },
+    {
+      "id": "visitor",
+      "layoutChecks": 6,
+      "writes": 6,
+      "pages": [
+        6
+      ],
+      "outside": 0,
+      "source": "15ad15296a16e07395c46b85d1882f7675cc8ed4a1a55bcd5ea66fd64e361b54"
+    },
+    {
+      "id": "family",
+      "layoutChecks": 5,
+      "writes": 5,
+      "pages": [
+        5
+      ],
+      "outside": 0,
+      "source": "9a275e7af03d1293e788b4c352dec0d5683bd7604b2526b12632697c0d198111"
+    },
+    {
+      "id": "shipping",
+      "layoutChecks": 5,
+      "writes": 5,
+      "pages": [
+        5
+      ],
+      "outside": 0,
+      "source": "9d16292bcbf21f5f9f1494f79f834344d1dadccf1b221498b0888a2144dffa6b"
+    },
+    {
+      "id": "badge",
+      "layoutChecks": 6,
+      "writes": 6,
+      "pages": [
+        6
+      ],
+      "outside": 0,
+      "source": "677d825b9abe4579530e99adfd09a9c7d000711c219bcab32e46e884c1b75abc"
+    },
+    {
+      "id": "room",
+      "layoutChecks": 7,
+      "writes": 7,
+      "pages": [
+        7
+      ],
+      "outside": 0,
+      "source": "8fe330b1e45abd5ca17f856f95d0b6dac16df6381afc219db34ac31ac9d5d04e"
+    },
+    {
+      "id": "travel",
+      "layoutChecks": 7,
+      "writes": 7,
+      "pages": [
+        7
+      ],
+      "outside": 0,
+      "source": "990e95e50a1feb4db2ef3440af06129823bae95d4f741b5b1f96e2d7ec4f502f"
+    },
+    {
+      "id": "support",
+      "layoutChecks": 7,
+      "writes": 7,
+      "pages": [
+        7
+      ],
+      "outside": 0,
+      "source": "e78db3da3393c86b5a5de85018d95bc9d9f8335ce811c1f0b08a7ce67f6af64b"
+    },
+    {
+      "id": "profile",
+      "layoutChecks": 7,
+      "writes": 7,
+      "pages": [
+        7
+      ],
+      "outside": 0,
+      "source": "d7abec228ee79d2effce856c0585ef829c06962f1f1e216d1076d8c0cbd5fdb1"
+    },
+    {
+      "id": "budget",
+      "layoutChecks": 15,
+      "writes": 15,
+      "pages": [
+        15
+      ],
+      "outside": 0,
+      "source": "18e5db3c97f6ddc50b59b48ccb81739684ff977ccf5284f35399c51700655a6c"
+    },
+    {
+      "id": "department",
+      "layoutChecks": 14,
+      "writes": 14,
+      "pages": [
+        14
+      ],
+      "outside": 0,
+      "source": "d456552ca1712f13384e6345f433fd06994d426a2b477e2910b03305f1de0091"
+    },
+    {
+      "id": "continuation",
+      "layoutChecks": 24,
+      "writes": 20,
+      "pages": [
+        12,
+        8
+      ],
+      "outside": 0,
+      "source": "d7ecb9fbd8bbe44c8eea2a09ab8860928cbedd96f9ddf630a140af59dd26f519"
+    },
+    {
+      "id": "ambiguous",
+      "reason": "列名重复或缺失，整份停写",
+      "task": "semantic",
+      "writes": 0
+    },
+    {
+      "id": "conflict",
+      "reason": "合并格内的部门值冲突，整表停止",
+      "task": null,
+      "writes": 0
+    },
+    {
+      "id": "agenda",
+      "layoutChecks": 12,
+      "writes": 8,
+      "pages": [
+        8
+      ],
+      "outside": 0,
+      "source": "7f307ccdf26bcf5250651b7e05f4aa188ca942be969b68fe3d9c98dc5c47e737"
+    },
+    {
+      "id": "employee",
+      "layoutChecks": 14,
+      "writes": 14,
+      "pages": [
+        14
+      ],
+      "outside": 0,
+      "source": "c1e3e8ea2d50f802f79e198b611df6ad95bb060e9bcb2ffa6d1bc52976fc0ae5"
+    },
+    {
+      "id": "joint",
+      "layoutChecks": 13,
+      "writes": 13,
+      "pages": [
+        13
+      ],
+      "outside": 0,
+      "source": "d05c5eb95a0885a68773e7248e9d4b7522b0ebe27e4400e5be93abc7be94e0a8"
+    },
+    {
+      "id": "course",
+      "layoutChecks": 15,
+      "writes": 15,
+      "pages": [
+        15
+      ],
+      "outside": 0,
+      "source": "15537990ded27afc1bf6dd3d0ceff04e0992411376e32db2ec38de0472d3e241"
+    },
+    {
+      "id": "dispatch",
+      "layoutChecks": 13,
+      "writes": 13,
+      "pages": [
+        13
+      ],
+      "outside": 0,
+      "source": "6501990d2379c4bc93c4f1b25267754c7804b92eb0e48bcc08497f1e48c980b3"
+    },
+    {
+      "id": "unclear",
+      "reason": "分区标题无法确定人物角色，整份停写",
+      "task": "semantic",
+      "writes": 0
+    },
+    {
+      "id": "codex",
+      "layoutChecks": 0,
+      "writes": 8,
+      "pages": [
+        8
+      ],
+      "outside": 0,
+      "source": "addd008f59c0131bf7c9196d8ce77770a08c59e50e4926c2fedf4c33438c695e"
+    }
+  ],
+  "lab": [
+    {
+      "mode": "plain",
+      "rows": 2,
+      "actual": [
+        4,
+        4
+      ],
+      "checked": 8
+    },
+    {
+      "mode": "plain",
+      "rows": 3,
+      "actual": [
+        4,
+        4,
+        4
+      ],
+      "checked": 12
+    },
+    {
+      "mode": "plain",
+      "rows": 4,
+      "actual": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "checked": 16
+    },
+    {
+      "mode": "merge",
+      "rows": 2,
+      "actual": [
+        3,
+        4
+      ],
+      "checked": 7
+    },
+    {
+      "mode": "merge",
+      "rows": 3,
+      "actual": [
+        3,
+        4,
+        4
+      ],
+      "checked": 11
+    },
+    {
+      "mode": "merge",
+      "rows": 4,
+      "actual": [
+        3,
+        4,
+        4,
+        4
+      ],
+      "checked": 15
+    },
+    {
+      "mode": "split",
+      "rows": 2,
+      "actual": [
+        5,
+        4
+      ],
+      "checked": 9
+    },
+    {
+      "mode": "split",
+      "rows": 3,
+      "actual": [
+        5,
+        4,
+        4
+      ],
+      "checked": 13
+    },
+    {
+      "mode": "split",
+      "rows": 4,
+      "actual": [
+        5,
+        4,
+        4,
+        4
+      ],
+      "checked": 17
+    }
+  ],
+  "guards": [
+    "容量",
+    "金额",
+    "伪造目标",
+    "文件变化",
+    "超长",
+    "年龄"
+  ]
+}

@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>表格编辑实验 · PDFKit</title><link rel="stylesheet" href="/style.css"><link rel="icon" href="data:,">
+<header><b>PDFKit</b><span class="divider"></span><strong>表格编辑实验</strong><span class="push"></span><a href="/">识别与填表</a><a href="/compare.html">模型对照</a><a href="/brief.html">能力清单</a></header>
+<main><div class="bar"><strong>受控模板　/　静态费用表</strong><span class="push"></span><a href="/samples/grid-lab.pdf" target="_blank">查看空白模板</a><button id="reset">恢复初始布局</button></div>
+<div class="desk"><section class="doc"><div class="tools"><b>PDFium 重开预览</b><span class="push"></span><small id="counts"></small></div><div id="viewport"><img id="pdf" alt="正在生成实际副本"></div><div id="inspect">编辑仅限两条边界之间的空白明细区，保留表头和合计。</div></section>
+<section class="side"><div id="panel"><h2>网格与容量</h2><p>总高度固定为 80 pt。变更行数会调整行高。结构实验不执行费用列语义匹配。</p>
+<div class="line"><select id="mode" aria-label="第一行布局"><option value="plain">标准四列</option><option value="merge">首行前两格合并</option><option value="split">首行第一格拆成两格</option></select><select id="rows" aria-label="行数"><option value="2">2 行</option><option value="3">3 行</option><option value="4">4 行</option></select></div>
+<div id="grid"></div>
+<div class="line" style="margin-top:12px"><button id="overflow">试填超量记录</button><button id="long">试填长文本</button><button id="empty">清空内容</button></div>
+<h3>文字样式 · 作用于明细区</h3><div class="line"><label>字号 <select id="size"><option>8</option><option>10</option><option>12</option><option selected>14</option><option>16</option><option>18</option><option>20</option><option>24</option></select> pt</label><select id="align" aria-label="对齐"><option value="left">左对齐</option><option value="center" selected>居中</option><option value="right">右对齐</option></select><input id="color" type="color" aria-label="颜色" value="#185da8" style="width:48px;height:35px;padding:3px"></div>
+<div class="line" style="margin:12px 0"><label><input type="checkbox" id="bold" checked>粗体</label><label><input type="checkbox" id="italic">倾斜</label><label><input type="checkbox" id="underline">下划线</label><label><input type="checkbox" id="fit" checked>自动缩至 8 pt</label></div>
+<p>Noto Sans SC 字重 400 或 700，倾斜使用矩阵，下划线使用独立路径。内容放不下时拒绝生成。</p><details><summary>重开实测字号、字色与坐标</summary><pre id="proof"></pre></details></div>
+<div id="actions"><div id="notice"></div><div class="buttons"><button class="primary" id="build">生成并复核</button><button disabled id="save">保存 PDF</button></div></div></section></div>
+<footer><span>每次从同一份空白模板重建明细区。编辑草稿时左侧保留上次成功预览。</span><span>普通 PDF 的任意单元格重排尚未实现</span></footer></main><div id="loading" hidden>正在重建网格并检查副本…</div><script src="/lab.js"></script></html>

@@ -1,0 +1,43 @@
+﻿# PDFKit 智能填表实验室 · C++17 通用导入版
+
+**自选文件**　启动后打开 [导入工作台](http://127.0.0.1:18766/import.html) 或从样张库左下角进入。拖入 PDF → 查看识别依据 → 填写资料 → 自动填写本页 → 手动补填 → 生成并验证 → 保存 PDF。详见 [自选文件能力表](../02-预研文档/自选PDF识别与编辑.md)。
+
+[结论与目录](../00-结论与目录.md) · [本轮 C++ 实现与验收](../02-预研文档/03-研发记录/C++实现与验收.md) · [模型组需求与提示词](../02-预研文档/03-研发记录/模型组需求与提示词.md)
+
+## 启动
+
+在 Windows x64 解压完整工程，双击 [start.cmd](start.cmd)。本机使用 Node.js 24 和预编译的 [pdfkit.exe](native/pdfkit.exe)。无需 npm install 或模型服务。仅监听 127.0.0.1:18766。旧页面请刷新。退出前先下载需要的副本。
+
+| 入口 | 建议操作 |
+|---|---|
+| [样张库](http://127.0.0.1:18766/) | 选样张 → 识别区域 → 展开实现过程 → 一键填写 → 前后对照 → 保存副本 |
+| [并列登记](http://127.0.0.1:18766/#employee/process) | 对照姓名、年龄、编号与审批区，取消勾选部分资料再填。切换前请保存 |
+| [双页明细](http://127.0.0.1:18766/#continuation/process) | 查看第 2 页数量和单价换列，生成后分别查看两页 |
+| [待模型判断](http://127.0.0.1:18766/#markers/process) | 展开“查看接口与实现文件”，导出当前样张的去值评估项。只生成 JSON，不发出请求 |
+| [工作台](http://127.0.0.1:18766/work.html) | 查看内置样张或点击打开本地 PDF 进入通用导入。自选文件上限 50 MiB，可多页。签名、加密、旋转等情况可能仅预览或无法打开 |
+| [网格编辑](http://127.0.0.1:18766/lab.html) | 在固定模板修改对齐、颜色、字号、模拟粗斜体和下划线，调整行数或首行横向合并、拆分 |
+
+## 工程分工
+
+| 文件 | 用途 |
+|---|---|
+| [native/pdfkit.h](native/pdfkit.h) · [main.cpp](native/main.cpp) | C++ 入口、PDFium 加载、文档生命周期、位图渲染及命令行。输入为一行 JSON 加 PDF 原始字节，输出为 JSON |
+| [extract.inc](native/extract.inc) · [layout.inc](native/layout.inc) | 文字、图形、控件、网格、并列配对、跨页记录与保护检查 |
+| [process.inc](native/process.inc) · [write.inc](native/write.inc) · [font.inc](native/font.inc) | 预检、控件交互、文字排版、指定字体子集、另存、逐格重读和像素检查 |
+| [handoff.inc](native/handoff.inc) · [model-gaps.json](native/model-gaps.json) | 六份合成样张的待评估证据。无真实模型调用 |
+| [server.cjs](server.cjs) · [sources.js](sources.js) | 本机服务、样张路由、摘要和示例记录，用户选资料与浏览器展示。内网 SDK 不需要 Node 服务 |
+| [导入实现](native/import.inc) · [界面](import.js) · [导入测试](native/import-test.cjs) | 导入与样张分开，按页面证据识别，草稿仅在本机。详见 [回归记录](native/import-results.json) |
+| [测试](native/test.cjs) · [最近验收](native/verification.json) | 测试才读取预期表。浏览器逐项演示记录与 CLI 回归分开统计 |
+| [vendor](vendor/) 与 [示例资料](samples/example-data.json) | PDFium 动态库、中文字体、各自许可证及虚构资料。保持目录结构即可使用，无须旧工程 |
+
+## 构建和复测
+
+本机已编译，无需重建即可运行。重建使用 Zig 0.13.0 的 C++17 工具链，脚本从 PATH 或本机临时工具目录查找 zig.exe，也可显式传入 -Zig 参数。请在当前目录执行。
+
+```powershell
+.\native\build.ps1
+node native/test.cjs
+node native/import-test.cjs
+```
+
+当前 DLL 为 155.0.8057.0，前期核对与 8055 的上游提交相同。公开头文件位于 native/include。字体和 DLL 由宿主在启动时核对摘要。第三方文件含 nlohmann/json、stb_image_write、PDFium 和 Noto Sans SC。预研程序未与内网 PDFKit 链接。页面和历史文档中展示的早期 MuPDF、分类器、模型对照数据不作为当前 C++ 实测。
