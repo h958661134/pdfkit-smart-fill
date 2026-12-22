@@ -27,16 +27,20 @@ struct Page{
             {"records",J::array()},{"span",{1,1}},{"example",""}});
     }
 };
-string annotText(FPDF_ANNOTATION a,FPDF_FORMHANDLE f,int type){
+string annotText(FPDF_ANNOTATION a,FPDF_FORMHANDLE f,int type,bool* ok=nullptr){
+    if(ok)*ok=false;
     auto read=[&](void* buf,unsigned long n)->unsigned long{
         if(type==0)return FPDFAnnot_GetFormFieldName(f,a,static_cast<FPDF_WCHAR*>(buf),n);
         if(type==3)return FPDFAnnot_GetFormFieldAlternateName(f,a,static_cast<FPDF_WCHAR*>(buf),n);
         if(type==1)return FPDFAnnot_GetFormFieldValue(f,a,static_cast<FPDF_WCHAR*>(buf),n);
         return FPDFAnnot_GetStringValue(a,"Contents",static_cast<FPDF_WCHAR*>(buf),n);
     };
-    auto len=read(nullptr,0);if(len<2||len>131072)return "";
-    wstring s(len/2,L'\0');read(s.data(),len);s.resize(len/2-1);return utf8(s);
+    auto len=read(nullptr,0);if(len<2||len>131072||len%2)return "";
+    wstring s(len/2,L'\0');if(read(s.data(),len)!=len||s.back()!=0)return {};
+    s.resize(len/2-1);if(s.find(L'\0')!=wstring::npos)return {};
+    if(ok)*ok=true;return utf8(s);
 }
+#include "widget.inc"
 void readGlyphs(Page& a,FPDF_PAGE p){
     auto tp=FPDFText_LoadPage(p);check(tp,"文字层读取失败");
     int count=FPDFText_CountChars(tp);check(count>=0&&count<=30000,"字符数量超限");
@@ -102,7 +106,7 @@ Page extract(Document& doc,int idx){
     a.width=FPDF_GetPageWidthF(p);a.height=FPDF_GetPageHeightF(p);
     check(a.width>0&&a.height>0&&a.width*a.height<=5000000,"页面尺寸超限");
     auto& raw=a.raw;
-    raw={{"bounds",{0,0,a.width,a.height}},{"carrier",doc.f?"native":"static"},{"signatures",0},{"encrypted",false}};
+    raw={{"bounds",{0,0,a.width,a.height}},{"carrier",doc.f?"native":"static"},{"signatures",FPDF_GetSignatureCount(doc.d)},{"encrypted",FPDF_GetSecurityHandlerRevision(doc.d)!=-1}};
     for(auto k:{"glyphs","runs","styles","widgets","shapes","annotations","segments"})raw[k]=J::array();
     readGlyphs(a,p);paths(a,p);
     set<string> names;
@@ -110,12 +114,9 @@ Page extract(Document& doc,int idx){
         auto an=FPDFPage_GetAnnot(p,i);if(!an)continue;
         FS_RECTF r{};FPDFAnnot_GetRect(an,&r);Box b{r.left,r.bottom,r.right,r.top};
         if(doc.f&&FPDFAnnot_GetSubtype(an)==FPDF_ANNOT_WIDGET){
-            string name=annotText(an,doc.f,0);
-            check(doc.imported||(!name.empty()&&names.insert(name).second),"空名称或重复控件");
-            float sz=0;FPDFAnnot_GetFontSize(doc.f,an,&sz);
-            raw["widgets"].push_back({{"name",name},{"alternate",annotText(an,doc.f,3)},{"value",annotText(an,doc.f,1)},{"rect",b.json()},
-            {"fieldType",FPDFAnnot_GetFormFieldType(doc.f,an)},{"fieldFlags",FPDFAnnot_GetFormFieldFlags(doc.f,an)},
-            {"annotationFlags",FPDFAnnot_GetFlags(an)},{"fontSize",sz},{"index",i}});
+            auto widget=readWidget(an,doc.f,i,true);
+            if(!doc.imported)check(widget["valueState"]!="error"&&widget["name"]!=""&&names.insert(widget["name"].get<string>()).second,"控件信息异常或名称重复");
+            raw["widgets"].push_back(std::move(widget));
         }else{
             auto text=annotText(an,doc.f,2);
             if(doc.imported||!text.empty()){a.notes+=text;raw["annotations"].push_back({{"rect",b.json()},{"text",text}});}

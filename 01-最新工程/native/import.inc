@@ -116,7 +116,8 @@ string policy(Page& p,Document& doc){
     return "";
 }
 void analyse(Page& p,Document& doc,const Raster& img){
-    vector<Box> blocked;set<string> names;
+    vector<Box> blocked;
+    if(!p.raw["widgets"].empty())indexNames(doc);
     for(auto& w:p.raw["widgets"])blocked.push_back(box(w["rect"]));
     auto intersects=[&](Box b){for(auto a:blocked)if(b.hits(a))return true;return false;};
     auto add=[&](Box b,string method,string label,string key,string section,int row,int idx,Box ref,J span){
@@ -138,14 +139,12 @@ void analyse(Page& p,Document& doc,const Raster& img){
     J unit={1,1};
     for(auto& w:p.raw["widgets"]){
         Box b=box(w["rect"]);auto ctx=context(p,b);string name=w["name"],alt=w["alternate"];
-        int flags=w["fieldFlags"],ann=w["annotationFlags"];
-        string why;
-        if(w["fieldType"]!=6)why="非文本控件";
-        else if((flags&(1|8192|(1<<20)|(1<<24)))||(ann&227)||reserved(name)||reserved(alt))why="受保护控件";
-        else if(w["value"]!=""||occupied(p,b))why="已有内容";
-        else if(name.empty()||!names.insert(name).second)why="无名称或同名控件";
-        else if(!valid(p,b))why="控件尺寸不足";
-        if(why!=""){p.lock(b,why+" · "+name);continue;}
+        auto code=widgetReason(w,p.width,p.height);auto duplicate=duplicateReason(doc.occurrences,name);
+        if(code.empty())code=duplicate;
+        if(code.empty()&&(reserved(name)||reserved(alt)||reserved(ctx.label)||reserved(ctx.role)))code="reserved";
+        if(code.empty()&&occupied(p,b))code="occupied";
+        w["reasonCode"]=code;w["duplicate"]=duplicate;
+        if(!code.empty()){p.lock(b,widgetMessage(code)+" · "+name);p.locks.back()["reasonCode"]=code;continue;}
         string key=keyOf(ctx.label,ctx.role),fallback=keyOf(name,ctx.role);
         if(fallback.empty())fallback=keyOf(alt,ctx.role);
         if(key.empty()){key=fallback;if(!fallback.empty()||ctx.label.empty()){ctx.label=alt.empty()?name:alt;ctx.evidence={};}}
@@ -317,19 +316,7 @@ J importPDF(const J& q,const Bytes& in){
         p.glyphs.clear();p.cells.clear();p.lines.clear();p.runs.clear();
         p.raw=J{{"widgets",p.raw["widgets"]}};pages.emplace(i,std::move(p));
     }
-    // A shared form field can affect widgets outside the requested pages.
-    if(!widgetNames.empty()){
-        map<string,int> instances;
-        for(int i=0;i<total;i++){
-            doc.page(i);
-            for(int a=0;a<FPDFPage_GetAnnotCount(doc.p);a++){
-                auto ann=FPDFPage_GetAnnot(doc.p,a);if(!ann)continue;
-                if(FPDFAnnot_GetSubtype(ann)==FPDF_ANNOT_WIDGET)instances[annotText(ann,doc.f,0)]++;
-                FPDFPage_CloseAnnot(ann);
-            }
-        }
-        for(auto& name:widgetNames)check(instances[name]==1,"跨页联动控件暂不支持编辑");
-    }
+    // Preflight above rebuilt the document-wide binding index from the source bytes.
     Bytes data;FPDF_FONT font=nullptr;
     if(!chars.empty()){
         data=subset(chars);font=FPDFText_LoadFont(doc.d,data.data(),uint32_t(data.size()),FPDF_FONT_TRUETYPE,1);

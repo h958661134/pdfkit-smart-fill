@@ -6,6 +6,8 @@
 
 当前版本用 PDFium 和 C++17 识别控件、文字和表线。用户可逐页核对自动带入的资料、修订草稿、框选空白区域补填，再生成并验证副本。扫描图可手动补填，OCR 和真实内网 GLM 增益待测。内网 PDFKit SDK 尚未接入。
 
+当前交付 **v0.1.1** · [本版差异](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.1.0...v0.1.1)
+
 ## 下载与更新
 
 本仓库为私有仓库，需要有权限的 GitHub 账号。在允许访问 GitHub 的环境中，可以[下载 main 分支 ZIP](https://github.com/h958661134/pdfkit-smart-fill/archive/refs/heads/main.zip)，或用 Git 保留更新能力。请遵守所在网络的文件引入规定。
@@ -47,6 +49,7 @@ $dll = '.\01-最新工程\vendor\pdfium-8057\bin\pdfium.dll'
 
 ```powershell
 Set-Location 01-最新工程
+node native/widget-test.cjs
 node native/import-test.cjs
 node native/test.cjs
 ```

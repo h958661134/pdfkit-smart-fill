@@ -1,0 +1,99 @@
+{
+  "result": {
+    "passed": 12,
+    "refused": 11,
+    "written": 3
+  },
+  "rows": [
+    {
+      "id": "same-page",
+      "codes": [
+        "samePage",
+        "samePage",
+        ""
+      ],
+      "written": 1
+    },
+    {
+      "id": "cross-page",
+      "codes": [
+        "sharedPages",
+        ""
+      ],
+      "written": 1
+    },
+    {
+      "id": "read-only",
+      "codes": [
+        "readOnly"
+      ],
+      "written": 0
+    },
+    {
+      "id": "hidden",
+      "codes": [
+        "hidden"
+      ],
+      "written": 0
+    },
+    {
+      "id": "password",
+      "codes": [
+        "special"
+      ],
+      "written": 0
+    },
+    {
+      "id": "filled",
+      "codes": [
+        "hasValue"
+      ],
+      "written": 0
+    },
+    {
+      "id": "too-long",
+      "codes": [
+        "valueError"
+      ],
+      "written": 0
+    },
+    {
+      "id": "locked",
+      "codes": [
+        "readOnly"
+      ],
+      "written": 0
+    },
+    {
+      "id": "unknown-name",
+      "codes": [
+        "unreadable"
+      ],
+      "written": 0
+    },
+    {
+      "id": "bounds",
+      "codes": [
+        "bounds"
+      ],
+      "written": 0
+    },
+    {
+      "id": "choices",
+      "codes": [
+        "nonText",
+        "nonText",
+        "nonText",
+        "nonText"
+      ],
+      "written": 0
+    },
+    {
+      "id": "normal",
+      "codes": [
+        ""
+      ],
+      "written": 1
+    }
+  ]
+}

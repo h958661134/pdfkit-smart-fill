@@ -102,7 +102,8 @@ struct Writer:FPDF_FILEWRITE{
         auto& o=static_cast<Writer*>(s)->out;auto b=(const unsigned char*)p;o.insert(o.end(),b,b+n);return 1;};}
 };
 struct Document:FPDF_FORMFILLINFO{
-    bool imported=false;int pageIndex=0;string restriction;
+    bool imported=false;int pageIndex=0;string restriction,documentRestriction;
+    map<string,map<int,int>> occurrences;bool namesReady=false;
     FPDF_DOCUMENT d=nullptr;FPDF_FORMHANDLE f=nullptr;FPDF_PAGE p=nullptr;
     Document(const Bytes& bytes):FPDF_FORMFILLINFO{} {
         d=FPDF_LoadMemDocument64(bytes.data(),bytes.size(),nullptr);check(d,"PDFium 无法打开文档");
@@ -119,6 +120,7 @@ struct Document:FPDF_FORMFILLINFO{
             check(FPDF_GetPageCount(d)>0,"PDF 没有可读页面");
             if(FPDF_GetSignatureCount(d)!=0||FPDF_GetSecurityHandlerRevision(d)!=-1)restriction="文档含签名或加密限制，仅允许查看";
             if(type!=0&&type!=1)restriction="XFA 表单只提供预览";
+            documentRestriction=restriction;
             if(type==1){f=FPDFDOC_InitFormFillEnvironment(d,this);check(f,"表单初始化失败");}
             return;
         }
@@ -129,7 +131,7 @@ struct Document:FPDF_FORMFILLINFO{
         if(type){check(FPDF_GetPageCount(d)==1,"原生控件限单页");f=FPDFDOC_InitFormFillEnvironment(d,this);check(f,"表单初始化失败");}
     }
     FPDF_PAGE page(int i){
-        closePage();pageIndex=i;p=FPDF_LoadPage(d,i);check(p,"无法读取页面");
+        closePage();if(imported)restriction=documentRestriction;pageIndex=i;p=FPDF_LoadPage(d,i);check(p,"无法读取页面");
         FS_RECTF rect{};
         if(!FPDF_GetPageBoundingBox(p,&rect)||rect.left||rect.bottom||FPDFPage_GetRotation(p)){
             check(imported,"暂不支持非零原点或旋转");restriction="页面旋转或原点有偏移，当前仅提供预览";
