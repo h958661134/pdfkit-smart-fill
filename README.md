@@ -1,5 +1,7 @@
 # PDFKit 智能填表预研
 
+[版本差异与内网验收](CHANGELOG.md) · [首版 v0.1.0](https://github.com/h958661134/pdfkit-smart-fill/tree/v0.1.0) · [首版至 main 的变化](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.1.0...main)
+
 [预研结论与目录](00-结论与目录.md) · [自选 PDF 能力表](02-预研文档/自选PDF识别与编辑.md) · [工程说明](01-最新工程/README.md) · [GLM 开发交接](00-GLM接手提示词.md) · [反馈问题](https://github.com/h958661134/pdfkit-smart-fill/issues/new/choose)
 
 当前版本用 PDFium 和 C++17 识别控件、文字和表线。用户可逐页核对自动带入的资料、修订草稿、框选空白区域补填，再生成并验证副本。扫描图可手动补填，OCR 和真实内网 GLM 增益待测。内网 PDFKit SDK 尚未接入。
