@@ -18,7 +18,7 @@ function form(pages,mode='acro'){
    let content='BT /F 11 Tf 36 770 Td (FORM '+(n+1)+') Tj ET\n';
    put(pn+1,'<< /Length '+content.length+' >>\nstream\n'+content+'endstream');
  });
- put(1,'<< /Type /Catalog /Pages 2 0 R '+(mode==='static'?'':'/AcroForm << /Fields ['+fields.join(' ')+'] /DA (/Helv 11 Tf 0 g) /DR << /Font << /Helv 3 0 R >> >> >>')+' >>');
+ put(1,'<< /Type /Catalog /Pages 2 0 R '+(mode==='static'?'':'/AcroForm << '+(mode==='xfa'?'/XFA [] ':'')+'/Fields ['+fields.join(' ')+'] /DA (/Helv 11 Tf 0 g) /DR << /Font << /Helv 3 0 R >> >> >>')+' >>');
  put(2,'<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+kids.length+' >>');
  put(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
  let s='%PDF-1.7\n',xref='0000000000 65535 f \n';

@@ -39,7 +39,15 @@ long long cents(string v){
     check(v.find_first_not_of("0123456789")==string::npos,"数值格式错误");return stoll(v);
 }
 #include "import.inc"
+#include "probe.inc"
 J process(J q,const Bytes& in){
+    if(q.contains("probe")){
+#ifndef PDFKIT_NO_MAIN
+        if(q["probe"]=="benchmark")return benchmarkProbe(in,q.value("page",0),q.value("full",false));
+#endif
+        check(q["probe"]=="first"||q["probe"]=="full","未知探测模式");
+        return probeForms(in,q.value("page",0),q["probe"]=="full");
+    }
     if(q.value("imported",false))return importPDF(q,in);
     bool extra=q.contains("extra"),lab=q.value("lab",false),writing=lab||q.contains("edits")||q.value("fill",false);
     auto edits=q.value("edits",J::object());

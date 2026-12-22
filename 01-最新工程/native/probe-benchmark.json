@@ -1,0 +1,160 @@
+{
+  "platform": "win32 x64",
+  "model": "AMD Ryzen 7 5800H with Radeon Graphics         ",
+  "repeats": 20,
+  "description": "One native field. Cold: fresh CLI incl. spawn and IO, core excludes boot. Warm: reuse one PDF handle after one untimed scan. Peak working set: whole warm process.",
+  "rows": [
+    {
+      "pages": 100,
+      "field": "first",
+      "mode": "first",
+      "scanned": 1,
+      "coldWallMs": {
+        "p50": 100.744,
+        "p95": 101.958
+      },
+      "coldCoreMs": {
+        "p50": 3.833,
+        "p95": 4.414
+      },
+      "warmCoreMs": {
+        "p50": 0.019,
+        "p95": 0.039
+      },
+      "warmPeakMiB": 12.09
+    },
+    {
+      "pages": 100,
+      "field": "first",
+      "mode": "full",
+      "scanned": 100,
+      "coldWallMs": {
+        "p50": 100.35,
+        "p95": 106.615
+      },
+      "coldCoreMs": {
+        "p50": 5.252,
+        "p95": 5.954
+      },
+      "warmCoreMs": {
+        "p50": 0.43,
+        "p95": 0.462
+      },
+      "warmPeakMiB": 12.07
+    },
+    {
+      "pages": 100,
+      "field": "last",
+      "mode": "first",
+      "scanned": 100,
+      "coldWallMs": {
+        "p50": 98.296,
+        "p95": 106.339
+      },
+      "coldCoreMs": {
+        "p50": 5.304,
+        "p95": 6.438
+      },
+      "warmCoreMs": {
+        "p50": 0.432,
+        "p95": 0.711
+      },
+      "warmPeakMiB": 12.17
+    },
+    {
+      "pages": 100,
+      "field": "last",
+      "mode": "full",
+      "scanned": 100,
+      "coldWallMs": {
+        "p50": 100.807,
+        "p95": 111.056
+      },
+      "coldCoreMs": {
+        "p50": 5.412,
+        "p95": 6.02
+      },
+      "warmCoreMs": {
+        "p50": 0.861,
+        "p95": 1.18
+      },
+      "warmPeakMiB": 12.71
+    },
+    {
+      "pages": 500,
+      "field": "first",
+      "mode": "first",
+      "scanned": 1,
+      "coldWallMs": {
+        "p50": 105.621,
+        "p95": 114.416
+      },
+      "coldCoreMs": {
+        "p50": 4.049,
+        "p95": 4.731
+      },
+      "warmCoreMs": {
+        "p50": 0.037,
+        "p95": 0.062
+      },
+      "warmPeakMiB": 12.73
+    },
+    {
+      "pages": 500,
+      "field": "first",
+      "mode": "full",
+      "scanned": 500,
+      "coldWallMs": {
+        "p50": 113.367,
+        "p95": 123.964
+      },
+      "coldCoreMs": {
+        "p50": 10.693,
+        "p95": 11.876
+      },
+      "warmCoreMs": {
+        "p50": 2.08,
+        "p95": 2.546
+      },
+      "warmPeakMiB": 13.38
+    },
+    {
+      "pages": 500,
+      "field": "last",
+      "mode": "first",
+      "scanned": 500,
+      "coldWallMs": {
+        "p50": 111.292,
+        "p95": 128.436
+      },
+      "coldCoreMs": {
+        "p50": 10.567,
+        "p95": 11.692
+      },
+      "warmCoreMs": {
+        "p50": 2.206,
+        "p95": 2.616
+      },
+      "warmPeakMiB": 13.28
+    },
+    {
+      "pages": 500,
+      "field": "last",
+      "mode": "full",
+      "scanned": 500,
+      "coldWallMs": {
+        "p50": 110.124,
+        "p95": 129.526
+      },
+      "coldCoreMs": {
+        "p50": 10.602,
+        "p95": 14.591
+      },
+      "warmCoreMs": {
+        "p50": 2.496,
+        "p95": 2.718
+      },
+      "warmPeakMiB": 13.32
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 ﻿# PDFKit 智能填表实验室 · C++17 通用导入版
 
+**v0.2.0**　[能力清单](http://127.0.0.1:18766/brief.html) · [47 项能力与限制](../02-预研文档/识别与编辑能力总表.md) · [C++ 探测接口与性能](../02-预研文档/AcroForm快速探测.md) · [版本差异](../CHANGELOG.md)
+
 **自选文件**　启动后打开 [导入工作台](http://127.0.0.1:18766/import.html) 或从样张库左下角进入。拖入 PDF → 查看识别依据 → 填写资料 → 自动填写本页 → 手动补填 → 生成并验证 → 保存 PDF。详见 [自选文件能力表](../02-预研文档/自选PDF识别与编辑.md)。
 
 [结论与目录](../00-结论与目录.md) · [本轮 C++ 实现与验收](../02-预研文档/03-研发记录/C++实现与验收.md) · [模型组需求与提示词](../02-预研文档/03-研发记录/模型组需求与提示词.md)
@@ -10,6 +12,7 @@
 
 | 入口 | 建议操作 |
 |---|---|
+| [快速判断](http://127.0.0.1:18766/import.html) | 点「仅探测 AcroForm」选择文件，单独读取控件。正常打开可看本页、全文及首候选页 |
 | [样张库](http://127.0.0.1:18766/) | 选样张 → 识别区域 → 展开实现过程 → 一键填写 → 前后对照 → 保存副本 |
 | [并列登记](http://127.0.0.1:18766/#employee/process) | 对照姓名、年龄、编号与审批区，取消勾选部分资料再填。切换前请保存 |
 | [双页明细](http://127.0.0.1:18766/#continuation/process) | 查看第 2 页数量和单价换列，生成后分别查看两页 |
@@ -22,6 +25,7 @@
 | 文件 | 用途 |
 |---|---|
 | [native/pdfkit.h](native/pdfkit.h) · [main.cpp](native/main.cpp) | C++ 入口、PDFium 加载、文档生命周期、位图渲染及命令行。输入为一行 JSON 加 PDF 原始字节，输出为 JSON |
+| [probe.inc](native/probe.inc) · [widget.inc](native/widget.inc) · [import.inc](native/import.inc) | 轻量探测、控件判据、自选页识别与提交校验 |
 | [extract.inc](native/extract.inc) · [layout.inc](native/layout.inc) | 文字、图形、控件、网格、并列配对、跨页记录与保护检查 |
 | [process.inc](native/process.inc) · [write.inc](native/write.inc) · [font.inc](native/font.inc) | 预检、控件交互、文字排版、指定字体子集、另存、逐格重读和像素检查 |
 | [handoff.inc](native/handoff.inc) · [model-gaps.json](native/model-gaps.json) | 六份合成样张的待评估证据。无真实模型调用 |

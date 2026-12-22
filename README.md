@@ -6,7 +6,13 @@
 
 当前版本用 PDFium 和 C++17 识别控件、文字和表线。用户可逐页核对自动带入的资料、修订草稿、框选空白区域补填，再生成并验证副本。扫描图可手动补填，OCR 和真实内网 GLM 增益待测。内网 PDFKit SDK 尚未接入。
 
-当前交付 **v0.1.1** · [本版差异](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.1.0...v0.1.1)
+当前交付 **v0.2.0** · [下载固定版 ZIP](https://github.com/h958661134/pdfkit-smart-fill/archive/refs/tags/v0.2.0.zip) · [与首版对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.1.0...v0.2.0) · [与 v0.1.1 对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.1.1...v0.2.0)
+
+| 想了解什么 | 查看入口 |
+|---|---|
+| 现在可以识别和编辑什么 | [47 项识别与编辑能力总表](02-预研文档/识别与编辑能力总表.md)，含自选文件、专用样张、停写和实验范围 |
+| 能否快速找到可用表单 | [AcroForm 接口与 100 / 500 页耗时](02-预研文档/AcroForm快速探测.md)，支持只查元数据和跳转到候选页 |
+| 如何现场演示 | 启动后打开[能力清单](http://127.0.0.1:18766/brief.html)，或到[导入工作台](http://127.0.0.1:18766/import.html)点击「仅探测 AcroForm」 |
 
 ## 下载与更新
 
@@ -49,6 +55,7 @@ $dll = '.\01-最新工程\vendor\pdfium-8057\bin\pdfium.dll'
 
 ```powershell
 Set-Location 01-最新工程
+node native/probe-test.cjs
 node native/widget-test.cjs
 node native/import-test.cjs
 node native/test.cjs
@@ -56,10 +63,12 @@ node native/test.cjs
 
 | 测试 | 当前基线 |
 |---|---|
+| [快速探测](01-最新工程/native/probe-results.json) | 19 组探测，另拒绝 3 个非法请求 |
+| [控件回归](01-最新工程/native/widget-results.json) | 12 组通过，包含拒绝 11 次无效提交及核对 3 次有效写入 |
 | [自选导入](01-最新工程/native/import-results.json) | 3 份新生成文档、10 份变体，核对写入 101 格，含手动补填。9 项拒写检查通过 |
 | [样张库](01-最新工程/native/verification.json) | 31 份样张中 22 份生成副本，写入 202 格，9 份按预期停写。另有 9 组编辑、6 项保护测试 |
 
-两组数据分开统计，不能推算真实业务准确率。模型协作验证见[独立评测说明](03-内网GLM交接/README.md)。
+各组数据分开统计，不能推算真实业务准确率。模型协作验证见[独立评测说明](03-内网GLM交接/README.md)。
 
 ## 问题同步
 

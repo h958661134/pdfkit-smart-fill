@@ -33,8 +33,8 @@ function boot(file){
   document.querySelectorAll('link[rel="stylesheet"]').forEach(l=>{if(!l.href.endsWith('import.css'))l.remove()});
   if(!document.querySelector('link[href="/import.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='/import.css';document.head.append(l)}
   document.body.innerHTML= `
-  <nav id="pdfkitImport"><b>PDF<i>Kit</i></b><span>本地 PDF 工作台</span><a href="/">样张库</a><a href="/lab.html" target="_blank">网格编辑实验</a><span class="push"></span><small>仅在本机处理 · 无模型调用</small><button id="open" class="primary">＋ 打开 PDF</button><input type="file" id="file" hidden accept="application/pdf,.pdf"></nav>
-  <main id="empty"><div id="drop"><svg width="50" height="52" viewBox="0 0 48 52" fill="none" stroke="#087c71" stroke-width="2"><path d="M8 3h21l10 10v35H8z M29 3v11h10 M15 23h17M15 30h8M15 37h12"/></svg><h1>打开自己的 PDF，试试能填哪些位置</h1><p>拖入文件，或从本机选择。可逐页修改，最后另存副本。</p><button id="choose" class="primary">选择 PDF 文件</button><p id="error">支持多页文件 · 最大 50 MB · 请使用可信 PDF</p></div>
+  <nav id="pdfkitImport"><b>PDF<i>Kit</i></b><span>本地 PDF 工作台</span><a href="/">样张库</a><a href="/brief.html" target="_blank">识别与编辑能力</a><a href="/lab.html" target="_blank">网格编辑实验</a><span class="push"></span><small>仅在本机处理 · 无模型调用</small><button id="open" class="primary">＋ 打开 PDF</button><input type="file" id="file" hidden accept="application/pdf,.pdf"></nav>
+  <main id="empty"><div id="drop"><svg width="50" height="52" viewBox="0 0 48 52" fill="none" stroke="#087c71" stroke-width="2"><path d="M8 3h21l10 10v35H8z M29 3v11h10 M15 23h17M15 30h8M15 37h12"/></svg><h1>打开自己的 PDF，试试能填哪些位置</h1><p>拖入文件，或从本机选择。可逐页修改，最后另存副本。</p><button id="choose" class="primary">选择 PDF 文件</button> <button id="quick">仅探测 AcroForm</button><input type="file" hidden id="quickFile" accept="application/pdf,.pdf"><p id="quickResult" role="status"></p><p id="error">支持多页文件 · 最大 50 MB · 请使用可信 PDF</p></div>
   <div id="intro"><div><b>01　查看识别结果</b><p>检查控件、文字、表线和空格，了解每个位置的识别依据。</p></div><div><b>02　自动或手动填写</b><p>按标签匹配资料，紫框由你确认。漏检和扫描页可以手动画框。</p></div><div><b>03　生成副本</b><p>写入前看草稿，保存前用 PDFium 重新打开，核对文字和区域外变化。</p></div></div></main>
   <main id="desk" hidden><article>
    <div class="bar"><strong id="filename"></strong><span class="push"></span><button id="prev">上一页</button><input id="pageNo" type="number" min="1" aria-label="页码"><span id="pages"></span><button id="next">下一页</button></div>
@@ -43,9 +43,11 @@ function boot(file){
    <div id="viewport"><div id="sheet"><img id="paper" alt="PDFium 页面"><div id="overlay"></div></div></div>
    <div id="legend"><b style="color:#197dd3">蓝框　可匹配</b><b style="color:#7452ba">紫框　手填</b><b style="color:#008572">绿框　已有草稿</b><b style="color:#a36106">橙框　保护</b></div>
   </article>
-  <aside><div id="summary"></div><div id="tabs"><button data-t="edit">填写编辑</button><button data-t="data">填写资料</button><button data-t="inspect">识别依据</button></div><div id="panel"></div>
+  <aside><div id="summary"></div><div id="probeBar" role="status"></div><div id="tabs"><button data-t="edit">填写编辑</button><button data-t="data">填写资料</button><button data-t="inspect">识别依据</button></div><div id="panel"></div>
   <div id="actions"><div id="notice" role="status"></div><div class="row"><button id="preview" class="primary" disabled>生成并验证副本</button><button id="download" disabled>保存 PDF</button></div></div></aside></main>
   <div id="loading" hidden><b id="progress"></b></div>`;
+  $('quick').onclick=()=>$('quickFile').click();
+  $('quickFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)checkOnly(f)};
   $('open').onclick=$('choose').onclick=()=>$('file').click();
   $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)load(f)};
   document.ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
@@ -64,14 +66,60 @@ function boot(file){
  }
  if(file)load(file)
 }
+const statusText={none:'没有原生表单，可继续识别静态位置',empty:'有 AcroForm 字典，未找到页面控件',noCandidate:'有控件，无独立空白文本域',protected:'签名或加密限制，仅可预览',xfa:'XFA 表单，仅可预览',unknown:'探测不完整，不能判断是否可填'};
+const reasonText={nonText:'非文本',unreadable:'不可读',readOnly:'只读',valueError:'值异常',missingName:'无字段名',hidden:'隐藏',special:'特殊域',hasValue:'已有值',bounds:'边界异常',reserved:'保护区',sharedPages:'跨页联动',samePage:'同页重名',pageRestricted:'受限页面'};
+function describe(r,i){
+ if(!r)return '正在检查原生表单…';
+ if(r.status==='hit')return '第 '+(r.firstPage+1)+' 页发现候选，正在核对全文件同名控件…';
+ if(r.status==='candidate')return '独立空白文本域候选 · 全文 '+r.candidateCount+' 个 / 本页 '+(r.byPage[i]||0)+' 个';
+ return statusText[r.status]||statusText.unknown
+}
+let summaryResult;
+function renderProbe(){
+ const r=summaryResult,bar=$('probeBar');
+ bar.textContent=describe(r,pg);
+ if(r?.status==='candidate'&&pg!==r.firstPage){
+  const b=document.createElement('button');b.textContent='去第 '+(r.firstPage+1)+' 页';b.onclick=()=>go(r.firstPage);bar.append(b)
+ }
+ if(r?.scanned!=null){
+  const sub=document.createElement('small');sub.textContent='已查 '+r.scanned+' 页 · '+r.widgetCount+' 个控件'+(r.cacheHit?' · 命中本机缓存':'')+' · 写入以逐页检查为准';bar.append(sub);
+ }
+}
+async function probeDocument(bytes,update){
+ try{
+  let r=await call({pdf:bytes,page:0,probe:'first'});update(r);
+  if(r.status==='hit')update(await call({pdf:bytes,page:0,probe:'full'}));
+ }catch{update({status:'unknown'})}
+}
+async function checkOnly(file){
+ if(!file||!file.size||file.size>50*1024*1024)return info('请选择 50 MB 以内的非空 PDF',true);
+ const el=$('quickResult');el.textContent='正在读取…';$('quick').disabled=true;
+ try{
+  const bytes=await readPDF(file);
+  await probeDocument(bytes,r=>{
+    const reasons=Object.entries(r.reasons||{}).map(([k,v])=>(reasonText[k]||k)+' '+v).join('、');
+    el.textContent=file.name+' · '+describe(r,0)+(r.status==='candidate'?'，首个在第 '+(r.firstPage+1)+' 页':'')+
+      (r.scanned==null?'':'。已查 '+r.scanned+'/'+r.pageCount+' 页，'+r.widgetCount+' 个控件'+(reasons?'（'+reasons+'）':'')+
+      (r.cacheHit?' · 本机缓存':' · 本次内核 '+r.elapsedMs.toFixed(1)+' ms'))+'。未渲染，填写前仍需打开文件核对。'
+  })
+ }catch(e){el.textContent=e.message}finally{$('quick').disabled=false}
+}
+function readPDF(file){return new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>fail(Error('文件读取失败'));r.readAsDataURL(file)})}
 async function load(file){
  if(!file.size||file.size>50*1024*1024)return info('请选择 50 MB 以内的非空 PDF',true);
  if(pdf&&amount()&&!confirm('更换文件将清除当前草稿和副本，继续吗？'))return;
  busy('正在读取控件、文字与页面图形…');
  try{
-  const bytes=await new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>fail(Error('文件读取失败'));r.readAsDataURL(file)});
+  const bytes=await readPDF(file);
+  let pending,installed=false;
+  probeDocument(bytes,r=>{
+    pending=r;
+    if(installed){if(pdf===bytes){summaryResult=r;renderProbe();if(tab==='inspect')panel()}}
+    else if(!$('loading').hidden)$('progress').textContent=describe(r,0)+' · 正在识别首页…';
+  });
   const p=await call({pdf:bytes,page:0});
   if(sample&&p.system)for(const k of Object.keys(p.system))profile['system.'+k]=p.system[k];pdf=bytes;hash=p.sourceHash;fileName=file.name;count=p.pageCount;cache=new Map();out=null;
+  installed=true;summaryResult=pending;
   pg=0;tab='edit';zoom=100;
   $('empty').hidden=true;$('desk').hidden=false;$('filename').textContent=fileName;$('filename').title=fileName;
   $('pageNo').max=count;$('pages').textContent='/ '+count;install(p);display()
@@ -89,6 +137,7 @@ async function go(i){
  }catch(e){info(e.message,true)}finally{busy()}
 }
 function display(){
+ renderProbe();
  const p=page();$('pageNo').value=pg+1;$('prev').disabled=pg===0;$('next').disabled=pg+1===count;
  selected='';layer='fields';drawing=false;tab='edit';
  for(const [i,v]of cache)if(Math.abs(pg-i)>1){delete v.image;delete v.raw;delete v.grid}
@@ -174,7 +223,7 @@ function panel(){
     ['模型能力','本次调用 0 次。'+(!r.glyphs.length?'缺少文字层。扫描图需 OCR，当前可在空白处手动补填。':'角色或版面不明时需要语义或视觉建议，当前由你确认。')],
     ['写后复核',out?'已重开检查 '+out.writes.length+' 格。写入区域外变化 0 像素。':'将复核提交页的文字、控件值及像素差。']];
   el.innerHTML='<table>'+rows.map(([k,v])=>'<tr><td>'+k+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table><h3>本页证据</h3><p>左侧切换图层可查看位置。坐标单位 pt，原点在左下。</p><div class="row"><button id="export">导出本页识别 JSON</button></div><p>导出包含本页原始文字，请在本机妥善保管。</p>'+
-   [['候选位置与来源',p.fields],['手动补填',p.manual],['保护与跳过',p.targets],['物理格',p.grid],['控件与标志',r.widgets],['文字片段',r.runs],['字号与颜色',r.styles],['本次校验',out?.checks?.pages]].filter(x=>x[1]?.length).map(([k,v])=>'<details><summary>'+k+' · '+v.length+'</summary><pre>'+pretty(v.slice(0,120))+'</pre></details>').join('');
+   [['全文件 AcroForm 探测',summaryResult?[summaryResult]:[]],['候选位置与来源',p.fields],['手动补填',p.manual],['保护与跳过',p.targets],['物理格',p.grid],['控件与标志',r.widgets],['文字片段',r.runs],['字号与颜色',r.styles],['本次校验',out?.checks?.pages]].filter(x=>x[1]?.length).map(([k,v])=>'<details><summary>'+k+' · '+v.length+'</summary><pre>'+pretty(v.slice(0,120))+'</pre></details>').join('');
   $('export').onclick=()=>{const {image,edits,...evidence}=p;save(JSON.stringify(evidence,null,2),'application/json','page-'+(pg+1)+'-识别.json')};return
  }
  if(p.blocked){el.innerHTML='<div class="warn">'+esc(p.blocked)+'</div><p>可以切换图层或查看识别依据。其他可编辑页面的草稿会保留。</p>';return}

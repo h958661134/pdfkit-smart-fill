@@ -1,0 +1,142 @@
+{
+  "passed": 19,
+  "invalidRequestsRejected": 3,
+  "rows": [
+    {
+      "id": "static",
+      "status": "none",
+      "count": 0,
+      "scanned": 0,
+      "firstPage": null
+    },
+    {
+      "id": "empty",
+      "status": "empty",
+      "count": 0,
+      "scanned": 1,
+      "firstPage": null
+    },
+    {
+      "id": "xfa-marker",
+      "status": "xfa",
+      "count": 0,
+      "scanned": 0,
+      "firstPage": null
+    },
+    {
+      "id": "signature-field",
+      "status": "protected",
+      "count": 0,
+      "scanned": 0,
+      "firstPage": null
+    },
+    {
+      "id": "readonly",
+      "status": "noCandidate",
+      "count": 0,
+      "scanned": 1,
+      "firstPage": null,
+      "why": "readOnly"
+    },
+    {
+      "id": "already-filled",
+      "status": "noCandidate",
+      "count": 0,
+      "scanned": 1,
+      "firstPage": null,
+      "why": "hasValue"
+    },
+    {
+      "id": "protected-name",
+      "status": "noCandidate",
+      "count": 0,
+      "scanned": 1,
+      "firstPage": null,
+      "why": "reserved"
+    },
+    {
+      "id": "non-text",
+      "status": "noCandidate",
+      "count": 0,
+      "scanned": 1,
+      "firstPage": null,
+      "why": "nonText"
+    },
+    {
+      "id": "first-hit",
+      "status": "hit",
+      "count": 1,
+      "scanned": 1,
+      "firstPage": 0
+    },
+    {
+      "id": "last-page",
+      "status": "candidate",
+      "count": 1,
+      "scanned": 500,
+      "firstPage": 499
+    },
+    {
+      "id": "current-first",
+      "status": "hit",
+      "count": 1,
+      "scanned": 1,
+      "firstPage": 499
+    },
+    {
+      "id": "mixed",
+      "status": "candidate",
+      "count": 1,
+      "scanned": 3,
+      "firstPage": 2,
+      "why": "readOnly"
+    },
+    {
+      "id": "same-page",
+      "status": "noCandidate",
+      "count": 0,
+      "scanned": 1,
+      "firstPage": null,
+      "why": "samePage"
+    },
+    {
+      "id": "provisional",
+      "status": "hit",
+      "count": 1,
+      "scanned": 1,
+      "firstPage": 0
+    },
+    {
+      "id": "linked",
+      "status": "noCandidate",
+      "count": 0,
+      "scanned": 2,
+      "firstPage": null,
+      "why": "sharedPages"
+    },
+    {
+      "id": "independent",
+      "status": "candidate",
+      "count": 1,
+      "scanned": 2,
+      "firstPage": 0,
+      "why": "sharedPages"
+    },
+    {
+      "id": "bad-read",
+      "status": "unknown",
+      "count": 0,
+      "scanned": 1,
+      "firstPage": null,
+      "why": "valueError"
+    },
+    {
+      "id": "bad-input",
+      "status": "unknown"
+    },
+    {
+      "id": "bad-page",
+      "status": "unknown"
+    }
+  ]
+}

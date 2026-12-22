@@ -15,6 +15,7 @@ function sample(id){return fs.readFileSync(id==='codex'?'guide/comparison/synthe
 const ids=[...basic,...Object.keys(hashes),'codex'];
 const catalog=new Map(ids.map(id=>[hashes[id]||digest(sample(id)),id]));
 let active=0;
+const summaries=new Map(); // In-memory summaries only. Never reused as write authorization.
 async function processPDF(body){
   const lab=body.lab===true;
   const id=lab?'grid-lab':body.extra||body.sample||(body.showcase==='codex'?'codex':'');
@@ -31,6 +32,17 @@ async function processPDF(body){
     q.extra=name;
     q.records=name==='budget'?budget:['conflict','department'].includes(name)?items.slice(0,4).map((r,i)=>({...r,部门:i<(name==='conflict'?1:2)?'研发部':'设计部'})):['continuation','ambiguous'].includes(name)?items:[];
   }
+  let key;
+  if(Object.hasOwn(body,'probe')){
+    if(id||!['first','full'].includes(body.probe)||!Number.isSafeInteger(q.page)||q.page<0||
+       Object.keys(body).some(k=>!['pdf','page','probe'].includes(k)))throw Error('探测请求仅允许文件、页码与模式');
+    q.probe=body.probe;
+    key=hash+':'+q.page+':'+q.probe;
+    if(summaries.has(key)){
+      const cached=summaries.get(key);summaries.delete(key);summaries.set(key,cached);
+      return {...JSON.parse(cached),cacheHit:true};
+    }
+  }
   if(active>=2)throw Error('本机忙，请稍后重试');
   active++;
   try {
@@ -43,6 +55,14 @@ async function processPDF(body){
       child.stdin.end(Buffer.concat([Buffer.from(JSON.stringify(q)+'\n'),pdf]));
     });
     if(response.error)throw Error(response.error);
+    if(key){
+      const data=JSON.stringify(response);
+      if(response.status!=='unknown'&&data.length<=65536){
+        summaries.set(key,data);
+        if(summaries.size>32)summaries.delete(summaries.keys().next().value);
+      }
+      return {...response,cacheHit:false};
+    }
     if(name==='support'||(!id&&!response.pdf))response.system={os:os.platform()==='win32'?'Windows':os.platform(),version:os.release(),arch:os.arch()};
     if(name==='codex')response.summary=q.visual.map(x=>({section:x.id,suggestions:x.rowCentersY.length}));
     if(response.pdf)response.outputHash=digest(Buffer.from(response.pdf,'base64'));
