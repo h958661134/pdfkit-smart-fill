@@ -1,6 +1,6 @@
 ﻿# PDFKit 智能填表实验室 · C++17 通用导入版
 
-**v0.4.0**　[能力清单](http://127.0.0.1:18766/brief.html) · [59 项能力与限制](../02-预研文档/识别与编辑能力总表.md) · [C++ 探测接口与性能](../02-预研文档/AcroForm快速探测.md) · [版本差异](../CHANGELOG.md)
+**v0.5.0**　[能力清单](http://127.0.0.1:18766/brief.html) · [66 项能力与限制](../02-预研文档/识别与编辑能力总表.md) · [C++ 探测接口与性能](../02-预研文档/AcroForm快速探测.md) · [版本差异](../CHANGELOG.md)
 
 **自选文件**　启动后打开 [导入工作台](http://127.0.0.1:18766/import.html) 或从样张库左下角进入。拖入 PDF → 查看识别依据 → 填写资料 → 自动填写本页 → 手动补填 → 生成并验证 → 保存 PDF。详见 [自选文件能力表](../02-预研文档/自选PDF识别与编辑.md)。
 
@@ -12,6 +12,7 @@
 
 | 入口 | 建议操作 |
 |---|---|
+| [v0.5.0 合成演示](http://127.0.0.1:18766/import.html#demo5) | 点工作台右上角「v0.5.0 演示」。八页合成样例：限制来源与整页/域锁定、批注读取状态、扫描页白纸与印章冲突、左右分栏角色证据、逻辑表导出与损坏表、中文原生域字体外观证据，以及 PDFium / C++ 自研 / 模型分工卡。详见 [v0.5.0 开发验证](../02-预研文档/v0.5.0开发验证.md) |
 | [v0.4.0 合成演示](http://127.0.0.1:18766/import.html#demo4) | 点工作台右上角「v0.4.0 演示」。一份四页合成样例：按钮动作与带动作复选框、必填与多行校验、图文与扫描页分区图层、拖动和缩放手动补填框。详见 [v0.4.0 开发验证](../02-预研文档/v0.4.0开发验证.md) |
 | [v0.3.0 合成演示](http://127.0.0.1:18766/import.html#demo) | 点工作台右上角「合成演示样例」。逐项确认复选框、下拉框、已有文本值，并试多行换行、本机图片和单格样式。详见 [v0.3.0 开发验证](../02-预研文档/v0.3.0开发验证.md) |
 | [快速判断](http://127.0.0.1:18766/import.html) | 点「仅探测 AcroForm」选择文件，单独读取控件。正常打开可看本页、全文及首候选页 |
@@ -36,6 +37,7 @@
 | [测试](native/test.cjs) · [最近验收](native/verification.json) | 测试才读取预期表。浏览器逐项演示记录与 CLI 回归分开统计 |
 | [choice.inc](native/choice.inc) · [controls.inc](native/controls.inc) · [wrap.inc](native/wrap.inc) · [picture.inc](native/picture.inc) | v0.3.0：复选框与下拉框读取写回、显式确认控件、多行换行与单格样式、等比嵌入图片。测试见 [features-test.cjs](native/features-test.cjs)、[ui-test.cjs](native/ui-test.cjs) |
 | [pdfraw.inc](native/pdfraw.inc) · [action.inc](native/action.inc) · [validate.inc](native/validate.inc) · [regions.inc](native/regions.inc) | v0.4.0：静态动作字典读取与分类、必填与多行校验项、图像与扫描页分区。测试见 [actions-test.cjs](native/actions-test.cjs)、[required-test.cjs](native/required-test.cjs)、[regions-test.cjs](native/regions-test.cjs)、[frames-test.cjs](native/frames-test.cjs)、[ui-v4-test.cjs](native/ui-v4-test.cjs) |
+| [limits.inc](native/limits.inc) · [manual.inc](native/manual.inc) · [roles.inc](native/roles.inc) · [tables.inc](native/tables.inc) · [appearance.inc](native/appearance.inc) | v0.5.0：限制来源与批注状态（A035/P006）、补填框对象与像素冲突（P049）、角色分区与回退证据（P025/A026）、只读逻辑表导出（P033）、原生域外观与字体证据（A030）。合成样例 [v5-sample.cjs](native/v5-sample.cjs)。测试见 [limits-test](native/limits-test.cjs)、[conflict-test](native/conflict-test.cjs)、[roles-test](native/roles-test.cjs)、[tables-test](native/tables-test.cjs)、[appearance-test](native/appearance-test.cjs)、[ui-v5-test](native/ui-v5-test.cjs) |
 | [vendor](vendor/) 与 [示例资料](samples/example-data.json) | PDFium 动态库、中文字体、各自许可证及虚构资料。保持目录结构即可使用，无须旧工程 |
 
 ## 构建和复测
@@ -55,6 +57,13 @@ node native/required-test.cjs   # v0.4.0 A023 必填与多行
 node native/regions-test.cjs    # v0.4.0 P017 图像分区
 node native/frames-test.cjs     # v0.4.0 P055 补填框校验
 node native/ui-v4-test.cjs      # v0.4.0 真实浏览器拖动、缩放与回滚
+node native/limits-test.cjs     # v0.5.0 A035/P006 限制来源与批注状态
+node native/conflict-test.cjs   # v0.5.0 P049 对象/像素冲突
+node native/roles-test.cjs      # v0.5.0 P025/A026 角色与标签证据
+node native/tables-test.cjs     # v0.5.0 P033 逻辑表导出
+node native/appearance-test.cjs # v0.5.0 A030 外观与字体证据（含本地模拟字体环境）
+node native/ui-v5-test.cjs      # v0.5.0 真实浏览器操作（端口 18797/18798）
+node native/run-regression.cjs  # 按顺序跑全部回归并写 regression-results.json
 node native/ui-test.cjs         # 需要本机 Edge 或 Chrome，用独立端口，不干扰 18766
 ```
 

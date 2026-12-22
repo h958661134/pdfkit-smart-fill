@@ -10,6 +10,7 @@ struct Page{
     vector<Cell> cells;
     int n=0,m=0,depth=0,maxPairs=0,merged=0;
     bool parallel=false,nested=false;
+    J limits=J::array();
     string all,notes;
     string inside(Box rect) const{
         string text;
@@ -124,8 +125,15 @@ Page extract(Document& doc,int idx){
             if(!doc.imported)check(widget["valueState"]!="error"&&widget["name"]!=""&&names.insert(widget["name"].get<string>()).second,"控件信息异常或名称重复");
             raw["widgets"].push_back(std::move(widget));
         }else{
-            auto text=annotText(an,doc.f,2);
-            if(doc.imported||!text.empty()){a.notes+=text;raw["annotations"].push_back({{"rect",b.json()},{"text",text}});}
+            bool readOK=false;auto text=annotText(an,doc.f,2,&readOK);
+            if(doc.imported||!text.empty()){
+                a.notes+=text;
+                // P006: absent (no /Contents), empty and unreadable are three different states.
+                bool keyed=FPDFAnnot_HasKey(an,"Contents");auto vt=keyed?FPDFAnnot_GetValueType(an,"Contents"):FPDF_OBJECT_UNKNOWN;
+    bool typed=!keyed||vt==FPDF_OBJECT_STRING||vt==FPDF_OBJECT_NAME;
+    string state=!keyed?"absent":!readOK||!typed?"error":text.empty()?"empty":"text";
+                raw["annotations"].push_back({{"index",i},{"subtype",FPDFAnnot_GetSubtype(an)},{"rect",b.json()},{"text",text},{"state",state}});
+            }
         }
         FPDFPage_CloseAnnot(an);
     }

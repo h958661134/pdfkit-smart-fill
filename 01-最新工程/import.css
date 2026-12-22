@@ -103,3 +103,9 @@ table{border-collapse:collapse;width:100%;font-size:13px}td{border-bottom:1px so
 .v4 table td{padding:3px 6px}.v4 .st-missing{color:#b3261e;font-weight:600}.v4 .st-filled{color:#00534b}.v4 .st-unreadable,.v4 .st-unsupported{color:#8a5a00}
 .mark.reg-picture{background:#2ea04326;border-color:#2ea043}.mark.reg-scanCandidate{background:#d2992230;border-color:#b07a00}
 .mark.reg-imageTextOverlap{background:#a371f730;border-color:#7a4fd0}.mark.reg-icon{background:#8b949e30;border-color:#6e7781}.mark.reg-text{background:#4176bc12;border-color:#4176bc88}
+
+/* v0.5.0 evidence cards */
+.v5 table td{vertical-align:top}.v5 small{color:#5a6b78}
+#v5limits tr[data-scope="page"] td:first-child{color:#a33a1c;font-weight:600}#v5limits tr[data-scope="field"] td:first-child{color:#a36106;font-weight:600}
+#v5fonts tr[data-verdict="nonEmbedded"] td:last-child{color:#a36106}#v5fonts tr[data-verdict="embedded"] td:last-child{color:#087c71}
+#v5fonts{background:#effaf5;border:1px solid #b9e4d4;border-radius:8px;padding:8px 10px;margin:8px 0}#v5fonts table td:first-child{width:24%}

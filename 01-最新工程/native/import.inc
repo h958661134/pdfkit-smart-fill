@@ -9,12 +9,7 @@ string compact(string s){
     }
     return out;
 }
-bool reserved(string s){
-    auto v=compact(s);
-    for(auto w:{"审核","审批","合计","总计","签字","签名","盖章","签章","批示","签署","复核","专用","只读","禁填","approval","signature","donotfill","readonly","total"})
-        if(v.find(w)!=string::npos)return true;
-    return false;
-}
+#include "limits.inc"
 string keyOf(string label,string role=""){
     string v=compact(label);
     static const Dict aliases={{"name","person.name"},{"fullname","person.name"},{"applicantname","person.name"},{"yourname","person.name"},
@@ -55,21 +50,60 @@ bool scanWhite(const Raster& im,Box b){
     }
     return true;
 }
-struct Nearby {string label,role;Box evidence;};
+struct Nearby {string label,role;Box evidence;J roleEvidence=J::object();};
+bool undefinedRole(const string& t){return t=="委托人"||t=="代理人"||t=="委托代理人"||t=="法定代表人"||t=="监护人";}
+bool isHeading(const string& t){return roles.count(t)||t=="审批人"||t=="申请人"||t=="人员信息";}
+// Role heading above a field. Headings that share a row split the page into zones: a field only reads the heading of
+// its own zone. A lone heading keeps the old rule, and the evidence says which rule decided.
 Nearby context(Page& p,Box b){
-    Nearby z;double left=-1e9,top=1e9,above=1e9;string prior;Box last;
+    Nearby z;double left=-1e9,above=1e9,top0=1e9;string prior,undef;Box last,undefAt;
+    struct H{string text;Box r;bool u;};vector<H> heads;
     for(auto& t:p.runs){
         auto a=t.rect;
         if(a.r<=b.l+1&&a.r>left&&b.l-a.r<135&&a.y()>=b.b-2&&a.y()<=b.t+2){
             z.label=t.text;z.evidence=a;left=a.r;
         }
         if(a.x()>=b.l-2&&a.x()<=b.r+2&&a.b>=b.t-1&&a.b-b.t<80&&a.b<above){prior=t.text;last=a;above=a.b;}
-        if(a.b>b.t-1&&a.b<top&&a.l<b.r&&
-          (roles.count(t.text)||t.text=="审批人"||t.text=="申请人"||t.text=="人员信息")){
-            top=a.b;z.role=t.text;
-        }
+        if(isHeading(t.text))heads.push_back({t.text,a,false});
+        else if(undefinedRole(t.text))heads.push_back({t.text,a,true});
+        if(undefinedRole(t.text)&&a.b>b.t-1&&a.l<b.r&&a.b-b.t<260&&(a.b<top0||top0>1e8)){top0=a.b;undef=t.text;undefAt=a;}
     }
     if(z.label.empty()||digits(z.label)){z.label=prior;z.evidence=last;}
+    J candidates=J::array();double top=1e9;int chosen=-1;bool blocked=false;string rule="none";double zl=-1e9,zr=1e9;
+    for(size_t i=0;i<heads.size();i++){
+        auto& h=heads[i];
+        if(!(h.r.b>b.t-1&&h.r.l<b.r))continue;
+        vector<size_t> row;
+        for(size_t k=0;k<heads.size();k++)if(abs(heads[k].r.y()-h.r.y())<4)row.push_back(k);
+        sort(row.begin(),row.end(),[&](size_t x,size_t y){return heads[x].r.l<heads[y].r.l;});
+        double lo=-1e9,hi=1e9;bool inZone=true;
+        if(row.size()>1){
+            size_t at=find(row.begin(),row.end(),i)-row.begin();
+            if(at>0)lo=(heads[row[at-1]].r.l+h.r.l)/2;
+            if(at+1<row.size())hi=(h.r.l+heads[row[at+1]].r.l)/2;
+            inZone=b.x()>=lo&&b.x()<hi;
+        }
+        candidates.push_back({{"text",h.text},{"rect",h.r.json()},{"distance",round((h.r.b-b.t)*10)/10},
+            {"rowHeadings",int(row.size())},{"zone",row.size()>1?J::array({lo<-1e8?J(nullptr):J(lo),hi>1e8?J(nullptr):J(hi)}):J(nullptr)},{"inZone",inZone}});
+        if(!inZone){blocked=true;continue;}
+        if(h.r.b<top){top=h.r.b;chosen=int(i);rule=row.size()>1?"row-zone":"single-heading";zl=lo;zr=hi;}
+    }
+    // a lone heading in the left half does not reach a field that starts in the right half (it names its own column only)
+    if(chosen>=0&&rule=="single-heading"&&heads[size_t(chosen)].r.r<p.width/2&&(z.evidence.r>z.evidence.l?z.evidence.l:b.l)>p.width/2){blocked=true;chosen=-1;rule="none";}
+    // no heading of its own, but a heading sits above and to the side: do not read it as "no information"
+    if(chosen<0)for(auto& h:heads)if(h.r.b>b.t-1&&h.r.l>=b.r&&h.r.b-b.t<120)blocked=true;
+    string chosenUndef;
+    if(chosen>=0){if(heads[size_t(chosen)].u)chosenUndef=heads[size_t(chosen)].text;else z.role=heads[size_t(chosen)].text;}
+    J ev={{"role",z.role},{"rule",rule},{"candidates",candidates},{"crossZoneBlocked",blocked},
+          {"label",{{"text",z.label},{"rect",z.evidence.r>z.evidence.l?z.evidence.json():J(nullptr)},{"distance",z.evidence.r>z.evidence.l?round((b.l-z.evidence.r)*10)/10:0.0}}}};
+    if(chosen>=0&&chosenUndef.empty()){
+        ev["heading"]={{"text",z.role},{"rect",heads[size_t(chosen)].r.json()},{"distance",round((heads[size_t(chosen)].r.b-b.t)*10)/10}};
+        if(rule=="row-zone")ev["zone"]={zl<-1e8?J(nullptr):J(zl),zr>1e8?J(nullptr):J(zr)};
+    }
+    // a role word with no business definition (e.g. 委托人) never turns into the applicant
+    if(!chosenUndef.empty())ev["undefinedRole"]={{"text",chosenUndef},{"rect",heads[size_t(chosen)].r.json()}};
+    else if(!undef.empty()&&(chosen<0||undefAt.b<heads[size_t(chosen)].r.b))ev["undefinedRole"]={{"text",undef},{"rect",undefAt.json()}};
+    z.roleEvidence=ev;
     return z;
 }
 // Find local rectangles even when several tables, broken borders or unrelated paths share a page.
@@ -108,13 +142,7 @@ vector<Box> localBoxes(Page& p,vector<Box>& lines){
     }
     return out;
 }
-string policy(Page& p,Document& doc){
-    if(!doc.restriction.empty())return doc.restriction;
-    auto s=compact(p.all+p.notes);
-    for(auto w:{"专填","请勿填写","无需填写","不得填写","不得录入","禁止填写","禁止填表","严禁","仅供查阅","须经","需批准","donotfill","donotwrite"})
-        if(s.find(w)!=string::npos)return "检测到禁填或审批限制，本页只读";
-    return "";
-}
+#include "roles.inc"
 #include "controls.inc"
 #include "regions.inc"
 void analyse(Page& p,Document& doc,const Raster& img){
@@ -122,6 +150,7 @@ void analyse(Page& p,Document& doc,const Raster& img){
     if(!p.raw["widgets"].empty())indexNames(doc);
     for(auto& w:p.raw["widgets"])blocked.push_back(box(w["rect"]));
     auto intersects=[&](Box b){for(auto a:blocked)if(b.hits(a))return true;return false;};
+    J curEv=nullptr;string curSrc,curNote;bool curFallback=false;vector<pair<string,string>> curNames;
     auto add=[&](Box b,string method,string label,string key,string section,int row,int idx,Box ref,J span){
         if(!valid(p,b)||p.fields.size()>=500)return;
         if(method!="widget"){
@@ -129,13 +158,21 @@ void analyse(Page& p,Document& doc,const Raster& img){
             blocked.push_back(b);
         }
         if(reserved(label)||reserved(section)){
-            p.lock(b,"保护区 · "+section+label);return;
+            auto word=reservedWord(label).empty()?reservedWord(section):reservedWord(label);
+            fieldLimit(p,b,"保护区 · "+section+label,"label","禁填词：" +word,"标签或所属区块含「"+word+"」，属于审批、合计或签署类区域");return;
+        }
+        if(!key.empty()&&!curEv.is_null()){
+            auto clash=roleClash(curEv.value("role",string()),label,curNames);
+            if(!clash.empty()){key.clear();curSrc="roleConflict";curNote=clash;}
         }
         if(label.empty())label="空白位置 "+to_string(p.fields.size()+1);
         string id="p"+to_string(p.index)+"_"+(idx>=0?"w"+to_string(idx):"s"+to_string(p.fields.size()));
         p.add(b,label,key,id,section,row);
         auto& f=p.fields.back();f["method"]=method;f["span"]=span;
         if(idx>=0)f["widgetIndex"]=idx;
+        if(!curEv.is_null()){f["roleEvidence"]=curEv;f["keySource"]=key.empty()&&curSrc!="none"?curSrc:curSrc;f["fallback"]=curFallback;if(!curNote.empty())f["bindNote"]=curNote;
+            if(key.empty()&&curSrc.empty())f["keySource"]="none";}
+        curEv=nullptr;curSrc.clear();curNote.clear();curFallback=false;curNames.clear();
         if(ref.r>ref.l)f["labelRect"]=ref.json();
     };
     J unit={1,1};
@@ -147,11 +184,25 @@ void analyse(Page& p,Document& doc,const Raster& img){
         if(code.empty()&&occupied(p,b))code="occupied";
         w["reasonCode"]=code;w["duplicate"]=duplicate;
         if(!code.empty()&&offerControl(p,w,duplicate,reserved(name)||reserved(alt)||reserved(ctx.label)||reserved(ctx.role)))continue;
-        if(!code.empty()){p.lock(b,widgetMessage(code)+" · "+name+actions::suffix(w));p.locks.back()["reasonCode"]=code;continue;}
+        if(!code.empty()){
+            string src=code=="reserved"?"label":code=="occupied"?"occupied":(code=="samePage"||code=="sharedPages")?"fieldName":"widgetFlag";
+            string word=code=="reserved"?[&]{for(auto s:{name,alt,ctx.label,ctx.role}){auto x=reservedWord(s);if(!x.empty())return x;}return string();}():string();
+            fieldLimit(p,b,widgetMessage(code)+" · "+name+actions::suffix(w),src,code=="reserved"?"禁填词：" +word:code,widgetMessage(code));
+            p.locks.back()["reasonCode"]=code;p.locks.back()["widget"]=w["index"];continue;
+        }
         string key=keyOf(ctx.label,ctx.role),fallback=keyOf(name,ctx.role);
         if(fallback.empty())fallback=keyOf(alt,ctx.role);
-        if(key.empty()){key=fallback;if(!fallback.empty()||ctx.label.empty()){ctx.label=alt.empty()?name:alt;ctx.evidence={};}}
-        else if(!fallback.empty()&&fallback!=key)key.clear();
+        string src=key.empty()?"none":"label",note;bool usedFallback=false;
+        if(key.empty()){
+            key=fallback;if(!fallback.empty()||ctx.label.empty()){ctx.label=alt.empty()?name:alt;ctx.evidence={};}
+            if(!key.empty()){src="fieldName";usedFallback=true;note="标签未识别，使用备用域名/说明回退："+(keyOf(name,ctx.role).empty()?alt:name);}
+        }
+        else if(!fallback.empty()&&fallback!=key){
+            key.clear();src="conflict";note="标签推出的键与域名推出的键不一致，不自动填，请用户确认";
+            auto rc=roleClash(ctx.role,ctx.label,{{"域名",name},{"备用名",alt}});if(!rc.empty()){src="roleConflict";note=rc;}
+        }
+        curNames={{"域名",name},{"备用名",alt}};
+        curEv=ctx.roleEvidence;curSrc=src;curNote=note;curFallback=usedFallback;
         add(b,"widget",ctx.label.empty()?name:ctx.label,key,ctx.role,0,w["index"],ctx.evidence,unit);
     }
     if(p.glyphs.size()>10000||p.runs.size()>3500||p.lines.size()>2800){p.raw["limited"]=true;return;}
@@ -192,6 +243,7 @@ void analyse(Page& p,Document& doc,const Raster& img){
         auto ctx=context(p,b);string k=keyOf(ctx.label,ctx.role);
         if(method=="line"&&(ctx.label.empty()||abs(ctx.evidence.y()-b.y())>12||ctx.evidence.r>b.l+2))return;
         if(method=="cell"&&p.grid.empty()&&ctx.label.empty()&&b.r-b.l>p.width*.88)return;
+        curEv=ctx.roleEvidence;curSrc=k.empty()?"none":"label";
         add(b,method,ctx.label,k,ctx.role,0,-1,ctx.evidence,unit);
     };
     for(auto b:boxes)propose(b,"cell");
@@ -216,6 +268,7 @@ void analyse(Page& p,Document& doc,const Raster& img){
         }
         auto ctx=context(p,area);
         if(caption.empty())caption=ctx.label;
+        curEv=ctx.roleEvidence;curSrc="label";
         add(area,"underline",caption,keyOf(caption,ctx.role),ctx.role,0,-1,b,unit);
     }
     // Only labels followed by a literal colon get a free-text proposal.
@@ -236,6 +289,7 @@ void analyse(Page& p,Document& doc,const Raster& img){
             f["row"]=row;
         }
     }
+    bindGuards(p);
     map<string,int> counts;
     for(auto& f:p.fields){
         string key=f["key"];
@@ -245,27 +299,25 @@ void analyse(Page& p,Document& doc,const Raster& img){
     for(auto& f:p.fields){
         string key=f["key"];
         if(counts[key+"#"+to_string(f["row"].get<int>())]>1||key.empty()||f["section"]=="人员信息"){
+            if(counts[key+"#"+to_string(f["row"].get<int>())]>1&&!key.empty()&&!f.contains("bindNote")){
+                f["bindNote"]="同页有多处映射到「"+key+"」，无法判断是谁的字段，清空并询问用户";f["keySource"]="ambiguous";
+            }
             f["key"]="";f["review"]=true;
         }
     }
 }
-void manual(Page& p,const Raster& img,const J& list){
-    check(list.is_array()&&list.size()<=150,"每页最多补填 150 处");
-    set<string> ids;
-    for(auto& v:list){
-        auto& coords=v.at("rect");check(coords.is_array()&&coords.size()==4,"选择框无效");
-        auto b=box(coords);string id=v.at("id");
-        check(id.find("m"+to_string(p.index)+"_")==0&&id.size()<50&&ids.insert(id).second,"补填标识无效");
-        check(valid(p,b)&&b.r-b.l>=12&&b.t-b.b>=10,"补填范围太小或超过页面");
-        for(auto& other:p.fields)if(other["method"]=="manual")check(!b.hits(box(other["rect"])),"补填框之间不能重叠：同一位置有多份内容，请取消重复输入");
-        for(auto& w:p.raw["widgets"])check(!b.hits(box(w["rect"])),"不能覆盖控件，请在蓝框输入");
-        for(auto& w:p.locks)check(!b.hits(box(w["rect"])),"不能在保护区域补填");
-        auto ctx=context(p,b);check(!reserved(ctx.label)&&!reserved(ctx.role),"不能在审批、合计或签署区域补填");
-        check(!occupied(p,b)&&(blank(img,b)||scanWhite(img,b)),"补填位置有文字、图案或边线，请重新框选空白");
-        p.add(b,"手动补填","",id);p.fields.back()["method"]="manual";
-    }
-}
+#include "manual.inc"
+#include "tables.inc"
+#include "appearance.inc"
 } // namespace userpdf
+namespace userpdf{
+J adviceAll(const J& q,const map<int,Page>& pages){
+    J out=reviewAdvice(q,nullptr);if(!q.contains("modelAdvice"))return out;
+    out["items"]=J::array();
+    for(auto& [i,p]:pages){auto one=reviewAdvice(q,&p);for(auto it:one["items"]){it["page"]=i;out["items"].push_back(it);}}
+    // an item counts as locked when any submitted page locks it
+    return out;
+}}
 J importPDF(const J& q,const Bytes& in){
     using namespace userpdf;
     Document doc(in);doc.init(true);
@@ -276,7 +328,12 @@ J importPDF(const J& q,const Bytes& in){
         doc.page(index);Page p=extract(doc,index);Raster img(doc.p,doc.f);
         auto why=policy(p,doc);
         if(why.empty())analyse(p,doc,img);
+        for(auto& w:p.raw["widgets"])
+            if(w["fieldType"]==FPDF_FORMFIELD_TEXTFIELD||w["fieldType"]==FPDF_FORMFIELD_COMBOBOX)w["appearance"]=appear::side(doc,index,w["index"]);
         result["controls"]=p.controls;result["fields"]=p.fields;result["targets"]=p.locks;result["raw"]=p.raw;result["grid"]=p.grid;
+        completeLimits(p);result["limits"]=p.limits;result["limitSummary"]=limitSummary(p,why);result["modelAdvice"]=reviewAdvice(q,&p);
+        result["targets"]=p.locks;
+        result["logicalTables"]=logicalTables(p,why);
         result["blocked"]=why;result["image"]=img.png();
         result["regions"]=regions::classify(p,doc.p,img);
         J one=J::object();one[to_string(index)]=validate::page(p.raw["widgets"],index);
@@ -356,15 +413,27 @@ J importPDF(const J& q,const Bytes& in){
     if(dry){
         if(font)FPDFFont_Close(font);
         J ids=J::array();for(auto& [i,p]:pages)for(auto& f:p.fields)if(f["method"]=="manual")ids.push_back(f["id"]);
-        return {{"engine","PDFium + C++17"},{"llmCalls",0},{"dryRun",true},{"ok",true},{"frames",ids},{"checked",writes.size()},{"saved",false}};
+        return {{"engine","PDFium + C++17"},{"llmCalls",0},{"dryRun",true},{"ok",true},{"frames",ids},{"checked",writes.size()},{"saved",false},{"modelAdvice",adviceAll(q,pages)}};
     }
     auto bytes=doc.save();if(font)FPDFFont_Close(font);
     Document before(in),after(bytes);before.init(true);after.init(true);
     check(FPDF_GetPageCount(after.d)==total&&FPDF_GetFormType(after.d)==FPDF_GetFormType(doc.d),"副本结构变化");
     J checks={{"reopenedText",J::object()},{"pdfiumDelta",{{"outsideChangedPixels",0}}}};
+    J fontItems=J::array();
     for(auto& [i,p]:pages){
         before.page(i);after.page(i);Raster a(before.p,before.f),b(after.p,after.f);
         verify(p,after,writes,a,b,checks,false);
+        for(auto& w:writes){
+            if(w["page"]!=i||w["method"]!="widget"||w.contains("checked")||w.contains("selectedIndex")||!w.contains("widgetIndex"))continue;
+            int wi=w["widgetIndex"];string text=w["text"];bool cjk=appear::hasCJK(text);
+            J item={{"id",w["id"]},{"page",i},{"widgetIndex",wi},{"written",text.substr(0,40)},{"hasCJK",cjk},
+                {"before",appear::side(before,i,wi)},{"after",appear::side(after,i,wi)}};
+            auto r=box(w["rect"]);
+            long inkBefore=appear::ink(a,r),inkAfter=appear::ink(b,r);
+            item["ink"]={{"before",inkBefore},{"after",inkAfter},{"grew",inkAfter>inkBefore}};
+            string why;item["verdict"]=appear::verdict(item["after"],cjk,why);item["reason"]=why;
+            fontItems.push_back(item);
+        }
         if(i==index)result["image"]=b.png();
     }
     J validated=J::object();
@@ -377,6 +446,14 @@ J importPDF(const J& q,const Bytes& in){
         validated[to_string(i)]=validate::page(p.raw["widgets"],i,&edited);
     }
     result["validation"]=validate::summary(validated,total,true);
+    {
+        map<string,int> by;for(auto& it:fontItems)by[it["verdict"].get<string>()]++;
+        result["fontEvidence"]={{"scope","native-text-widget-appearance"},{"items",fontItems},{"summary",by},
+            {"renderCheck","同一页写前/写后在控件矩形内的深色像素数；写入后应增加"},
+            {"crossDevice","未实测：第二台字体环境不同的设备与打印机需实机核对，本结果只证明保存文件内的字体资源与嵌入状态"},
+            {"authority","C++ 原始读取器读文件字节；PDFium 只负责渲染对照；模型不参与"}};
+    }
+    result["modelAdvice"]=adviceAll(q,pages);
     result["pdf"]=enc(bytes);result["writes"]=writes;result["checks"]=checks;
     return result;
 }

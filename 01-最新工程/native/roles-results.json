@@ -1,0 +1,168 @@
+{
+ "items": [
+  "P025",
+  "A026"
+ ],
+ "checks": [
+  {
+   "name": "same-label-two-columns-each-bind-own-heading",
+   "evidence": {
+    "left": {
+     "label": "Name:",
+     "key": "person.name",
+     "source": "label",
+     "note": "",
+     "role": "申请人资料",
+     "rule": "row-zone"
+    },
+    "right": {
+     "label": "Name:",
+     "key": "other.name",
+     "source": "label",
+     "note": "",
+     "role": "紧急联系人",
+     "rule": "row-zone"
+    }
+   }
+  },
+  {
+   "name": "missing-heading-never-binds-applicant",
+   "evidence": {
+    "fields": [
+     {
+      "label": "Name:",
+      "key": "person.name",
+      "source": "label",
+      "note": "",
+      "role": "申请人资料",
+      "rule": "single-heading"
+     },
+     {
+      "label": "Name:",
+      "key": "",
+      "source": "noHeading",
+      "note": "左右并列区块：本栏没有自己的标题，禁止跨区借用对栏标题，不自动绑定申请人",
+      "role": "",
+      "rule": "none"
+     }
+    ]
+   }
+  },
+  {
+   "name": "no-cross-zone-heading-borrowing",
+   "evidence": {
+    "left": {
+     "label": "Name:",
+     "key": "",
+     "source": "noHeading",
+     "note": "左右并列区块：本栏没有自己的标题，禁止跨区借用对栏标题，不自动绑定申请人",
+     "role": "",
+     "rule": "none"
+    }
+   }
+  },
+  {
+   "name": "role-conflict-clears-key",
+   "evidence": {
+    "field": {
+     "label": "Phone:",
+     "key": "",
+     "source": "roleConflict",
+     "note": "角色来源矛盾：区块标题「申请人资料」=申请人；域名「emergency_phone」=其他人；清空并询问用户",
+     "role": "申请人资料",
+     "rule": "row-zone"
+    }
+   }
+  },
+  {
+   "name": "block-vs-field-name-conflict",
+   "evidence": {
+    "field": {
+     "label": "Name:",
+     "key": "",
+     "source": "roleConflict",
+     "note": "角色来源矛盾：区块标题「紧急联系人」=其他人；域名「applicant_name」=申请人；清空并询问用户",
+     "role": "紧急联系人",
+     "rule": "single-heading"
+    }
+   }
+  },
+  {
+   "name": "fallback-name-marked",
+   "evidence": {
+    "field": {
+     "label": "email",
+     "key": "person.email",
+     "source": "fieldName",
+     "note": "标签未识别，使用备用域名/说明回退：email",
+     "role": "申请人资料",
+     "rule": "row-zone"
+    }
+   }
+  },
+  {
+   "name": "static-fields-share-the-evidence",
+   "evidence": {
+    "above": {
+     "label": "Name:",
+     "key": "",
+     "source": "noHeading",
+     "note": "缺少角色标题：同名字段在其他区块有标题，本处不自动绑定申请人",
+     "role": "",
+     "rule": "none"
+    },
+    "below": {
+     "label": "Name:",
+     "key": "person.name",
+     "source": "label",
+     "note": "",
+     "role": "申请人资料",
+     "rule": "single-heading"
+    }
+   }
+  },
+  {
+   "name": "undefined-role-not-applicant",
+   "evidence": {
+    "field": {
+     "label": "Name:",
+     "key": "",
+     "source": "undefinedRole",
+     "note": "上方标题「委托人」没有业务定义的角色映射，不等同于申请人，清空并询问用户",
+     "role": "",
+     "rule": "single-heading"
+    }
+   }
+  },
+  {
+   "name": "plain-single-person-form-unchanged",
+   "evidence": {
+    "keys": [
+     "person.email",
+     "person.name"
+    ]
+   }
+  },
+  {
+   "name": "column-evidence-and-untitled-columns",
+   "evidence": {
+    "cases": [
+     "left-only x3 labels",
+     "static twin",
+     "mirror",
+     "undefined-right",
+     "undefined-left",
+     "shared-label",
+     "single-person-row"
+    ]
+   }
+  },
+  {
+   "name": "explicit-role-sources-checked-separately",
+   "evidence": {
+    "conflict": "角色来源矛盾：区块标题「紧急联系人」=其他人；域名「applicant_name」=申请人；备用名「emergency_contact」=其他人；清空并询问用户",
+    "staticConflict": "角色来源矛盾：区块标题「紧急联系人」=其他人；标签「申请人姓名」=申请人；清空并询问用户"
+   }
+  }
+ ]
+}

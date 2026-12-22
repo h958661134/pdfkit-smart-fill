@@ -1,0 +1,116 @@
+{
+ "item": "A030",
+ "checks": [
+  {
+   "name": "write-collects-ap-and-font-evidence",
+   "evidence": {
+    "verdict": "nonEmbedded",
+    "reason": "外观引用未嵌入字体：SimSun 。显示依赖打开设备上的同名/替代字体，跨设备可能字形不同",
+    "before": {
+     "hasAP": false
+    },
+    "after": {
+     "fonts": [
+      {
+       "baseFont": "Helvetica",
+       "embedded": false,
+       "from": "AP/Resources",
+       "readable": true,
+       "resource": "Helv",
+       "standard": true,
+       "subtype": "Type1"
+      },
+      {
+       "baseFont": "SimSun",
+       "embedded": false,
+       "from": "AP/Resources",
+       "readable": true,
+       "resource": "SimSun_86",
+       "standard": false,
+       "subtype": "Type0"
+      }
+     ],
+     "used": [
+      "Helv",
+      "SimSun_86"
+     ]
+    },
+    "ink": {
+     "after": 676,
+     "before": 0,
+     "grew": true
+    }
+   }
+  },
+  {
+   "name": "reopen-before-after-compare",
+   "evidence": {
+    "before": {
+     "hasAP": false
+    },
+    "afterWrite": [
+     "Helvetica:not-embedded",
+     "SimSun:not-embedded"
+    ],
+    "afterReopen": [
+     "Helvetica:not-embedded",
+     "SimSun:not-embedded"
+    ],
+    "sameFonts": true,
+    "verdict": "nonEmbedded"
+   }
+  },
+  {
+   "name": "reader-declared-embedded",
+   "evidence": {
+    "appearance": {
+     "baseFont": "AAAAAA+Stub",
+     "embedded": true,
+     "from": "AP/Resources",
+     "readable": true,
+     "resource": "F1",
+     "standard": false,
+     "subtype": "Type0"
+    }
+   }
+  },
+  {
+   "name": "reader-declared-not-embedded",
+   "evidence": {
+    "appearance": {
+     "baseFont": "AAAAAA+Stub",
+     "embedded": false,
+     "from": "AP/Resources",
+     "readable": true,
+     "resource": "F1",
+     "standard": false,
+     "subtype": "Type0"
+    }
+   }
+  },
+  {
+   "name": "local-simulated-font-condition",
+   "evidence": {
+    "renamed": "SimSun -> ZzQQQQ",
+    "original": {
+     "ink": 676,
+     "sig": "a3b679400fb1904d"
+    },
+    "substituted": {
+     "ink": 749,
+     "sig": "df1616f9e8257b92"
+    },
+    "identicalRender": false,
+    "meaning": "LOCAL simulation only: the font name in the saved file is renamed so PDFium has to pick another substitute. It is not a second machine."
+   }
+  }
+ ],
+ "notTested": [
+  "第二台字体环境不同的设备重开中文副本（需实机）",
+  "打印输出与纸面字形比对（需打印机）",
+  "Adobe Acrobat / 其他阅读器的字体替代行为"
+ ],
+ "verdictSummary": {
+  "nonEmbedded": 1
+ }
+}

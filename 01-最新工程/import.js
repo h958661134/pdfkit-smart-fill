@@ -55,8 +55,8 @@ function boot(file){
   document.querySelectorAll('link[rel="stylesheet"]').forEach(l=>{if(!l.href.endsWith('import.css'))l.remove()});
   if(!document.querySelector('link[href="/import.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='/import.css';document.head.append(l)}
   document.body.innerHTML= `
-  <nav id="pdfkitImport"><b>PDF<i>Kit</i></b><span>本地 PDF 工作台</span><a href="/">样张库</a><a href="/brief.html" target="_blank">识别与编辑能力</a><a href="/lab.html" target="_blank">网格编辑实验</a><span class="push"></span><small>仅在本机处理 · 无模型调用</small><button id="demo" title="打开内置合成样例，演示复选框、下拉框、替换、换行、图片与单格样式">合成演示样例</button><button id="demo4" title="v0.4.0 合成样例：按钮动作、必填与多行、图像分区、移动补填框">v0.4.0 演示</button><button id="open" class="primary">＋ 打开 PDF</button><input type="file" id="file" hidden accept="application/pdf,.pdf"></nav>
-  <main id="empty"><div id="drop"><svg width="50" height="52" viewBox="0 0 48 52" fill="none" stroke="#087c71" stroke-width="2"><path d="M8 3h21l10 10v35H8z M29 3v11h10 M15 23h17M15 30h8M15 37h12"/></svg><h1>打开自己的 PDF，试试能填哪些位置</h1><p>拖入文件，或从本机选择。可逐页修改，最后另存副本。</p><button id="choose" class="primary">选择 PDF 文件</button> <button id="quick">仅探测 AcroForm</button> <button id="demo2">打开合成演示样例</button> <button id="demo4b">打开 v0.4.0 演示样例</button><input type="file" hidden id="quickFile" accept="application/pdf,.pdf"><p id="quickResult" role="status"></p><p class="scope">快速探测只统计「空白原生文本域」。复选框、下拉框、已有文本值和图片位置要打开页面后逐页识别。</p><p id="error">支持多页文件 · 最大 50 MB · 请使用可信 PDF</p></div>
+  <nav id="pdfkitImport"><b>PDF<i>Kit</i></b><span>本地 PDF 工作台</span><a href="/">样张库</a><a href="/brief.html" target="_blank">识别与编辑能力</a><a href="/lab.html" target="_blank">网格编辑实验</a><span class="push"></span><small>仅在本机处理 · 无模型调用</small><button id="demo" title="打开内置合成样例，演示复选框、下拉框、替换、换行、图片与单格样式">合成演示样例</button><button id="demo4" title="v0.4.0 合成样例：按钮动作、必填与多行、图像分区、移动补填框">v0.4.0 演示</button><button id="demo5" title="v0.5.0 合成样例：限制来源、批注、扫描页冲突、分栏角色、逻辑表、中文字体外观">v0.5.0 演示</button><button id="open" class="primary">＋ 打开 PDF</button><input type="file" id="file" hidden accept="application/pdf,.pdf"></nav>
+  <main id="empty"><div id="drop"><svg width="50" height="52" viewBox="0 0 48 52" fill="none" stroke="#087c71" stroke-width="2"><path d="M8 3h21l10 10v35H8z M29 3v11h10 M15 23h17M15 30h8M15 37h12"/></svg><h1>打开自己的 PDF，试试能填哪些位置</h1><p>拖入文件，或从本机选择。可逐页修改，最后另存副本。</p><button id="choose" class="primary">选择 PDF 文件</button> <button id="quick">仅探测 AcroForm</button> <button id="demo2">打开合成演示样例</button> <button id="demo4b">打开 v0.4.0 演示样例</button> <button id="demo5b">打开 v0.5.0 演示样例</button><input type="file" hidden id="quickFile" accept="application/pdf,.pdf"><p id="quickResult" role="status"></p><p class="scope">快速探测只统计「空白原生文本域」。复选框、下拉框、已有文本值和图片位置要打开页面后逐页识别。</p><p id="error">支持多页文件 · 最大 50 MB · 请使用可信 PDF</p></div>
   <div id="intro"><div><b>01　查看识别结果</b><p>检查控件、文字、表线和空格，了解每个位置的识别依据。</p></div><div><b>02　自动或手动填写</b><p>按标签匹配资料，紫框由你确认。漏检和扫描页可以手动画框。</p></div><div><b>03　生成副本</b><p>写入前看草稿，保存前用 PDFium 重新打开，核对文字和区域外变化。</p></div></div></main>
   <main id="desk" hidden><article>
    <div class="bar"><strong id="filename"></strong><span class="push"></span><button id="prev">上一页</button><input id="pageNo" type="number" min="1" aria-label="页码"><span id="pages"></span><button id="next">下一页</button></div>
@@ -70,6 +70,7 @@ function boot(file){
   <div id="loading" hidden><b id="progress"></b></div>`;
   $('demo').onclick=$('demo2').onclick=()=>openDemo();
   $('demo4').onclick=$('demo4b').onclick=()=>openDemo('/samples/v4-demo.pdf','v4-demo.pdf');
+  $('demo5').onclick=$('demo5b').onclick=()=>openDemo('/samples/v5-demo.pdf','v5-demo.pdf');
   $('quick').onclick=()=>$('quickFile').click();
   $('quickFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)checkOnly(f)};
   $('open').onclick=$('choose').onclick=()=>$('file').click();
@@ -85,10 +86,13 @@ function boot(file){
   $('draft').onclick=()=>{layer='fields';view('draft')};
   $('orig').onclick=()=>view('orig');$('result').onclick=()=>showResult();
   $('preview').onclick=generate;
+  $('panel').addEventListener('click',e=>{
+   if(e.target.id==='exportTable'){const p=page();if(p?.logicalTables)save(JSON.stringify(p.logicalTables,null,2),'application/json','page-'+(pg+1)+'-逻辑表.json')}
+  });
   $('download').onclick=()=>{if(out)save(Uint8Array.from(atob(out.pdf),c=>c.charCodeAt(0)),'application/pdf',fileName.replace(/\.pdf$/i,'')+'-已填写.pdf')};
   window.addEventListener('resize',()=>{if(page())marks()});wireDraw();
  }
- if(file)load(file);else if(location.hash==='#demo')openDemo();else if(location.hash==='#demo4')openDemo('/samples/v4-demo.pdf','v4-demo.pdf')
+ if(file)load(file);else if(location.hash==='#demo')openDemo();else if(location.hash==='#demo4')openDemo('/samples/v4-demo.pdf','v4-demo.pdf');else if(location.hash==='#demo5')openDemo('/samples/v5-demo.pdf','v5-demo.pdf')
 }
 const statusText={none:'没有原生表单，可继续识别静态位置',empty:'有 AcroForm 字典，未找到页面控件',noCandidate:'有控件，无独立空白文本域',protected:'签名或加密限制，仅可预览',xfa:'XFA 表单，仅可预览',unknown:'探测不完整，不能判断是否可填'};
 const reasonText={nonText:'非文本',unreadable:'不可读',readOnly:'只读',valueError:'值异常',missingName:'无字段名',hidden:'隐藏',special:'特殊域',hasValue:'已有值',bounds:'边界异常',reserved:'保护区',sharedPages:'跨页联动',samePage:'同页重名',pageRestricted:'受限页面'};
@@ -447,6 +451,30 @@ function missingTotal(){
 }
 const actionRows=p=>p.raw?.widgets?.filter(w=>w.action).map(w=>({name:w.name,action:actionText[w.action.kind],types:w.action.types,notes:w.action.notes,executed:false}))||[];
 function v4HTML(p){return '<div id="v4box">'+v4Inner(p)+'</div>'}
+const srcName={label:'标签/禁填词',widgetFlag:'控件标志',fieldName:'域名/跨页同名',occupied:'已有内容',layout:'版面保护区',pageText:'页面文字',annotation:'批注',document:'文档状态'};
+const keySrcName={label:'标签',fieldName:'备用域名回退',conflict:'标签与域名冲突',roleConflict:'角色矛盾',ambiguous:'多人同名',noHeading:'缺少角色标题',undefinedRole:'角色未定义',none:'无'};
+const verdictText={embedded:'字体已嵌入',nonEmbedded:'字体未嵌入，跨设备可能字形不同',standard:'标准字体',unknown:'未知，需渲染对照'};
+const tableName={complete:'完整',incomplete:'不完整',failed:'恢复失败',none:'无表格',notAttempted:'未尝试'};
+function v5Inner(p){
+ let html='';
+ const L=p.limits||[],sum=p.limitSummary;
+ if(sum)html+='<details class="v4 v5" id="v5limits" open><summary>限制来源 · '+(sum.pageLocked?'整页只读':'本页可编辑')+'，页级 '+sum.pageLimits+'，域级 '+sum.fieldLimits+'</summary>'+
+  (L.length?'<table>'+L.map(l=>'<tr data-scope="'+l.scope+'"><td>'+(l.scope==='page'?'整页锁定':'域锁定')+'</td><td>'+esc(srcName[l.source]||l.source)+'</td><td>'+esc(l.rule)+(l.annotation?' · 批注 #'+l.annotation.index+'（'+l.annotation.state+'）':'')+'</td><td>'+esc(l.reason)+'</td></tr>').join('')+'</table>':'<p>没有发现限制。</p>')+
+  '<p>'+esc(sum.note)+'</p><p>模型只能增加复核提示，不能放行已锁定项，也不能决定授权。</p></details>';
+ const bound=(p.fields||[]).filter(f=>f.roleEvidence&&(f.roleEvidence.heading||f.bindNote||f.fallback));
+ if(bound.length)html+='<details class="v4 v5" id="v5roles"><summary>角色与标签证据 · '+bound.length+' 个位置</summary><table>'+bound.map(f=>{
+   const ev=f.roleEvidence,h=ev.heading;
+   return '<tr data-source="'+esc(f.keySource||'')+'"><td>'+esc(f.label)+'</td><td>'+esc(f.key||'（未绑定）')+'</td><td>'+esc(keySrcName[f.keySource]||f.keySource||'')+(f.fallback?'（备用名回退）':'')+'</td><td>'+(h?esc(h.text)+' 距 '+h.distance+'pt · '+(ev.rule==='row-zone'?'并列分区':'单标题'):'无标题')+(f.bindNote?'<br><small>'+esc(f.bindNote)+'</small>':'')+'</td></tr>'}).join('')+'</table><p>左右并列标题按分区各管各的栏，不会跨区借标题；缺标题、角色矛盾或多人同名时清空键并等你确认。</p></details>';
+ const t=p.logicalTables;
+ if(t)html+='<details class="v4 v5" id="v5tables"><summary>逻辑表 · '+(tableName[t.status]||t.status)+(t.tables?.length?'，'+t.tables[0].rows+'×'+t.tables[0].cols+'，'+t.tables[0].cellCount+' 格':'')+'</summary><p>'+esc(t.reason)+'</p>'+
+  (t.tables?.length?'<p>行 '+t.tables[0].rowList.map(r=>r.id).join('、')+'；列 '+t.tables[0].colList.map(r=>r.id).join('、')+'。唯一标识 = 页号 + 本页 ID（如 '+t.tables[0].cells[0].uid+'）。</p><table>'+t.tables[0].cells.map(c=>'<tr><td>'+c.id+'</td><td>'+(c.merged?'合并 '+c.rowIds.join('+')+' × '+c.colIds.join('+'):c.rowId+' × '+c.colId)+'</td><td>'+esc(c.text||'')+'</td></tr>').join('')+'</table>':'')+
+  '<p>只读导出：不改变可写范围，也不代表任意表都能识别。<button id="exportTable">导出逻辑表 JSON</button></p></details>';
+ html+='<details class="v4 v5" id="v5division"><summary>分工 · PDFium / C++ 自研 / 模型</summary><table>'+
+  '<tr><td>PDFium</td><td>页面渲染、文字与线框读取、原生控件读写、保存与重新打开</td></tr>'+
+  '<tr><td>C++ 自研</td><td>限制来源判定、批注读取状态、分区角色证据、逻辑表恢复、字体与外观读取、补填冲突复核；提交时在 C++ 重算</td></tr>'+
+  '<tr><td>模型</td><td>本次 0 次调用。日后只能追加复核提示，不能解除锁定，不能决定授权</td></tr></table></details>';
+ return html
+}
 function v4Inner(p){
  let html='';
  const items=liveItems(p),req=items.filter(i=>i.required===true);
@@ -459,7 +487,7 @@ function v4Inner(p){
  const acts=actionRows(p).filter(a=>a.action!=='无动作');
  if(acts.length)html+='<details class="v4" open><summary>按钮动作 · '+acts.length+' 个控件带动作</summary><table>'+acts.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.action)+'</td><td>'+esc((a.types||[]).join('、')||(a.notes||[]).join('；'))+'</td></tr>').join('')+'</table><p>只做静态识别，不执行动作、不联网、不提交；不展示地址或脚本内容。带动作的复选框不开放点击修改。</p></details>';
  if(p.regions)html+='<details class="v4"><summary>页面类型 · '+(pageText[p.regions.pageType]||p.regions.pageType)+'</summary><p>'+esc(p.regions.basis)+'。分区 '+p.regions.regions.length+' 个，可在图层中选「图像分区」。</p><p>'+esc(p.regions.scope)+'</p></details>';
- return html
+ return html+v5Inner(p)
 }
 function exportAnalysis(){
  const pages=[...cache].map(([i,p])=>({page:i,pageType:p.regions?.pageType,regions:p.regions?.regions,validation:liveItems(p),actions:actionRows(p)}));
@@ -469,7 +497,9 @@ function exportAnalysis(){
 function verifyHTML(){
  if(!out)return '';
  const rows=out.report.map(r=>'<tr><td>'+esc(r.label)+'</td><td>'+esc(r.kind)+'</td><td>'+esc(r.result)+'</td></tr>').join('');
- return '<details class="verify" open><summary>保存后核验 · '+out.report.length+' 项已用 PDFium 重新打开读回</summary><table><tr><td><b>位置</b></td><td><b>类型</b></td><td><b>读回结果</b></td></tr>'+rows+'</table></details>'
+ const fe=out.fontEvidence?.items||[];
+ const fonts=fe.length?'<details class="v5" id="v5fonts" open><summary>字体与外观证据 · '+fe.length+' 个原生文本域</summary><table><tr><td><b>字段</b></td><td><b>写前</b></td><td><b>写后字体</b></td><td><b>结论</b></td></tr>'+fe.map(i=>'<tr data-verdict="'+i.verdict+'"><td>'+esc(i.id)+(i.hasCJK?'（含中文）':'')+'</td><td>'+(i.before.hasAP?'有外观':'无外观')+'</td><td>'+i.after.fonts.map(f=>esc(f.baseFont)+(f.embedded?' 已嵌入':f.standard?' 标准字体':' 未嵌入')).join('，')+'</td><td>'+esc(verdictText[i.verdict]||i.verdict)+'<br><small>'+esc(i.reason)+'；渲染墨点 '+i.ink.before+' → '+i.ink.after+'</small></td></tr>').join('')+'</table><p>'+esc(out.fontEvidence.crossDevice)+'</p></details>':'';
+ return fonts+'<details class="verify" open><summary>保存后核验 · '+out.report.length+' 项已用 PDFium 重新打开读回</summary><table><tr><td><b>位置</b></td><td><b>类型</b></td><td><b>读回结果</b></td></tr>'+rows+'</table></details>'
 }
 function panel(){
  const p=page(),el=$('panel'),known=p.fields.filter(f=>f.key).length,widgets=p.fields.filter(f=>f.method==='widget').length;
@@ -491,13 +521,14 @@ function panel(){
     ['编辑方式',widgets+' 个文本域保持原生交互。静态和补填位置新增文字对象，可全局或逐格调样式，并可自动换行或等比插入图片。'+controls(p).length+' 个复选框、下拉框或已有文本值只能逐项确认后修改，不会被自动填写。未开放任意合并或拆分。'],
     ['模型能力','本次调用 0 次。'+(!r.glyphs.length?'缺少文字层。扫描图需 OCR，当前可在空白处手动补填。':'角色或版面不明时需要语义或视觉建议，当前由你确认。')],
     ['写后复核',out?'已重开检查 '+out.writes.length+' 格。写入区域外变化 0 像素。':'将复核提交页的文字、控件值及像素差。']];
-  el.innerHTML='<table>'+rows.map(([k,v])=>'<tr><td>'+k+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table><h3>本页证据</h3><p>左侧切换图层可查看位置。坐标单位 pt，原点在左下。</p><div class="row"><button id="export">导出本页识别 JSON</button><button id="exportAll">导出全文件分析摘要</button></div><p>导出包含本页原始文字，请在本机妥善保管。</p>'+
+  el.innerHTML='<table>'+rows.map(([k,v])=>'<tr><td>'+k+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table><h3>本页证据</h3><p>左侧切换图层可查看位置。坐标单位 pt，原点在左下。</p><div class="row"><button id="export">导出本页识别 JSON</button><button id="exportAll">导出全文件分析摘要</button><button id="exportLimits">导出限制与角色证据</button></div><p>导出包含本页原始文字，请在本机妥善保管。</p>'+
    [['全文件 AcroForm 探测',summaryResult?[summaryResult]:[]],['候选位置与来源',p.fields],['原生控件（需逐项确认）',p.controls],['手动补填',p.manual],['保护与跳过',p.targets],['物理格',p.grid],['必填与多行校验',liveItems(p)],['按钮动作',actionRows(p)],['图像分区',p.regions?.regions],['控件与标志',r.widgets],['文字片段',r.runs],['字号与颜色',r.styles],['本次校验',out?.checks?.pages]].filter(x=>x[1]?.length).map(([k,v])=>'<details><summary>'+k+' · '+v.length+'</summary><pre>'+pretty(v.slice(0,120))+'</pre></details>').join('');
   // Drafts (control choices, picture bytes, cell styles) are stored outside the page, so evidence stays clean.
   $('exportAll').onclick=exportAnalysis;
+  $('exportLimits').onclick=()=>save(JSON.stringify({page:pg+1,limitSummary:p.limitSummary,limits:p.limits,roleEvidence:p.fields.filter(f=>f.roleEvidence).map(f=>({id:f.id,label:f.label,key:f.key,keySource:f.keySource,bindNote:f.bindNote,fallback:f.fallback,roleEvidence:f.roleEvidence})),annotations:p.raw.annotations},null,2),'application/json','page-'+(pg+1)+'-限制与角色证据.json');
   $('export').onclick=()=>{const {image,edits,...evidence}=p;save(JSON.stringify(evidence,null,2),'application/json','page-'+(pg+1)+'-识别.json')};return
  }
- if(p.blocked){el.innerHTML='<div class="warn">'+esc(p.blocked)+'</div><p>可以切换图层或查看识别依据。其他可编辑页面的草稿会保留。</p>';return}
+ if(p.blocked){el.innerHTML='<div class="warn">'+esc(p.blocked)+'</div><p>可以切换图层或查看识别依据。其他可编辑页面的草稿会保留。</p>'+v4HTML(p);return}
  el.innerHTML='<div class="row"><button id="fill" class="primary">自动填写本页</button><button id="draw">＋ 框选补填</button></div><p>'+(sample?'默认使用示例与本机信息。':'当前使用本次会话的资料。')+'在「填写资料」中修改来源。自动填写仅补空项，不会改动复选框、下拉框、已有文本值和图片。</p>'+verifyHTML()+
  v4HTML(p)+(controls(p).length?'<h3>原生控件 · 逐项确认</h3><p>这些位置已有状态。先选择新值，再勾选「确认」才会写入，保存后会重开核对。</p>'+controls(p).map(ctlCard).join(''):'')+
  (!p.fields.length&&!controls(p).length?'<div class="tip">'+(!p.raw.glyphs.length?'没有可读文字层，未调用 OCR。':'未识别到确定的填写框。')+'点「框选补填」，在页面空白处拖出矩形后输入文字。</div>':'')+

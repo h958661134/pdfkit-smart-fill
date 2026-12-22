@@ -1,0 +1,106 @@
+{
+ "items": [
+  "A035",
+  "P006"
+ ],
+ "checks": [
+  {
+   "name": "field-limits-have-source-rule-reason",
+   "evidence": {
+    "limits": [
+     {
+      "scope": "field",
+      "source": "label",
+      "rule": "禁填词：审批"
+     },
+     {
+      "scope": "field",
+      "source": "widgetFlag",
+      "rule": "readOnly"
+     }
+    ]
+   }
+  },
+  {
+   "name": "locked-controls-refuse-model-allow",
+   "evidence": {
+    "outcomes": {
+     "Opinion": "rejected-locked",
+     "Locked": "rejected-locked",
+     "Name": "ignored-no-authority",
+     "x": "review-hint"
+    }
+   }
+  },
+  {
+   "name": "advice-is-evidence-only",
+   "evidence": {
+    "limitsBefore": 2,
+    "limitsAfter": 2
+   }
+  },
+  {
+   "name": "page-text-limit-locates-rect-and-blocks-submit",
+   "evidence": {
+    "rules": [
+     "请勿填写",
+     "仅供查阅"
+    ]
+   }
+  },
+  {
+   "name": "local-word-locks-only-its-field",
+   "evidence": {
+    "fields": 1,
+    "limits": 1
+   }
+  },
+  {
+   "name": "image-hint-is-not-permission",
+   "evidence": {
+    "fieldsBefore": 0,
+    "fieldsAfter": 0
+   }
+  },
+  {
+   "name": "ordinary-annotation-does-not-lock",
+   "evidence": {
+    "annotations": 1,
+    "fields": 1
+   }
+  },
+  {
+   "name": "forbid-annotation-traceable",
+   "evidence": {
+    "limit": {
+     "annotation": {
+      "index": 1,
+      "state": "text"
+     },
+     "hard": true,
+     "reason": "批注含禁填词",
+     "rect": [
+      500,
+      740,
+      520,
+      760
+     ],
+     "rule": "请勿填写",
+     "scope": "page",
+     "source": "annotation"
+    }
+   }
+  },
+  {
+   "name": "damaged-annotation-is-unknown-not-unlimited",
+   "evidence": {
+    "state": "error",
+    "blocked": "批注内容无法读取，需人工确认后本页才可写入"
+   }
+  },
+  {
+   "name": "submit-recomputes-limits",
+   "evidence": {}
+  }
+ ]
+}

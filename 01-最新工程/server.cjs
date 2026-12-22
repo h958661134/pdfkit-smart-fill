@@ -25,7 +25,7 @@ async function processPDF(body){
   const name=id;
   if(!id&&(!body.pdf||pdf.length>50*1024*1024))throw Error('请选择不超过 50 MB 的 PDF');
   const q=id?{hash,lab,data}:{hash,imported:true,page:body.page??0};
-  if(!id)for(const k of ['plans','style','dryRun'])if(Object.hasOwn(body,k))q[k]=body[k];
+  if(!id)for(const k of ['plans','style','dryRun','modelAdvice'])if(Object.hasOwn(body,k))q[k]=body[k];
   for(const k of (lab?['mode','rows','values','align','fit','bold','italic','underline','size','color']:['sourceHash','edits','checkBlocked','probeCount']))if(Object.hasOwn(body,k))q[k]=body[k];
   if(name==='codex'){q.visual=require('./guide/comparison/response.json').tables;q.fill=body.fill===true}
   if(Object.hasOwn(hashes,name)){
@@ -93,6 +93,7 @@ if(require.main===module){
      // The v0.3.0 demo is synthesized on request from literals, so no binary fixture has to be tracked.
      if(route==='/samples/features-demo.pdf')return send(require('./native/features-sample.cjs').sample({demo:true}),'pdf');
      if(route==='/samples/v4-demo.pdf')return send(require('./native/v4-sample.cjs').sample(),'pdf');
+     if(route==='/samples/v5-demo.pdf')return send(require('./native/v5-sample.cjs').sample(),'pdf');
      if(root.includes(route.slice(1)))return send(fs.readFileSync(route.slice(1)),route.split('.').pop());
      return send('','txt',404);
     }

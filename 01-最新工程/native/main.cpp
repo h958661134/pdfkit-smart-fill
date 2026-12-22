@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <vector>
 #include <cctype>
+#include <regex>
 #include <cstring>
 #include "pdfkit.h"
 #define STB_IMAGE_WRITE_IMPLEMENTATION

@@ -1,0 +1,91 @@
+{
+ "item": "P033",
+ "checks": [
+  {
+   "name": "merged-cell-exported-once-with-spans",
+   "evidence": {
+    "rows": 4,
+    "cols": 3,
+    "cells": 11,
+    "merged": {
+     "c": 0,
+     "colId": "t1.c1",
+     "colIds": [
+      "t1.c1",
+      "t1.c2"
+     ],
+     "colSpan": 2,
+     "evidence": "pdfium-stroked-edges",
+     "id": "t1.r1.c1",
+     "merged": true,
+     "page": 5,
+     "r": 0,
+     "rect": [
+      60,
+      660,
+      340,
+      700
+     ],
+     "rowId": "t1.r1",
+     "rowIds": [
+      "t1.r1"
+     ],
+     "rowSpan": 1,
+     "tableId": "t1",
+     "text": "HeaderA+B",
+     "uid": "p6:t1.r1.c1"
+    }
+   }
+  },
+  {
+   "name": "broken-table-fails-without-inventing-cells",
+   "evidence": {
+    "status": "failed",
+    "reason": "表线未能恢复：存在缺边或非矩形组合格。未生成任何格子",
+    "strokes": 11
+   }
+  },
+  {
+   "name": "other-states-explicit",
+   "evidence": {
+    "none": "none",
+    "widgets": "notAttempted",
+    "locked": "notAttempted"
+   }
+  },
+  {
+   "name": "plain-2x2-complete",
+   "evidence": {
+    "cells": 4
+   }
+  },
+  {
+   "name": "export-is-read-only-and-stable",
+   "evidence": {
+    "writableFields": 1
+   }
+  },
+  {
+   "name": "table-row-column-ids",
+   "evidence": {
+    "uid": "p6:t1",
+    "rows": 4,
+    "cols": 3,
+    "merged": {
+     "id": "t1.r1.c1",
+     "rowIds": [
+      "t1.r1"
+     ],
+     "colIds": [
+      "t1.c1",
+      "t1.c2"
+     ]
+    },
+    "twoPages": {
+     "p1": "p1:t1.r1.c1",
+     "p2": "p2:t1.r1.c1"
+    }
+   }
+  }
+ ]
+}

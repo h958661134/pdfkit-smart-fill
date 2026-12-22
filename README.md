@@ -6,16 +6,17 @@
 
 当前版本用 PDFium 和 C++17 识别控件、文字和表线。用户可逐页核对自动带入的资料、修订草稿、框选空白区域补填，再生成并验证副本。扫描图可手动补填，OCR 和真实内网 GLM 增益待测。内网 PDFKit SDK 尚未接入。
 
-当前交付 **v0.4.0** · [下载固定版 ZIP](https://github.com/h958661134/pdfkit-smart-fill/archive/refs/tags/v0.4.0.zip) · [与首版对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.1.0...v0.4.0) · [与 v0.3.0 对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.3.0...v0.4.0)
+当前交付 **v0.5.0** · [下载固定版 ZIP](https://github.com/h958661134/pdfkit-smart-fill/archive/refs/tags/v0.5.0.zip) · [与首版对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.1.0...v0.5.0) · [与 v0.4.0 对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.4.0...v0.5.0)
 
-新增的 4 项均由本地 PDFium、C++ 和工作台完成。127 个细项中，已实现 65 项、部分实现 14 项、样张验证 15 项、未实现 33 项。
+**7 项改动中有 6 项在限定范围内完成。** 工作台能解释字段为何锁定、身份如何匹配，支持导出单页描边网格。原生中文字体可以检查，样例中 SimSun 未嵌入，跨机和打印待验。127 个细项中已实现 71 项、部分实现 8 项、样张验证 15 项、未实现 33 项。
 
 | 想了解什么 | 查看入口 |
 |---|---|
+| v0.5.0 增加了什么 | [七项改动与验证记录](02-预研文档/v0.5.0开发验证.md) · [启动后打开八页演示](http://127.0.0.1:18766/import.html#demo5) · [逐页演示说明](02-预研文档/自选PDF识别与编辑.md)。第 5 页看角色冲突，第 6 页导出逻辑表，第 8 页试扫描底图补填 |
 | v0.4.0 增加了什么 | [四项开发与实测记录](02-预研文档/v0.4.0开发验证.md) · [启动后打开四页演示](http://127.0.0.1:18766/import.html#demo4)。查看按钮动作和必填缺项，区分图片与文字区域，拖动和缩放手绘框 |
 | v0.3.0 增加了什么 | [八项开发与实测记录](02-预研文档/v0.3.0开发验证.md) · [启动后打开演示](http://127.0.0.1:18766/import.html#demo)。原生控件需逐项确认，静态文字可换行、插图或单独调整样式 |
-| 已实现哪些细项，剩余能力是否可做 | [Excel 能力清单](02-预研文档/PDFKit填表能力清单.xlsx)，前两表保留 127 项原始状态。先看「端侧方案」，再按编号查「开发建议」「能力分工」「输入输出」及验收用例 |
-| 现在可以识别和编辑什么 | [59 项识别与编辑能力总表](02-预研文档/识别与编辑能力总表.md)，含自选文件、专用样张、停写和实验范围 |
+| 已实现哪些细项，剩余能力是否可做 | [Excel 能力清单](02-预研文档/PDFKit填表能力清单.xlsx)，前两表列出 127 项当前状态。先看「端侧方案」，再按编号查「开发建议」「能力分工」「输入输出」及验收用例 |
+| 现在可以识别和编辑什么 | [66 项识别与编辑能力总表](02-预研文档/识别与编辑能力总表.md)，含自选文件、专用样张、停写和实验范围 |
 | 能否快速找到可用表单 | [AcroForm 接口与 100 / 500 页耗时](02-预研文档/AcroForm快速探测.md)，支持只查元数据和跳转到候选页 |
 | 如何现场演示 | 启动后打开[能力清单](http://127.0.0.1:18766/brief.html)，或到[导入工作台](http://127.0.0.1:18766/import.html)点击「仅探测 AcroForm」 |
 
@@ -60,22 +61,12 @@ $dll = '.\01-最新工程\vendor\pdfium-8057\bin\pdfium.dll'
 
 ```powershell
 Set-Location 01-最新工程
-node native/probe-test.cjs
-node native/widget-test.cjs
-node native/import-test.cjs
-node native/test.cjs
-node native/features-test.cjs
-node native/cross-page-test.cjs
-node native/ui-test.cjs
-node native/actions-test.cjs
-node native/required-test.cjs
-node native/regions-test.cjs
-node native/frames-test.cjs
-node native/ui-v4-test.cjs
+node native/run-regression.cjs
 ```
 
 | 测试 | 当前基线 |
 |---|---|
+| [v0.5.0 汇总](01-最新工程/native/regression-results.json) | 18 套通过，包含原有 12 套、5 套新增专项和 1 套新版界面测试。新增专项共 42 项检查，[Edge 实操](01-最新工程/native/ui-v5-results.json) 10 步，浏览器错误 0 |
 | [四项专项](02-预研文档/v0.4.0开发验证.md) | 动作 23 种构造及 6 项检查、必填 6 项、分区 8 页及 5 项检查、补填框 13 项。[Edge 实操](01-最新工程/native/ui-v4-results.json) 14 步，浏览器错误 0 |
 | [八项专项](01-最新工程/native/features-results.json) | 89 项检查通过。[浏览器实操](01-最新工程/native/ui-results.json)完成 7 步，另补测跨页同名拒写 6 次、独立域写入 6 项 |
 | [快速探测](01-最新工程/native/probe-results.json) | 19 组探测，另拒绝 3 个非法请求 |

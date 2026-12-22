@@ -1,0 +1,77 @@
+{
+ "item": "P049",
+ "checks": [
+  {
+   "name": "white-scan-paper-accepts-manual-frame",
+   "evidence": {
+    "probe": {
+     "object": {
+      "detail": "框内没有控件、保护区、批注、正文文字或其他补填框",
+      "kind": "none",
+      "ok": true
+     },
+     "pixel": {
+      "detail": "框内像素一致，视为空白",
+      "ok": true,
+      "scanBase": true,
+      "status": "uniform"
+     }
+    }
+   }
+  },
+  {
+   "name": "stamp-refused-with-source",
+   "evidence": {
+    "message": "补填位置有文字、图案或边线，请重新框选空白（对象检查：框内没有控件、保护区、批注、正文文字或其他补填框；像素检查：扫描底图上此处有深色内容（印章、文字或污点））"
+   }
+  },
+  {
+   "name": "unclear-smudge-goes-to-human",
+   "evidence": {
+    "message": "补填位置图像看不清，请人工核验后重新框选空白（对象检查：框内没有控件、保护区、批注、正文文字或其他补填框；像素检查：此处灰度不均，看不清是否为空白，请人工核验后重新框选）"
+   }
+  },
+  {
+   "name": "over-body-text",
+   "evidence": {
+    "message": "补填位置有文字、图案或边线，请重新框选空白（对象检查：压到正文文字「N」；像素检查：未执行）"
+   }
+  },
+  {
+   "name": "over-native-control",
+   "evidence": {
+    "message": "不能覆盖控件，请在蓝框输入（对象检查：压到原生控件「Name」；像素检查：未执行）"
+   }
+  },
+  {
+   "name": "over-locked-field-region",
+   "evidence": {
+    "message": "不能覆盖控件，请在蓝框输入（对象检查：压到原生控件「Opinion」；像素检查：未执行）"
+   }
+  },
+  {
+   "name": "over-annotation",
+   "evidence": {
+    "message": "补填位置有批注，请重新框选空白（对象检查：压到批注 #1；像素检查：未执行）"
+   }
+  },
+  {
+   "name": "frame-overlap",
+   "evidence": {
+    "message": "补填框之间不能重叠：同一位置有多份内容，请取消重复输入（对象检查：与已有补填框重叠；像素检查：未执行）"
+   }
+  },
+  {
+   "name": "blank-scan-allows-many-frames",
+   "evidence": {
+    "writes": 3
+   }
+  },
+  {
+   "name": "dry-run-same-verdict",
+   "evidence": {
+    "message": "补填位置有文字、图案或边线，请重新框选空白（对象检查：框内没有控件、保护区、批注、正文文字或其他补填框；像素检查：扫描底图上此处有深色内容（印章、文字或污点））"
+   }
+  }
+ ]
+}

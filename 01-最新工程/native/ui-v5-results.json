@@ -1,0 +1,50 @@
+{
+  "browser": "msedge.exe",
+  "steps": [
+    {
+      "step": "page 1: field limits show source / rule / reason, page stays editable; division-of-labour card",
+      "summary": "限制来源 · 本页可编辑，页级 0，域级 2",
+      "rows": "域锁定标签/禁填词禁填词：审批保护区 | 域锁定控件标志readOnly只读或锁定控件"
+    },
+    {
+      "step": "page 1: Chinese value written, saved copy reopened; font card says non-embedded SimSun and \"未实测\" for second device",
+      "verdict": "nonEmbedded",
+      "reopenedValue": "林晓 Alice"
+    },
+    {
+      "step": "page 2: whole page read-only, limit traced to annotation #1 and the word",
+      "rows": "整页锁定批注请勿填写 · 批注 #1（text）批注含禁填词"
+    },
+    {
+      "step": "page 3: an ordinary annotation does not lock the page",
+      "summary": "限制来源 · 本页可编辑，页级 0，域级 0"
+    },
+    {
+      "step": "page 4: damaged annotation shows as unknown and blocks writing",
+      "warn": "批注内容无法读取，需人工确认后本页才可写入"
+    },
+    {
+      "step": "page 5: same label in two columns binds to its own heading; fallback and conflict rows are listed",
+      "rows": "Name:person.name标签申请人资料 距 22.8pt · 并列分区 | Name:other.name标签紧急联系人 距 22.8pt · 并列分区 | Phone:（未绑定）角色矛盾申请人资料 距 62.8pt · 并列分区角色来源矛盾：区块标题「申请人资料」=申请人；域名「emergency_phone」=其他人；清空并询问用户 | emailperson.email备用域名回退（备用名回退）申请人资料 距 102.8pt · 并列分区标签未识别，使用备用域名/说明回退：email | Phone:other.phone标签紧急联系人 距 62.8pt · 并列分区"
+    },
+    {
+      "step": "page 6: logical table exported as JSON (merged cell once)",
+      "summary": "逻辑表 · 完整，4×3，11 格",
+      "cells": 11
+    },
+    {
+      "step": "page 7: broken table reports the reason and exports no cell",
+      "text": "逻辑表 · 恢复失败表线未能恢复：存在缺边或非矩形组合格。未生成任何格子只读导出：不改变可写范围，也不代表任意表都能识别。导出逻辑表 JSON"
+    },
+    {
+      "step": "page 8: frame on white scan paper accepted and saved",
+      "notice": "验证通过 · 2 页写入 2 项（控件 0、图片 0、多行文字 0），区域外变化 0 像素。未分析页的必填项未检查。可保存副本。"
+    },
+    {
+      "step": "page 8: frame over the stamp refused, object and pixel reasons reported apart",
+      "notice": "未保存。补填位置有文字、图案或边线，请重新框选空白（对象检查：框内没有控件、保护区、批注、正文文字或其他补填框；像素检查：扫描底图上此处有深色内容（印章、文字或污点））"
+    }
+  ],
+  "browserErrors": 0,
+  "modelCalls": 0
+}
