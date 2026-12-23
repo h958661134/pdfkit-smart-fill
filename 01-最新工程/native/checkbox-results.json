@@ -1,0 +1,71 @@
+{
+  "item": "v0.7.0-checkbox",
+  "checks": [
+    {
+      "name": "groups-simp",
+      "evidence": {
+        "groups": [
+          [
+            3,
+            "exclusive",
+            false
+          ],
+          [
+            3,
+            "unknown",
+            false
+          ],
+          [
+            2,
+            "unknown",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "name": "groups-trad",
+      "evidence": {
+        "groups": [
+          [
+            3,
+            "exclusive",
+            false
+          ],
+          [
+            3,
+            "unknown",
+            false
+          ],
+          [
+            2,
+            "unknown",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "name": "tick-written-and-reopened",
+      "evidence": {
+        "ticks": 4,
+        "outside": 0
+      }
+    },
+    {
+      "name": "rules",
+      "evidence": {
+        "exclusiveDouble": "rejected",
+        "unconfirmed": "rejected",
+        "textIntoSquare": "rejected",
+        "unknownMultiple": "allowed"
+      }
+    },
+    {
+      "name": "member-cell-groups",
+      "evidence": {
+        "groups": 3
+      }
+    }
+  ]
+}

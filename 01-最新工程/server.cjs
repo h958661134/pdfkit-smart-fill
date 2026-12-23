@@ -95,6 +95,7 @@ if(require.main===module){
      if(route==='/samples/v4-demo.pdf')return send(require('./native/v4-sample.cjs').sample(),'pdf');
      if(route==='/samples/tour-demo.pdf')return send(require('./native/tour-sample.cjs').sample(),'pdf');
      if(route==='/samples/v5-demo.pdf')return send(require('./native/v5-sample.cjs').sample(),'pdf');
+     if(route==='/samples/v7-demo.pdf')return send(require('./native/v7-sample.cjs').sample(),'pdf');
      if(root.includes(route.slice(1)))return send(fs.readFileSync(route.slice(1)),route.split('.').pop());
      return send('','txt',404);
     }

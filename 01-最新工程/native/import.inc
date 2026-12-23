@@ -1,8 +1,9 @@
 // File imports never use a sample ID, preset coordinates or an expected-answer table.
+#include "fold.inc"
 namespace userpdf {
 string compact(string s){
     string out;
-    for(wchar_t c:wide(s)){
+    for(wchar_t c:foldWide(wide(s))){
         if(c==L' '||c==L':'||c==L'：'||c==0x3000||c==L'*'||c==L'_'||c==L'-'||c==L'　')continue;
         if(c>='A'&&c<='Z')c+=32;
         out+=utf8(wstring(1,c));
@@ -154,6 +155,8 @@ vector<Box> localBoxes(Page& p,vector<Box>& lines){
 #include "roles.inc"
 #include "controls.inc"
 #include "regions.inc"
+#include "lattice.inc"
+#include "structure.inc"
 void analyse(Page& p,Document& doc,const Raster& img){
     vector<Box> blocked;
     if(!p.raw["widgets"].empty())indexNames(doc);
@@ -299,6 +302,7 @@ void analyse(Page& p,Document& doc,const Raster& img){
         }
     }
     bindGuards(p);
+    p.raw["structure"]=structure::apply(p,img);
     map<string,int> counts;
     for(auto& f:p.fields){
         string key=f["key"];
@@ -327,6 +331,7 @@ J adviceAll(const J& q,const map<int,Page>& pages){
     // an item counts as locked when any submitted page locks it
     return out;
 }}
+#include "classify.inc"
 J importPDF(const J& q,const Bytes& in){
     using namespace userpdf;
     Document doc(in);doc.init(true);
@@ -347,13 +352,14 @@ J importPDF(const J& q,const Bytes& in){
         result["regions"]=regions::classify(p,doc.p,img);
         J one=J::object();one[to_string(index)]=validate::page(p.raw["widgets"],index);
         result["validation"]=validate::summary(one,total,false);
+        result["classification"]=classify::forPage(doc,p,why,index);
         return result;
     }
     check(q.at("sourceHash")==q.at("hash"),"文档已改变，请重新分析");
     const auto& plans=q.at("plans");
     check(plans.is_array()&&!plans.empty()&&plans.size()<=size_t(total),"提交页数错误");
     const bool dry=q.value("dryRun",false);
-    J writes=J::array();wstring chars;map<int,Page> pages;set<string> widgetNames;
+    J writes=J::array();wstring chars;map<int,Page> pages;set<string> widgetNames;map<string,int> groupTicks;
     auto style=q.value("style",J::object());check(style.is_object(),"样式无效");style.erase("lab");validateFormat(style);size_t pixels=0;
     for(auto& plan:plans){
         int i=plan.at("page");check(i>=0&&i<total&&!pages.count(i),"提交页码重复或越界");
@@ -371,6 +377,13 @@ J importPDF(const J& q,const Bytes& in){
             auto b=box(f["rect"]);
             for(auto a:used)check(!b.hits(a),"同一位置有多份内容，请取消重复输入");
             used.push_back(b);
+            if(f["method"]=="glyphBox"){
+                auto& e=edits.at(id);
+                check(e.is_object()&&e.value("kind",string())=="mark"&&e.value("mark",string())=="tick"&&e.value("confirmed",false)==true,"勾选框只接受已人工确认的对勾标记");
+                string g=to_string(i)+":"+to_string(f["group"].get<int>());
+                check(++groupTicks[g]<=1||f["groupType"]!="exclusive","互斥组只能勾选一项");
+                f["text"]="[mark]";edits.erase(id);writes.push_back(std::move(f));continue;
+            }
             if(f["method"]!="widget"&&edits.at(id).is_object()){
                 check(key.empty(),"请在空白图片框或手动画框内插图");
                 queuePicture(f,edits.at(id),pixels);edits.erase(id);writes.push_back(std::move(f));continue;
@@ -415,7 +428,7 @@ J importPDF(const J& q,const Bytes& in){
         for(auto& w:writes)if(w["page"]==i){
             if(w["method"]=="widget"){
                 writeControl(doc,w);
-            }else {if(w.contains("image"))embedPicture(doc,w);else placeStatic(doc,font,w);changed=true;}
+            }else {if(w["method"]=="glyphBox")drawTick(doc,w);else if(w.contains("image"))embedPicture(doc,w);else placeStatic(doc,font,w);changed=true;}
         }
         if(changed)check(FPDFPage_GenerateContent(doc.p),"页面更新失败");
     }

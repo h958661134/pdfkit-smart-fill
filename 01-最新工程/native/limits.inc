@@ -6,11 +6,40 @@ const vector<string>& bannedWords(){
     return w;
 }
 const vector<string>& reservedWords(){
-    static const vector<string> w={"审核","审批","合计","总计","签字","签名","盖章","签章","批示","签署","复核","专用","只读","禁填","approval","signature","donotfill","readonly","total"};
+    static const vector<string> w={"审核","审批","合计","总计","合共","总收入","总资产","总额","签字","签名","盖章","签章","批示","签署","复核","专用","只读","禁填","approval","signature","donotfill","readonly","total"};
     return w;
 }
+// A long bracketed remark ("存款（……签署申请表前一天的结余……）") describes how to fill a row; it is not the row's own name.
+// Reserved words are matched on the title with such remarks taken out. Short brackets such as "(合计)" and a title that
+// consists of nothing else stay untouched, so a real signature / total / approval label keeps its protection.
+string withoutRemarks(const string& s){
+    static const wstring open=L"(（︵[【﹙「｢﹁︹︷《",close=L")）︶]】﹚」｣﹂︺︸》";
+    auto w=wide(s);
+    struct Span{size_t a,b;};vector<Span> spans;
+    for(size_t i=0;i<w.size();i++){
+        if(open.find(w[i])==wstring::npos)continue;
+        int depth=0;size_t j=i;
+        for(;j<w.size();j++){if(open.find(w[j])!=wstring::npos)depth++;else if(close.find(w[j])!=wstring::npos&&--depth==0)break;}
+        if(j>=w.size())j=w.size()-1;// a label cut inside a bracket: the rest is the remark
+        spans.push_back({i,j});i=j;
+    }
+    if(spans.empty())return s;
+    size_t outside=0;
+    {size_t k=0;for(size_t i=0;i<w.size();i++){while(k<spans.size()&&i>spans[k].b)k++;bool in=k<spans.size()&&i>=spans[k].a;if(!in&&w[i]!=L' '&&w[i]!=0x3000)outside++;}}
+    if(outside<2)return s;
+    wstring out;size_t k=0;
+    for(size_t i=0;i<w.size();i++){
+        while(k<spans.size()&&i>spans[k].b)k++;
+        if(k<spans.size()&&i==spans[k].a){
+            size_t inner=0;for(size_t q=spans[k].a+1;q<spans[k].b;q++)if(w[q]!=L' '&&w[q]!=0x3000)inner++;
+            if(inner>=8){i=spans[k].b;continue;}
+        }
+        out+=w[i];
+    }
+    return utf8(out);
+}
 string reservedWord(const string& s){
-    auto v=compact(s);
+    auto v=compact(withoutRemarks(s));
     for(auto& w:reservedWords())if(v.find(w)!=string::npos)return w;
     return "";
 }

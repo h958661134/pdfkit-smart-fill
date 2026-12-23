@@ -1,0 +1,36 @@
+{
+  "browser": "msedge.exe",
+  "steps": [
+    {
+      "step": "page 1: classification card, evidence card and division card are shown",
+      "summary": "文件分类 · 混合（原生 + 静态） ／ 本页：静态版面页",
+      "probeBar": "第 7 页发现候选，正在核对全文件同名控件…分类 原生表单（未查完整） · 已查 7 页 · 1 个控件 · 仅统计空白原生文本域，复选框/下拉框/已有值以逐页识别为准"
+    },
+    {
+      "step": "page 1: auto fill puts the applicant name and 3 birthday segments only",
+      "filled": 4
+    },
+    {
+      "step": "birthday parts: invalid dates fill nothing, valid ones split into day / month / year",
+      "checked": 10
+    },
+    {
+      "step": "page 5: five locks reported for the signature column",
+      "struct": "解析依据 · 表格 0 · 分栏间隙 0 · 签署列锁 5 · 方框字形 0线条描边 15 条 + 细填色条 0 条 归一为 5 横 / 0 竖，围出 0 格已排除分栏间隙 0 格，空表头/角格 0 格，行标题区空格 0 格（不是输入位）已保护签署列 5 处，合计/审批行 0 处，同行左侧标题或求和公式 0 处；括号内"
+    },
+    {
+      "step": "page 6: exclusive group keeps one tick, unknown group allows several, ticks show on the page",
+      "ticked": 3
+    },
+    {
+      "step": "saved copy reopened: name, birthday text present; squares unchanged; ticks counted by the write check",
+      "written": 7
+    },
+    {
+      "step": "page 7: mixed page shows native and static entrances",
+      "summary": "文件分类 · 混合（原生 + 静态） ／ 本页：混合页"
+    }
+  ],
+  "browserErrors": 0,
+  "modelCalls": 0
+}

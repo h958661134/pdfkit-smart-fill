@@ -62,9 +62,10 @@ J probeForms(const Bytes& in,int current,bool full){
     try{
         Document doc(in);doc.init(true);
         auto result=scanForms(doc,current,full);
+        result["classification"]=classify::forProbe(doc,result);
         result["elapsedMs"]=elapsedMs(start);return result;
     }catch(const exception&){
-        return {{"status","unknown"},{"complete",false},{"elapsedMs",elapsedMs(start)}};
+        return {{"status","unknown"},{"complete",false},{"classification",{{"protocol","form-classification/1"},{"document",{{"type","unknown"},{"label",classify::typeLabel("unknown")},{"complete",false},{"reasons",J::array({"文档无法打开或探测中断，未能判定类型"})}}}}},{"elapsedMs",elapsedMs(start)}};
     }
 }
 #ifndef PDFKIT_NO_MAIN

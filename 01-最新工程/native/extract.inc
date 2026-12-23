@@ -110,7 +110,7 @@ Page extract(Document& doc,int idx){
     a.width=FPDF_GetPageWidthF(p);a.height=FPDF_GetPageHeightF(p);
     check(a.width>0&&a.height>0&&a.width*a.height<=5000000,"页面尺寸超限");
     auto& raw=a.raw;
-    raw={{"bounds",{0,0,a.width,a.height}},{"carrier",doc.f?"native":"static"},{"signatures",FPDF_GetSignatureCount(doc.d)},{"encrypted",FPDF_GetSecurityHandlerRevision(doc.d)!=-1}};
+    raw={{"bounds",{0,0,a.width,a.height}},{"carrier","static"},{"formDict",doc.f!=nullptr},{"signatures",FPDF_GetSignatureCount(doc.d)},{"encrypted",FPDF_GetSecurityHandlerRevision(doc.d)!=-1}};
     for(auto k:{"glyphs","runs","styles","widgets","shapes","annotations","segments"})raw[k]=J::array();
     readGlyphs(a,p);paths(a,p);
     set<string> names;
@@ -137,5 +137,7 @@ Page extract(Document& doc,int idx){
         }
         FPDFPage_CloseAnnot(an);
     }
+    // The carrier names what this page really has: a form dictionary without controls is still a static page.
+    if(!raw["widgets"].empty())raw["carrier"]="native";
     return a;
 }

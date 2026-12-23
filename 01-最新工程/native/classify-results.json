@@ -1,0 +1,189 @@
+{
+  "item": "v0.7.0-classification",
+  "checks": [
+    {
+      "name": "seven-document-types",
+      "evidence": {
+        "rows": [
+          {
+            "id": "plain",
+            "type": "plain",
+            "pageKind": "manualOnly",
+            "complete": true,
+            "status": "none"
+          },
+          {
+            "id": "emptyAcroForm",
+            "type": "emptyAcroForm",
+            "pageKind": "manualOnly",
+            "complete": true,
+            "status": "empty"
+          },
+          {
+            "id": "native",
+            "type": "native",
+            "pageKind": "native",
+            "complete": true,
+            "status": "candidate"
+          },
+          {
+            "id": "nativeLocked",
+            "type": "nativeLocked",
+            "pageKind": "nativeLocked",
+            "complete": true,
+            "status": "noCandidate"
+          },
+          {
+            "id": "xfa",
+            "type": "xfa",
+            "pageKind": "restricted",
+            "complete": true,
+            "status": "xfa"
+          },
+          {
+            "id": "restricted",
+            "type": "restricted",
+            "pageKind": "restricted",
+            "complete": true,
+            "status": "protected"
+          },
+          {
+            "id": "unknown",
+            "type": "unknown",
+            "pageKind": "nativeLocked",
+            "complete": false,
+            "status": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "quick-hit-is-a-lower-bound",
+      "evidence": {
+        "type": "native",
+        "complete": false
+      }
+    },
+    {
+      "name": "dictionary-only-is-static",
+      "evidence": {
+        "carrier": "static",
+        "formDict": true,
+        "staticFields": 33,
+        "docType": "emptyAcroForm"
+      }
+    },
+    {
+      "name": "mixed-keeps-both-entrances",
+      "evidence": {
+        "kind": "mixed",
+        "entrances": 3,
+        "bothWritten": 2
+      }
+    },
+    {
+      "name": "manual-only-and-restricted",
+      "evidence": {
+        "manual": "manualOnly",
+        "restricted": "restricted"
+      }
+    },
+    {
+      "name": "division-of-labour",
+      "evidence": {
+        "cpp": "字典/控件/静态位置分类、线条格网与表头恢复、角色与保护判断、写入与回读复检",
+        "model": "本轮 0 次调用；模型建议只能加复核提示，不能改分类也不能放行",
+        "pdfium": "读取表单类型、控件注解、文字层与字符框、路径对象、签名与加密状态"
+      }
+    },
+    {
+      "name": "confirm-only-controls-are-native-entrances",
+      "evidence": {
+        "kinds": [
+          {
+            "id": "checkbox only",
+            "quick": "native",
+            "page": "native",
+            "native": 1
+          },
+          {
+            "id": "filled text only",
+            "quick": "native",
+            "page": "native",
+            "native": 1
+          },
+          {
+            "id": "read-only only",
+            "quick": "nativeLocked",
+            "page": "nativeLocked",
+            "native": 0
+          },
+          {
+            "id": "checkbox plus empty text",
+            "quick": "native",
+            "page": "native",
+            "native": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "multi-page-state-is-per-page",
+      "evidence": {
+        "seen": [
+          {
+            "page": 0,
+            "doc": "native",
+            "kind": "native",
+            "index": 0,
+            "pageIndex": 0,
+            "native": 1,
+            "scanned": 4
+          },
+          {
+            "page": 1,
+            "doc": "native",
+            "kind": "native",
+            "index": 1,
+            "pageIndex": 1,
+            "native": 1,
+            "scanned": 4
+          },
+          {
+            "page": 2,
+            "doc": "native",
+            "kind": "manualOnly",
+            "index": 2,
+            "pageIndex": 2,
+            "native": 0,
+            "scanned": 4
+          },
+          {
+            "page": 3,
+            "doc": "native",
+            "kind": "nativeLocked",
+            "index": 3,
+            "pageIndex": 3,
+            "native": 0,
+            "scanned": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "fields-listed-without-controls-is-not-an-empty-dictionary",
+      "evidence": {
+        "listed": "fieldsWithoutControls",
+        "empty": "emptyFields"
+      }
+    },
+    {
+      "name": "plain-quick-probe-does-not-walk-pages",
+      "evidence": {
+        "pages": 400,
+        "scanned": 0,
+        "ms": 95
+      }
+    }
+  ]
+}

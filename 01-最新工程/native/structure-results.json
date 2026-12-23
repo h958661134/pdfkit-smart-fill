@@ -1,0 +1,213 @@
+{
+  "item": "v0.7.0-structure",
+  "checks": [
+    {
+      "name": "trad-simp-stroke-fill-equal",
+      "evidence": {
+        "fields": 33,
+        "locks": 6,
+        "keys": [
+          "person.birthday.day",
+          "person.birthday.month",
+          "person.birthday.year",
+          "person.name"
+        ]
+      }
+    },
+    {
+      "name": "english-name-and-family-never-take-the-applicant-name",
+      "evidence": {
+        "keyedName": 1,
+        "english": 6,
+        "family": 20
+      }
+    },
+    {
+      "name": "birthday-segments",
+      "evidence": {
+        "segments": 9,
+        "keyed": 3
+      }
+    },
+    {
+      "name": "markers-ids-and-totals",
+      "evidence": {
+        "markers": 3,
+        "idParts": 6,
+        "locks": 6
+      }
+    },
+    {
+      "name": "locks-reach-manual-and-submit",
+      "evidence": {
+        "writtenId": "p0_s17"
+      }
+    },
+    {
+      "name": "asset-grid-9x5",
+      "evidence": {
+        "cells": 45,
+        "rows": 9,
+        "columns": 5
+      }
+    },
+    {
+      "name": "gutter-and-address-roles",
+      "evidence": {
+        "gutters": 4,
+        "relatives": "所在区域含「亲属/联络人」等角色词，字段不属于申请者本人，角色不明，弃填"
+      }
+    },
+    {
+      "name": "signature-column-five-locks",
+      "evidence": {
+        "locks": 5
+      }
+    },
+    {
+      "name": "lone-block-not-page-complete",
+      "evidence": {
+        "status": "failed",
+        "regions": 2,
+        "reason": "表线未能恢复：存在缺边或非矩形组合格。未生成任何格子"
+      }
+    },
+    {
+      "name": "row-context-locks-simp",
+      "evidence": {
+        "locked": [
+          "同行左侧公式：多列求和",
+          "同行左侧标题：总资产"
+        ],
+        "writable": 2
+      }
+    },
+    {
+      "name": "row-context-locks-trad",
+      "evidence": {
+        "locked": [
+          "同行左侧公式：多列求和",
+          "同行左侧标题：总资产"
+        ],
+        "writable": 2
+      }
+    },
+    {
+      "name": "remark-rows-writable-simp",
+      "evidence": {
+        "positions": 45,
+        "distinct": 45,
+        "reopened": 45
+      }
+    },
+    {
+      "name": "remark-rows-writable-trad",
+      "evidence": {
+        "positions": 45,
+        "distinct": 45,
+        "reopened": 45
+      }
+    },
+    {
+      "name": "real-signature-still-refused",
+      "evidence": {
+        "rowLocks": 5,
+        "columnLocks": 5
+      }
+    },
+    {
+      "name": "section-scope-simp",
+      "evidence": {
+        "groups": [
+          [
+            3,
+            "exclusive"
+          ],
+          [
+            2,
+            "unknown"
+          ],
+          [
+            4,
+            "exclusive"
+          ],
+          [
+            2,
+            "multiple"
+          ],
+          [
+            2,
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "section-scope-trad",
+      "evidence": {
+        "groups": [
+          [
+            3,
+            "exclusive"
+          ],
+          [
+            2,
+            "unknown"
+          ],
+          [
+            4,
+            "exclusive"
+          ],
+          [
+            2,
+            "multiple"
+          ],
+          [
+            2,
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "date-segments-simp",
+      "evidence": {
+        "segments": 8,
+        "orders": [
+          "日月年",
+          "月年"
+        ]
+      }
+    },
+    {
+      "name": "date-segments-trad",
+      "evidence": {
+        "segments": 8,
+        "orders": [
+          "日月年",
+          "月年"
+        ]
+      }
+    },
+    {
+      "name": "drawn-squares-simp",
+      "evidence": {
+        "squares": 5,
+        "combTextPositions": 6
+      }
+    },
+    {
+      "name": "drawn-squares-trad",
+      "evidence": {
+        "squares": 5,
+        "combTextPositions": 6
+      }
+    },
+    {
+      "name": "name-alias-kept-and-guarded",
+      "evidence": {
+        "keyed": 1
+      }
+    }
+  ]
+}

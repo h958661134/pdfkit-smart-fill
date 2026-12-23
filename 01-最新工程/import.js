@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const token=document.querySelector('meta[name=token]').content;
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const pretty=x=>esc(JSON.stringify(x,null,2));
-const label={widget:'原生文本域',grid:'网格配对',cell:'边线围合',box:'独立方框',anchor:'行号定位',line:'横线定位',underline:'下划线',label:'冒号留白',manual:'手动补填'};
+const label={widget:'原生文本域',grid:'网格配对',cell:'边线围合',box:'独立方框',anchor:'行号定位',line:'横线定位',underline:'下划线',label:'冒号留白',manual:'手动补填',glyphBox:'方框字形'};
 const sources={'person.name':'姓名','person.age':'年龄','person.phone':'手机 / 电话','person.email':'邮箱','person.org':'工作单位','person.role':'职务','person.address':'地址','person.postal':'邮编','person.birthday':'出生日期','other.name':'联系人姓名','other.phone':'联系人电话','other.age':'联系人年龄','other.email':'联系人邮箱','other.org':'联系人单位','other.address':'联系人地址','other.postal':'联系人邮编','event.title':'日程名称','event.place':'地点','event.date':'活动日期','event.start':'开始时间','event.end':'结束时间','event.until':'返回日期','system.date':'填表日期','system.time':'填表时间','system.zone':'时区','system.language':'语言','system.os':'系统','system.version':'系统版本','system.arch':'架构'};
 const examples=['林晓','28','13800000000','lin@example.com','青藤示例科技','工程师','示例市南路 12 号','000000','1998-01-01','周明','13900000000','30','zhou@example.com','晴川设计','示例市东路 9 号','000001','项目交流','会议室 A','2027-01-08','09:00','10:00','2027-01-09'];
 const defaults=()=>{const d=new Date(),date=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
@@ -16,10 +16,10 @@ const kindName={check:'复选框',combo:'下拉框',replace:'已有文本值'};
 // Control choices, per-cell styles and pictures are drafts. They live apart from the analysis JSON
 // so that exporting evidence never carries pictures or pending edits.
 const drafts=new Map(),LIMIT_SIDE=1200,LIMIT_PIXELS=6000000;
-const draft=(i=pg)=>{let d=drafts.get(i);if(!d){d={ctl:{},styles:{},pics:{}};drafts.set(i,d)}return d};
+const draft=(i=pg)=>{let d=drafts.get(i);if(!d){d={ctl:{},styles:{},pics:{},ticks:{}};drafts.set(i,d)}return d};
 const page=()=>cache.get(pg);
 const all=p=>p.fields.concat(p.manual);
-const title=f=>(f.section?f.section+' · ':'')+(f.row&&f.key.startsWith('records')?'第 '+f.row+' 行 · ':'')+f.label;
+const title=f=>(f.section&&!String(f.label).includes(f.section)?f.section+' · ':'')+(f.row&&f.key.startsWith('records')?'第 '+f.row+' 行 · ':'')+f.label;
 const filled=p=>Object.entries(p.edits).filter(([,v])=>v.trim());
 // A control change exists only when the chosen value really differs from the original state.
 const change=(c,i=pg)=>{
@@ -31,7 +31,7 @@ const confirmedChange=(c,i=pg)=>{const s=change(c,i);return s&&s.confirmed?s:nul
 const controls=(p)=>p.controls||[];
 const pictureCount=i=>Object.keys(draft(i).pics).length;
 const pixelsUsed=()=>[...drafts.values()].reduce((n,d)=>n+Object.values(d.pics).reduce((m,x)=>m+x.width*x.height,0),0);
-const amount=()=>[...cache].reduce((n,[i,p])=>n+filled(p).length+controls(p).filter(c=>confirmedChange(c,i)).length+pictureCount(i),0);
+const amount=()=>[...cache].reduce((n,[i,p])=>n+filled(p).length+controls(p).filter(c=>confirmedChange(c,i)).length+pictureCount(i)+Object.keys(draft(i).ticks).length,0);
 const unconfirmed=()=>[...cache].reduce((n,[i,p])=>n+controls(p).filter(c=>change(c,i)&&!change(c,i).confirmed).length,0);
 const effective=(p,f)=>({...style,...draft(p.page).styles[f.id]});
 const originalText=c=>c.control==='check'?(c.expected?'已勾选':'未勾选')+' · 导出值 '+c.exportValue:
@@ -106,7 +106,7 @@ function boot(file){
   window.addEventListener('resize',()=>{if(page())marks()});wireDraw();
  }
  if(file)load(file);
- else {const match=location.hash.match(/^#(tour|demo5|demo4|demo)(?:\/(\d{1,2}))?$/);if(match)chooseDemo(match[1],Number(match[2]||1)-1)}
+ else {const match=location.hash.match(/^#(tour|demo7|demo5|demo4|demo)(?:\/(\d{1,2}))?$/);if(match)chooseDemo(match[1],Number(match[2]||1)-1)}
 }
 const statusText={none:'没有原生表单，可继续识别静态位置',empty:'有 AcroForm 字典，未找到页面控件',noCandidate:'有控件，无独立空白文本域',protected:'签名或加密限制，仅可预览',xfa:'XFA 表单，仅可预览',unknown:'探测不完整，不能判断是否可填'};
 const reasonText={nonText:'非文本',unreadable:'不可读',readOnly:'只读',valueError:'值异常',missingName:'无字段名',hidden:'隐藏',special:'特殊域',hasValue:'已有值',bounds:'边界异常',reserved:'保护区',sharedPages:'跨页联动',samePage:'同页重名',pageRestricted:'受限页面'};
@@ -124,7 +124,7 @@ function renderProbe(){
   const b=document.createElement('button');b.textContent='去第 '+(r.firstPage+1)+' 页';b.onclick=()=>go(r.firstPage);bar.append(b)
  }
  if(r?.scanned!=null){
-  const sub=document.createElement('small');sub.textContent='已查 '+r.scanned+' 页 · '+r.widgetCount+' 个控件'+(r.cacheHit?' · 命中本机缓存':'')+' · 仅统计空白原生文本域，复选框/下拉框/已有值以逐页识别为准';bar.append(sub);
+  const sub=document.createElement('small');sub.textContent=(r.classification?'分类 '+(docText[r.classification.document.type]||r.classification.document.type)+(r.classification.document.complete?'':'（未查完整）')+' · ':'')+'已查 '+r.scanned+' 页 · '+r.widgetCount+' 个控件'+(r.cacheHit?' · 命中本机缓存':'')+' · 仅统计空白原生文本域，复选框/下拉框/已有值以逐页识别为准';bar.append(sub);
  }
 }
 async function probeDocument(bytes,update){
@@ -140,7 +140,7 @@ async function checkOnly(file){
   const bytes=await readPDF(file);
   await probeDocument(bytes,r=>{
     const reasons=Object.entries(r.reasons||{}).map(([k,v])=>(reasonText[k]||k)+' '+v).join('、');
-    el.textContent=file.name+' · '+describe(r,0)+(r.status==='candidate'?'，首个在第 '+(r.firstPage+1)+' 页':'')+
+    el.textContent=file.name+(r.classification?' · 分类：'+(docText[r.classification.document.type]||r.classification.document.type)+(r.classification.document.complete?'':'（未查完整）'):'')+' · '+describe(r,0)+(r.status==='candidate'?'，首个在第 '+(r.firstPage+1)+' 页':'')+
       (r.scanned==null?'':'。已查 '+r.scanned+'/'+r.pageCount+' 页，'+r.widgetCount+' 个控件'+(reasons?'（'+reasons+'）':'')+
       (r.cacheHit?' · 本机缓存':' · 本次内核 '+r.elapsedMs.toFixed(1)+' ms'))+'。口径：只统计空白原生文本域，不含复选框、下拉框、已有值和图片位置。未渲染，填写前仍需打开文件核对。'
   })
@@ -155,6 +155,7 @@ const journey=[
 ];
 const demos={
  tour:['会务申请单','tour-demo.pdf',journey.map(x=>x[0])],
+ demo7:['分类与结构','v7-demo.pdf',['成员表（简体）','成员表（繁體）','资产表 9×5','地址分栏与亲属','声明列与签署列','方框字形与分组','混合页']],
  demo5:['限制与结构','v5-demo.pdf',['权限与中文字体','禁填批注','普通批注','异常批注','分栏与角色冲突','逻辑表导出','破损网格','扫描页手动补填']],
  demo4:['原生属性与版面','v4-demo.pdf',['按钮动作与必填','图文混排','整页扫描','隐藏文字层']],
  demo:['控件与样式','features-demo.pdf',['勾选、下拉与插图']]
@@ -349,6 +350,13 @@ function marks(){
   e.onclick=()=>{if(drawing)return;selected=c.id;tab='edit';panel();const input=$('c'+c.id);input.focus({preventScroll:true});input.scrollIntoView({block:'nearest'})}
  }
  for(const f of all(p)){
+  if(f.method==='glyphBox'){
+   const on=!!d.ticks[f.id];
+   const e=mark(f.rect,'ctl '+(on?'done':'')+(selected===f.id?' active':''),title(f)+' · 方框字形（页面文字，不是控件）'+(on?' · 已确认打勾':' · 点击后在右侧确认'));
+   e.textContent=on?'✓':'';e.dataset.id=f.id;e.style.fontSize=fontPx(12);
+   e.onclick=()=>{if(drawing)return;selected=f.id;tab='edit';panel();const t=$('t'+f.id);if(t){t.focus({preventScroll:true});t.scrollIntoView({block:'nearest'})}};
+   continue
+  }
   const v=p.edits[f.id]||'',pic=d.pics[f.id],eff=effective(p,f);
   const e=mark(f.rect,(v||pic?'done':f.key?'':'review')+(selected===f.id?' active':''),title(f)+' · '+label[f.method]+(pic?' · 图片 '+pic.width+'×'+pic.height:''));
   e.dataset.id=f.id;e.style.fontSize=fontPx(f.method==='widget'?11:eff.size);
@@ -444,11 +452,21 @@ function dirty(){
  const wait=unconfirmed();
  info('全文件草稿 '+amount()+' 项。生成副本后可核对最终排版。'+(wait?'另有 '+wait+' 个控件改动尚未确认，不会写入。':''),!!wait)
 }
+// A split birthday field takes day / month / year from the one stored date. A date that does not exist (or lies in the future) fills nothing.
+const birthdayParts=raw=>{
+ const m=String(raw||'').trim().match(/^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/);if(!m)return null;
+ const y=+m[1],mo=+m[2],d=+m[3],t=new Date(Date.UTC(y,mo-1,d));
+ if(y<1900||t.getUTCFullYear()!==y||t.getUTCMonth()!==mo-1||t.getUTCDate()!==d||t.getTime()>Date.now())return null;
+ return {year:String(y),month:String(mo).padStart(2,'0'),day:String(d).padStart(2,'0')};
+};
 const profileVal=(f,rows)=>{
  if(!f.key)return '';
+ const seg=f.key.match(/^person\.birthday\.(day|month|year)$/);
+ if(seg){const b=birthdayParts(profile['person.birthday']);return b?b[seg[1]]:''}
  if(f.key.startsWith('records[].'))return rows[f.row-1]?.[['item','qty','price','amount'].indexOf(f.key.slice(10))]||'';
  return String(profile[f.key]||'')
 };
+window.pdfkitProfile={birthdayParts,profileVal,set:(k,v)=>{profile[k]=v},get:k=>profile[k]};
 function auto(){
  const p=page(),rows=records.split(/\r?\n/).filter(s=>s.trim()).map(s=>s.split(/[,，\t]/).map(x=>x.trim()));
  const rowIds=p.fields.filter(f=>f.key.startsWith('records[].')).map(f=>f.row);
@@ -590,6 +608,70 @@ function v5Inner(p){
   '<tr><td>模型</td><td>本次 0 次调用。日后只能追加复核提示，不能解除锁定，不能决定授权</td></tr></table></details>';
  return html
 }
+const groupName={exclusive:'互斥（文字明示只选一项）',multiple:'可多选（文字明示）',unknown:'单选/多选未说明，逐项确认'};
+const statusName={editable:'可编辑',needsConfirm:'需确认',protected:'受保护'};
+function tickCards(p){
+ const g=p.fields.filter(f=>f.method==='glyphBox');if(!g.length)return '';
+ const d=draft(pg);
+ return '<h3>方框字形 · 逐项确认打勾</h3><p>这些方框是页面上印出来的字形（不是表单控件）。系统不会代选：选项含义和单选、多选规则只来自版面文字；确认后只在框内画一个矢量对勾，不改任何文字。</p>'+g.map(f=>
+  '<div class="entry tick-entry" id="e'+f.id+'" data-group="'+f.group+'" data-sensitive="'+!!f.sensitive+'"><div><strong>'+esc(title(f))+'</strong><small>'+(f.sensitive?'敏感项 · ':'')+esc(groupName[f.groupType]||f.groupType)+'</small></div>'+
+  '<label class="confirm"><input type="checkbox" id="t'+f.id+'"'+(d.ticks[f.id]?' checked':'')+'>我已核对，确认在此框打勾</label><small class="state">'+(d.ticks[f.id]?'已确认，将画对勾':'未勾选，保持原样')+'</small></div>').join('')
+}
+function wireTicks(p){
+ for(const f of p.fields.filter(x=>x.method==='glyphBox')){
+  const box=$('t'+f.id);if(!box)continue;
+  box.onchange=()=>{
+   const d=draft(pg);
+   if(box.checked){
+    if(f.groupType==='exclusive')for(const o of p.fields)if(o.method==='glyphBox'&&o.group===f.group&&o.id!==f.id&&d.ticks[o.id]){delete d.ticks[o.id];info('该组文字明示只选一项，已取消同组其他勾选。')}
+    d.ticks[f.id]=true
+   }else delete d.ticks[f.id];
+   panel();dirty()
+  };
+  box.onfocus=()=>{selected=f.id;drawing=false;layer='fields';if(mode!=='draft')view('draft');else marks()}
+ }
+}
+const docText={plain:'普通 PDF',emptyAcroForm:'AcroForm 字典无控件',native:'原生表单',nativeLocked:'原生控件存在但不可写',mixed:'混合（原生 + 静态）',restricted:'受限',xfa:'XFA（只预览）',unknown:'探测未完成'};
+const kindText={native:'原生控件页',nativeLocked:'控件均不可写',nativeUnresolved:'有控件，写入资格未查明',mixed:'混合页',static:'静态版面页',manualOnly:'无自动位置（仅手动框选）',restricted:'受限页（只读）'};
+function v7Inner(p){
+ const c=p.classification;let html='';
+ if(c){
+  const d=c.document,g=c.page,cap=c.capability,ev=d.evidence;
+  html+='<details class="v4 v7" id="v7class" open><summary>文件分类 · '+esc(docText[d.type]||d.type)+(d.complete?'':'（未查完整）')+' ／ 本页：'+esc(kindText[g.kind]||g.kind)+'</summary>'+
+   '<table><tr><td>文档类型</td><td>'+esc(d.label)+(d.writableKind==='confirmOnly'?'；只有需逐项确认的控件（复选框、下拉框、已有值替换），不是“不可写”':'')+(d.complete?'':'；探测未完成，不能当作“无控件”')+'</td></tr>'+
+   '<tr><td>页面证据</td><td>控件 '+g.widgets+'（自动填文本域 '+g.writableWidgets+'，需确认控件 '+(g.confirmControls||0)+'，被锁 '+g.lockedWidgets+(g.unexplainedWidgets?'，未查明 '+g.unexplainedWidgets:'')+'）· 静态位置 '+g.staticFields+' · 保护区 '+g.protectedAreas+' · 载体 '+esc(p.raw.carrier)+(p.raw.formDict&&p.raw.carrier==='static'?'（有表单字典，本页无控件）':'')+'</td></tr>'+
+   '<tr><td>可写能力</td><td>'+(cap.writeEntrances.length?cap.writeEntrances.map(esc).join('<br>'):'没有写入入口（只读）')+(cap.mixed?'<br>混合页：两类入口并存，静态位置避开原生控件，互不覆盖':'')+'</td></tr>'+
+   '<tr><td>字典证据</td><td>表单类型 '+esc(ev.formTypeName)+' · AcroForm 字典 '+(ev.acroFormDict?'有':'无')+' · Fields '+esc(ev.fieldsEntry)+(ev.fieldsListed>0?'（'+ev.fieldsListed+' 项）':'')+' · 已查 '+ev.pagesScanned+'/'+ev.pageCount+' 页 · 控件 '+ev.controls+' · 可写候选 '+ev.writableCandidates+' · 签名 '+ev.signatures+' · '+(ev.encrypted?'已加密':'未加密')+'</td></tr></table>'+
+   '<ul>'+d.reasons.concat(g.reasons).map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul></details>'
+ }
+ const st=p.raw?.structure;
+ if(st&&!st.error){
+  const fs=p.fields||[],cnt=k=>fs.filter(f=>f.status===k).length,cb=st.checkboxes||{};
+  const tables=(st.tables||[]).map(t=>'<tr><td>表 '+(t.index+1)+'</td><td>'+t.rows+'×'+t.cols+' 格网，'+t.cells+' 格'+(t.members?.length?'；成员列 '+t.members.map(m=>esc(m.header)).join(' / '):'；无成员表头')+(t.skippedRows?'；跳过 '+t.skippedRows+' 个自由行':'')+'</td></tr>').join('');
+  html+='<details class="v4 v7" id="v7struct"><summary>解析依据 · 表格 '+(st.tableCount||0)+' · 分栏间隙 '+(st.gutters||0)+' · 签署列锁 '+(st.columnLocks||0)+' · 方框字形 '+(cb.glyphBoxes||0)+'</summary>'+
+   '<table><tr><td>线条</td><td>描边 '+st.strokes+' 条 + 细填色条 '+st.thinFills+' 条 归一为 '+st.hLines+' 横 / '+st.vLines+' 竖，围出 '+st.cells+' 格</td></tr>'+tables+
+   '<tr><td>已排除</td><td>分栏间隙 '+(st.gutters||0)+' 格，空表头/角格 '+(st.headerCellsRemoved||0)+' 格，行标题区空格 '+(st.titleCellsRemoved||0)+' 格（不是输入位）</td></tr>'+
+   '<tr><td>已保护</td><td>签署列 '+(st.columnLocks||0)+' 处，合计/审批行 '+(st.locked-st.columnLocks-(st.rowLocks||0))+' 处，同行左侧标题或求和公式 '+(st.rowLocks||0)+' 处；括号内的长备注不当作标题'+(st.labelLocksReleased?'（据此撤回 '+st.labelLocksReleased+' 处由文字碎片造成的误锁）':'')+'</td></tr>'+
+   '<tr><td>分段</td><td>日期子标签 '+(st.segments||0)+' 格，日期提示分段 '+(st.dateSegments||0)+' 格，括号分段 '+(st.parens||0)+' 处，标记格 '+(st.markers||0)+' 格</td></tr>'+
+   '<tr><td>方框</td><td>字形方框 '+(cb.glyphBoxes||0)+' 个，绘制方格 '+(cb.drawnSquares||0)+' 个；与文本候选重叠而撤回 '+(st.tickOverlapRemoved||0)+' 处</td></tr>'+
+   '<tr><td>字段含义</td><td>可编辑 '+cnt('editable')+' · 需确认 '+cnt('needsConfirm')+' · 受保护 '+(p.targets||[]).length+'。写入后“回读一致”只说明副本文字与输入相同；字段含义是否正确看这里的状态。</td></tr></table>'+
+   ((cb.groups||[]).length?'<table><tr><td><b>方框组</b></td><td><b>选项</b></td><td><b>规则</b></td></tr>'+cb.groups.slice(0,40).map(x=>'<tr data-group-type="'+x.type+'"><td>'+esc(x.title||'（无标题）')+(x.sensitive?' · 敏感':'')+'</td><td>'+x.options.map(o=>esc(o.option)).join(' / ')+'</td><td>'+esc(x.typeNote)+'</td></tr>').join('')+'</table><p>'+esc(cb.note)+'。共 '+cb.groups.length+' 组 / '+cb.glyphBoxes+' 个，与原生控件 '+cb.nativeControls+' 个分开统计。</p>':'')+
+   linkText(p)+'</details>'
+ }
+ html+='<details class="v4 v7" id="v7division"><summary>能力分工 · PDFium → C++ 自研 → 模型</summary><table><tr><td><b>环节</b></td><td><b>PDFium</b></td><td><b>C++ 自研</b></td><td><b>模型</b></td></tr>'+
+  '<tr><td>文件分类</td><td>表单类型、控件注解、签名与加密状态</td><td>三层分离：文档类型 / 页面证据 / 可写能力；探测未完成不当作无控件</td><td>0 次，不参与</td></tr>'+
+  '<tr><td>版面结构</td><td>路径对象、字符框</td><td>描边与细填色条归一，按区域多表重建，表头与行标题推出成员列</td><td>0 次，不参与</td></tr>'+
+  '<tr><td>误填保护</td><td>—</td><td>繁简归一、英文姓名与中文全名分开、家庭成员/亲属/地址不套用本人、签署列与合计行锁定</td><td>0 次，只能追加复核提示</td></tr>'+
+  '<tr><td>方框字形</td><td>文字层字符</td><td>方框从控件中区分、邻近选项分组、互斥/多选只认版面文字</td><td>0 次，不代选</td></tr>'+
+  '<tr><td>写入回读</td><td>写入对象、保存与重开渲染</td><td>提交时重算全部判断，矢量对勾重开定位，区域外像素差为 0</td><td>0 次</td></tr></table></details>';
+ return html
+}
+const memberSig=p=>JSON.stringify((p.raw?.structure?.memberSignatures||[]));
+function linkText(p){
+ const mine=memberSig(p);if(mine==='[]')return '';
+ const same=[...cache].filter(([i,q])=>i!==p.page&&memberSig(q)===mine).map(([i])=>i+1);
+ return same.length?'<p>跨页关联线索：第 '+same.join('、')+' 页的成员表头顺序与本页相同（证据：表头文字和顺序一致）。这只是线索，不等于同一批人；跨页内容不会自动互相填写。</p>':'<p>成员表头：'+esc(JSON.parse(mine).map(x=>x.join(' / ')).join('；'))+'。其他已分析页没有相同表头，不做跨页关联。</p>'
+}
 function v4Inner(p){
  let html='';
  const items=liveItems(p),req=items.filter(i=>i.required===true);
@@ -602,10 +684,10 @@ function v4Inner(p){
  const acts=actionRows(p).filter(a=>a.action!=='无动作');
  if(acts.length)html+='<details class="v4" open><summary>按钮动作 · '+acts.length+' 个控件带动作</summary><table>'+acts.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.action)+'</td><td>'+esc((a.types||[]).join('、')||(a.notes||[]).join('；'))+'</td></tr>').join('')+'</table><p>只做静态识别，不执行动作、不联网、不提交；不展示地址或脚本内容。带动作的复选框不开放点击修改。</p></details>';
  if(p.regions)html+='<details class="v4"><summary>页面类型 · '+(pageText[p.regions.pageType]||p.regions.pageType)+'</summary><p>'+esc(p.regions.basis)+'。分区 '+p.regions.regions.length+' 个，可在图层中选「图像分区」。</p><p>'+esc(p.regions.scope)+'</p></details>';
- return html+v5Inner(p)
+ return html+v7Inner(p)+v5Inner(p)
 }
 function exportAnalysis(){
- const pages=[...cache].map(([i,p])=>({page:i,pageType:p.regions?.pageType,regions:p.regions?.regions,validation:liveItems(p),actions:actionRows(p)}));
+ const pages=[...cache].map(([i,p])=>({page:i,classification:p.classification,structure:p.raw?.structure,pageType:p.regions?.pageType,regions:p.regions?.regions,validation:liveItems(p),actions:actionRows(p)}));
  save(JSON.stringify({file:fileName,pageCount:count,analysedPages:pages.map(x=>x.page),unanalysedPages:count-pages.length,
   note:'仅覆盖已分析页；未分析页未检查。不含 URL 与脚本内容。',pages},null,2),'application/json','analysis.json')
 }
@@ -614,7 +696,7 @@ function verifyHTML(){
  const rows=out.report.map(r=>'<tr><td>'+esc(r.label)+'</td><td>'+esc(r.kind)+'</td><td>'+esc(r.result)+'</td></tr>').join('');
  const fe=out.fontEvidence?.items||[];
  const fonts=fe.length?'<details class="v5" id="v5fonts" open><summary>字体与外观证据 · '+fe.length+' 个原生文本域</summary><table><tr><td><b>字段</b></td><td><b>写前</b></td><td><b>写后字体</b></td><td><b>结论</b></td></tr>'+fe.map(i=>'<tr data-verdict="'+i.verdict+'"><td>'+esc(i.id)+(i.hasCJK?'（含中文）':'')+'</td><td>'+(i.before.hasAP?'有外观':'无外观')+'</td><td>'+i.after.fonts.map(f=>esc(f.baseFont)+(f.embedded?' 已嵌入':f.standard?' 标准字体':' 未嵌入')).join('，')+'</td><td>'+esc(verdictText[i.verdict]||i.verdict)+'<br><small>'+esc(i.reason)+'；渲染墨点 '+i.ink.before+' → '+i.ink.after+'</small></td></tr>').join('')+'</table><p>'+esc(out.fontEvidence.crossDevice)+'</p></details>':'';
- return fonts+'<details class="verify" open><summary>保存后核验 · '+out.report.length+' 项已用 PDFium 重新打开读回</summary><table><tr><td><b>位置</b></td><td><b>类型</b></td><td><b>读回结果</b></td></tr>'+rows+'</table></details>'
+ return fonts+'<details class="verify" open><summary>保存后核验 · '+out.report.length+' 项已用 PDFium 重新打开读回</summary><table><tr><td><b>位置</b></td><td><b>类型</b></td><td><b>读回结果</b></td></tr>'+rows+'</table>'+(out.writes.some(w=>w.status&&w.status!=='editable')?'<p>其中 '+out.writes.filter(w=>w.status&&w.status!=='editable').length+' 项的字段含义仍是“需确认”：回读一致只证明副本里的文字与输入相同，不证明填对了位置。</p>':'')+'</details>'
 }
 function panel(){
  const p=page(),el=$('panel'),known=p.fields.filter(f=>f.key).length,widgets=p.fields.filter(f=>f.method==='widget').length;
@@ -653,7 +735,7 @@ function panel(){
  (p.targets.some(t=>t.reasonCode)?'<div class="warn">'+[...new Set(p.targets.filter(t=>t.reasonCode).map(t=>t.label.split(' · ')[0]))].map(esc).join('、')+'。详见「识别依据」。</div>':'')+
  '<details id="styleBox"><summary>静态文字样式 · '+style.size+' pt</summary><p>应用于全文件的静态和补填文字，原生域沿用表单外观。单格可在各条目的「样式」中单独覆盖。</p><div class="row"><select id="size" aria-label="字号">'+[8,9,10,11,12,14,16,18,20,22,24].map(n=>'<option '+(n===style.size?'selected':'')+'>'+n+'</option>').join('')+'</select><input id="color" type="color" aria-label="文字颜色" value="'+style.color+'"><select id="align" aria-label="对齐">'+['left','center','right'].map((v,i)=>'<option value="'+v+'" '+(v===style.align?'selected':'')+'>'+['左对齐','居中','右对齐'][i]+'</option>').join('')+'</select></div><div class="row">'+['bold','italic','underline','fit','wrap'].map((k,i)=>'<label><input id="'+k+'" type="checkbox" '+(style[k]?'checked':'')+'>'+['粗体','斜体','下划线','缩小适配','自动换行'][i]+'</label>').join('')+'</div></details>'+
  '<div class="row"><button id="clear">清空本页草稿</button><button id="inspectBtn">查看识别依据</button></div>'+
- all(p).map(f=>'<div class="entry" id="e'+f.id+'"><div><strong>'+esc(title(f))+'</strong><small>'+label[f.method]+'</small>'+(f.method==='manual'?'<button data-del="'+f.id+'">移除</button>':'')+'</div><input autocomplete="off" id="v'+f.id+'" aria-label="'+esc(title(f))+'" maxlength="256"'+(draft().pics[f.id]?' disabled':'')+' placeholder="'+esc(draft().pics[f.id]?'已选图片，移除图片后可输入文字':f.key?(sources[f.key]||f.key)+' · 可自动匹配':'待确认 · 手动输入')+'" value="'+esc(p.edits[f.id])+'"></div>').join('');
+ tickCards(p)+all(p).filter(f=>f.method!=='glyphBox').map(f=>'<div class="entry" id="e'+f.id+'"><div><strong>'+esc(title(f))+'</strong><small>'+label[f.method]+'</small>'+(f.method==='manual'?'<button data-del="'+f.id+'">移除</button>':'')+'</div><input autocomplete="off" id="v'+f.id+'" aria-label="'+esc(title(f))+'" maxlength="256"'+(draft().pics[f.id]?' disabled':'')+' placeholder="'+esc(draft().pics[f.id]?'已选图片，移除图片后可输入文字':f.key?(sources[f.key]||f.key)+' · 可自动匹配':'待确认 · 手动输入')+'" value="'+esc(p.edits[f.id])+'"></div>').join('');
  for(const c of controls(p))wireControl(c);
  $('fill').onclick=auto;$('fill').disabled=!known;
  $('inspectBtn').onclick=()=>{tab='inspect';panel()};
@@ -666,7 +748,8 @@ function panel(){
  el.querySelectorAll('[data-del]').forEach(btn=>btn.onclick=()=>{
   const id=btn.dataset.del,d=draft();p.manual=p.manual.filter(f=>f.id!==id);delete p.edits[id];delete d.pics[id];delete d.styles[id];panel();dirty()
  });
- for(const f of all(p)){
+ wireTicks(p);
+ for(const f of all(p).filter(f=>f.method!=='glyphBox')){
   const input=$('v'+f.id);
   const source=document.createElement('button');source.textContent='选资料';source.title='为这个位置手动选择一个资料值';
   input.parentNode.firstElementChild.append(source);
@@ -714,6 +797,7 @@ async function generate(){
    edits[c.id]={kind:c.control,expected:c.expected,value:s.value,confirmed:true};
    expected[c.id]=c.control==='check'?(s.value?c.exportValue:'Off'):c.control==='combo'?c.options[s.value].label:s.value;
   }
+  for(const [id,on] of Object.entries(d.ticks))if(on&&p.fields.some(f=>f.id===id)){edits[id]={kind:'mark',mark:'tick',confirmed:true};expected[id]='[mark]'}
   for(const [id,pic] of Object.entries(d.pics)){
    if(edits[id]!==undefined)return info('「'+title(all(p).find(f=>f.id===id)||{label:id,key:''})+'」同时有文字和图片，请保留其中一种。',true);
    edits[id]={kind:'image',width:pic.width,height:pic.height,rgb:pic.rgb};expected[id]='[image]';
@@ -733,8 +817,8 @@ async function generate(){
      images.some(id=>!r.checks.images?.[id])||r.checks.pdfiumDelta.outsideChangedPixels)throw Error('副本核对失败');
   out=r;out.shown=r.image||page().image;
   out.report=r.writes.map(w=>({label:w.label,
-   kind:w.control?kindName[w.control]:w.imageSize?'图片':w.parts?'多行文字（'+w.lines+' 行）':'文字',
-   result:w.imageSize?'图片 '+w.imageSize.join('×')+'，位置 '+w.bounds.map(x=>Math.round(x)).join('/'):
+   kind:w.method==='glyphBox'?'方框打勾':w.control?kindName[w.control]:w.imageSize?'图片':w.parts?'多行文字（'+w.lines+' 行）':'文字',
+   result:w.method==='glyphBox'?'已画矢量对勾，重开后按位置找到 1 个标记':w.imageSize?'图片 '+w.imageSize.join('×')+'，位置 '+w.bounds.map(x=>Math.round(x)).join('/'):
     w.control==='combo'?'选中第 '+(w.selectedIndex+1)+' 项，显示「'+r.checks.reopenedText[w.id]+'」，提交值 '+w.submittedValue:
     w.control==='check'?(w.checked?'已勾选，导出值 '+w.exportValue:'未勾选'):r.checks.reopenedText[w.id]}));
   actions();view('result');tab=currentDemo==='tour'?'guide':'edit';panel();

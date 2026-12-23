@@ -40,6 +40,7 @@ bool tryPlace(Document& doc,FPDF_FONT font,J& w,const J& options,bool commit){
 }
 #include "wrap.inc"
 #include "picture.inc"
+#include "tick.inc"
 void fillPage(Document& doc,Page& page,J& writes,FPDF_FONT font,const J& options){
     for(auto& w:writes){
         if(w["page"]!=page.index)continue;
@@ -93,6 +94,8 @@ void verify(Page& p,Document& re,const J& writes,const Raster& before,const Rast
                 auto a=FPDFPage_GetAnnot(re.p,widget["index"].get<int>());
                 check(a,"重开控件失败");t=verifyControl(re,a,w);FPDFPage_CloseAnnot(a);
             }
+        }else if(w.contains("markBounds")){
+            verifyTick(re.p,w);t="[mark]";checks["marks"][id]=w.at("markBounds");
         }else if(w.contains("imageSize")){
             verifyPicture(re.p,w);t="[image]";checks["images"][id]=w.at("bounds");
         }else if(w.contains("parts")){
