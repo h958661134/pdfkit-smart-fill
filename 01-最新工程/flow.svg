@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="742" viewBox="0 0 1200 742" role="img" aria-labelledby="title desc">
+<title id="title">PDFKit 如何处理一份 PDF</title>
+<desc id="desc">提取页面证据并检查权限。原生控件和静态区域分别定位，合并解析结果，用户确认草稿，端侧检查容量、写入副本并重开核验。模型仅为拟接入的建议分支。</desc>
+<defs>
+ <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path fill="#527388" d="M0 1L6 4 0 7Z"/></marker>
+ <style>
+ text{font-family:"Microsoft YaHei","PingFang SC",sans-serif;fill:#213e53;font-size:17px}
+ .h{font-size:26px;font-weight:700}.t{font-size:20px;font-weight:700}.n{font-size:16px;fill:#08766e;font-weight:700}
+ .sub{fill:#4c697b;font-size:16px}.box{fill:white;stroke:#bdced9;stroke-width:1.4}
+ .a{fill:#e7f5f3;stroke:#8bc7be}.b{fill:#eaf2fc;stroke:#a9c5e3}
+ .dim{fill:#f0f4f7}.flow{fill:none;stroke:#527388;stroke-width:2;marker-end:url(#arrow)}
+ .stop{fill:#fff4e6;stroke:#e3c693}.warn{fill:#8d5212;font-weight:700}
+ </style>
+</defs>
+<rect width="1200" height="742" rx="15" fill="#f8fbfd"/>
+<text x="24" y="40" class="h">PDFKit 如何处理一份 PDF</text>
+<text x="411" y="38" class="sub">实线表示本地处理，虚线表示拟议的模型协作。当前通用导入不调用模型。</text>
+<g class="flow">
+ <path d="M414 146V164H214V183"/><path d="M414 146V164H614V183"/>
+ <path d="M214 284V301H414V318"/><path d="M614 284V301H414V318"/>
+ <path d="M414 398V428"/><path d="M414 509V539"/><path d="M414 619V649"/>
+ <path d="M806 106H852"/><path d="M806 359H852" stroke-dasharray="6 5"/>
+ <path d="M806 469H852"/><path d="M806 578H852"/>
+</g>
+<rect class="box" x="24" y="66" width="782" height="80" rx="11"/>
+<text class="n" x="46" y="98">01　读取</text><text class="t" x="172" y="98">打开原件，提取页面证据并检查限制</text>
+<text x="46" y="127">PDFium 读取表单、字框、路径与图像。C++ 核对签名、加密及页面控件。</text>
+<rect class="stop" x="854" y="66" width="322" height="80" rx="10"/>
+<text x="873" y="97" class="warn">文件受限时停止写入</text><text x="873" y="125">探测未完成时保留未知状态。</text>
+<rect class="b" x="24" y="184" width="380" height="100" rx="10"/>
+<text class="t" x="46" y="215">02 A　识别原生控件</text>
+<text x="46" y="244">读矩形、类型、标志与当前值。</text>
+<text x="46" y="268">区分空文本域、需确认项与只读项。</text>
+<rect class="a" x="424" y="184" width="382" height="100" rx="10"/>
+<text class="t" x="445" y="215">02 B　识别静态位置</text>
+<text x="445" y="244">从表线、下划线及标签推算留白。</text>
+<text x="445" y="268">避开控件、已有内容与保护区域。</text>
+<rect class="dim" x="854" y="184" width="322" height="100" rx="10"/>
+<text class="t" x="873" y="215">同一页可走两条路径</text>
+<text x="873" y="244">空表单字典不产生可填写控件。</text>
+<text x="873" y="268">无完整网格时仍可单独找位置。</text>
+<rect class="box" x="24" y="319" width="782" height="79" rx="11"/>
+<text class="n" x="46" y="350">03　解析</text><text class="t" x="172" y="350">组织单元格、行列、标题及字段关系</text>
+<text x="46" y="379">将可用证据关联到候选编号与资料类别。身份冲突或证据不足时暂不绑定。</text>
+<rect x="854" y="309" width="322" height="99" rx="10" fill="#f5f1ff" stroke="#9885c4" stroke-dasharray="6 4"/>
+<text x="873" y="339" style="font-weight:700;fill:#654991">可选模型建议，尚未接入</text>
+<text x="873" y="366">去值后建议标签配对或行分组。</text>
+<text x="873" y="390">无依据则弃答，建议需本地复核。</text>
+<rect class="box" x="24" y="429" width="782" height="80" rx="11"/>
+<text class="n" x="46" y="460">04　填充与修改</text><text class="t" x="206" y="460">带入本机资料，核对草稿</text>
+<text x="46" y="490">只自动补空项。用户可改草稿和新增文字样式，替换控件原值需逐项确认。</text>
+<rect class="dim" x="854" y="429" width="322" height="80" rx="10"/>
+<text x="873" y="460" class="t">未匹配或未确认</text><text x="873" y="489">手选资料、补填或保留空白。</text>
+<rect class="box" x="24" y="540" width="782" height="79" rx="11"/>
+<text class="n" x="46" y="571">05　提交复检</text><text class="t" x="192" y="571">重新分析原页，检查占用、权限和容量</text>
+<text x="46" y="600">原生域按字号估算。静态文字按实际样式试排，按设置缩小字号或换行。</text>
+<rect class="stop" x="854" y="540" width="322" height="79" rx="10"/>
+<text x="873" y="571" class="warn">发生冲突或放不下</text><text x="873" y="600">停止生成副本，返回草稿修改。</text>
+<rect x="24" y="650" width="1152" height="72" rx="11" fill="#153e52"/>
+<text x="46" y="680" style="font-size:20px;fill:#fff;font-weight:700">06　写入副本并重新打开</text>
+<text x="46" y="705" style="fill:#e3f4fd">原生表单更新控件，普通 PDF 新增页面对象。核对回读结果与区域外像素，通过后才可下载，原件保持不变。</text>
+</svg>

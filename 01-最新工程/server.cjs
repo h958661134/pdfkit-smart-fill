@@ -74,10 +74,10 @@ module.exports={processPDF,ids};
 if(require.main===module){
  const port=Number(process.env.PDFKIT_DEMO_PORT||18766),host='127.0.0.1:'+port,url='http://'+host;
  const token=crypto.randomBytes(24).toString('hex');
- const root=['import.js','import.css','show.js','sources.js','show.css','more.css','app.js','style.css','lab.js','lab.html','compare.html','brief.html','samples/grid-lab.pdf',
+ const root=['flow.svg','import.js','import.css','show.js','sources.js','show.css','more.css','app.js','style.css','lab.js','lab.html','compare.html','brief.html','samples/grid-lab.pdf',
  ...['blank.png','score.json','prompt.txt','schema.json','response.json','synthetic.pdf','filled.pdf','replay.json'].map(t=>'guide/comparison/'+t),
  ...['merge2.pdf','split2.pdf','plain4.pdf','swap-semantic.json','A-native-semantic.json','checks.json'].map(t=>'guide/experiments/'+t)];
- const mime={html:'text/html',js:'text/javascript',css:'text/css',pdf:'application/pdf',json:'application/json',txt:'text/plain',png:'image/png'};
+ const mime={svg:'image/svg+xml',html:'text/html',js:'text/javascript',css:'text/css',pdf:'application/pdf',json:'application/json',txt:'text/plain',png:'image/png'};
  const server=http.createServer(async(req,res)=>{
    function send(data='',ext='json',status=200){
      res.writeHead(status,{'Content-Type':mime[ext]+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});

@@ -39,6 +39,14 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const settle=()=>until("return document.getElementById('loading').hidden",'busy done');
   const content=async id=>js('return document.getElementById('+JSON.stringify(id)+')?.textContent');
   const note=(step,values={})=>{steps.push({step,...values});console.log('ok',step)};
+  const flow=async()=>{
+   await until("return !!document.querySelector('#flowBox[open] img')?.naturalWidth",'flow image');
+   return content('flowFacts')
+  };
+  await send('Page.navigate',{url:home+'#flow'});
+  assert((await flow()).includes('开始演示'));await click('flowClose');
+  await send('Page.navigate',{url:'about:blank'});
+  await until("return location.href==='about:blank'",'leave introduction');
   await send('Page.navigate',{url:home+'#demo8'});
   await until("return !!document.querySelector('#areaSelect')",'demo8 area tab');
   for(const [i,num] of [9,10,10,8,8,8].entries()){
@@ -51,6 +59,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    assert(await js("return !!document.querySelector('#overlay .areaSource')"));
    if(!i){
     await shot('start');
+    await click('flowOpen');const facts=await flow();
+    assert(facts.includes('静态位置 9 个')&&facts.includes('逻辑表导出 1 格'),facts);
+    await shot('flow');await click('flowArea');
     await js("document.querySelectorAll('#overlay [data-id]')[1].click()");
     assert.equal(await js("return document.querySelector('#areaSelect').selectedIndex"),1);
     await js("const s=document.querySelector('#areaSelect');s.selectedIndex=0;s.dispatchEvent(new Event('change'))");
@@ -61,11 +72,13 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    }
    await click('areaAuto');await settle();
    assert.equal(await js("return document.querySelectorAll('#overlay .done').length"),num,await content('notice'));
+   if(i===3){await click('flowOpen');const f=await flow();assert(f.includes('逻辑表导出 0 格')&&f.includes('草稿 37 项'),f);await click('flowClose')}
    note('page '+(i+1)+' trace and autofill',{num})
   }
   await click('preview');await settle();await sleep(300);
   assert(!(await js("return document.getElementById('download').disabled")),await content('notice'));
   assert((await content('notice')).includes('53 项'),await content('notice'));note('save and reopen 53 fields');
+  await click('flowOpen');assert((await flow()).includes('副本已核验 53 项'));await click('flowClose');
   await js("document.querySelector('[data-t=area]').click()");
   assert(await js("return !!document.querySelector('#overlay .areaSource')"));note('return from result to trace');
   await click('browse');await js("document.querySelector('[data-demo=demo][data-pg=\"0\"]').click()");await settle();
@@ -73,6 +86,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await until("return !!document.querySelector('#areaSelect')",'native demo');
   await js("const s=document.querySelector('#areaSelect');s.selectedIndex=s.options.length-1;s.dispatchEvent(new Event('change'))");
   assert((await content('panel')).includes('FPDFAnnot_GetRect'));note('native widget geometry');
+  await click('flowOpen');const nativeFacts=await flow();assert(nativeFacts.includes('可自动填文本域 1 个'),nativeFacts);
+  await click('flowClose');
+  note('flow diagram before import, static positions, draft, verified copy and native controls');
   assert.equal(problems.length,0,problems.join('; '));
   fs.writeFileSync(path.join(__dirname,'ui-v8-results.json'),JSON.stringify({browser:path.basename(exe),steps,browserErrors:problems.length,modelCalls:0},null,2)+'\n');
   cleanup();

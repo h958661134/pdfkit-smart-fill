@@ -55,7 +55,7 @@ function boot(file){
   document.querySelectorAll('link[rel="stylesheet"]').forEach(l=>{if(!l.href.endsWith('import.css'))l.remove()});
   if(!document.querySelector('link[href="/import.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='/import.css';document.head.append(l)}
   document.body.innerHTML= `
-  <nav id="pdfkitImport"><b>PDF<i>Kit</i></b><span>本地 PDF 工作台</span><a href="/">样张库</a><a href="/brief.html" target="_blank">识别与编辑能力</a><a href="/lab.html" target="_blank">网格编辑实验</a><span class="push"></span><small>仅在本机处理 · 无模型调用</small><button id="tourOpen">会务演示</button><button id="browse">选样张</button><button id="open" class="primary">＋ 打开 PDF</button><input type="file" id="file" hidden accept="application/pdf,.pdf"></nav>
+  <nav id="pdfkitImport"><b>PDF<i>Kit</i></b><span>本地 PDF 工作台</span><a href="/">样张库</a><a href="/brief.html" target="_blank">识别与编辑能力</a><a href="/lab.html" target="_blank">网格编辑实验</a><span class="push"></span><small>仅在本机处理 · 无模型调用</small><button id="flowOpen" aria-haspopup="dialog">处理流程</button><button id="tourOpen">会务演示</button><button id="browse">选样张</button><button id="open" class="primary">＋ 打开 PDF</button><input type="file" id="file" hidden accept="application/pdf,.pdf"></nav>
   <main id="empty"><div id="drop"><svg width="50" height="52" viewBox="0 0 48 52" fill="none" stroke="#087c71" stroke-width="2"><path d="M8 3h21l10 10v35H8z M29 3v11h10 M15 23h17M15 30h8M15 37h12"/></svg><h1>打开自己的 PDF，试试能填哪些位置</h1><p>拖入文件，或从本机选择。可逐页修改，最后另存副本。</p><button id="choose" class="primary">选择 PDF 文件</button> <button id="quick">仅探测 AcroForm</button> <button id="tourStart">体验三页会务填表</button> <button id="demo">控件与样式演示</button><input type="file" hidden id="quickFile" accept="application/pdf,.pdf"><p id="quickResult" role="status"></p><p class="scope">快速探测只统计「空白原生文本域」。复选框、下拉框、已有文本值和图片位置要打开页面后逐页识别。</p><p id="error">支持多页文件 · 最大 50 MB · 请使用可信 PDF</p></div>
   <div id="intro"><div><b>01　查看识别结果</b><p>检查控件、文字、表线和空格，了解每个位置的识别依据。</p></div><div><b>02　自动或手动填写</b><p>按标签匹配资料，紫框由你确认。漏检和扫描页可以手动画框。</p></div><div><b>03　生成副本</b><p>写入前看草稿，保存前用 PDFium 重新打开，核对文字和区域外变化。</p></div></div></main>
   <dialog id="library"><div class="modalTitle"><strong>选择演示样张</strong><button id="leaveLibrary">关闭</button></div><p>按场景打开对应页。每份样张均为本地合成 PDF。</p><div id="sceneList"></div><a href="/" target="_blank" rel="noopener">浏览更多样张与模型回放 ↗</a></dialog>
@@ -70,6 +70,10 @@ function boot(file){
   </article>
   <aside><div id="summary"></div><div id="probeBar" role="status"></div><div id="tabs"><button id="guideTab" data-t="guide" hidden>演示讲解</button><button data-t="edit">填写编辑</button><button data-t="data">填写资料</button><button data-t="area">区域怎么算</button><button data-t="inspect">识别依据</button></div><div id="panel"></div>
   <div id="actions"><div id="tourAuto" class="row" hidden><button id="autoPage">填写本页</button><button class="primary" id="autoTour">一键填写三页</button></div><div id="notice" role="status"></div><div class="row"><button id="preview" class="primary" disabled>生成并验证副本</button><button id="download" disabled>保存 PDF</button></div></div></aside></main>
+  <dialog id="flowBox" aria-label="PDF 处理流程">
+   <div class="flowHead"><strong>PDF 处理流程</strong><a href="/flow.svg" target="_blank" rel="noopener">查看大图</a><button id="flowArea" hidden>查看定位依据</button><button id="flowClose" class="primary" autofocus>关闭</button></div>
+   <div id="flowFacts"></div><div class="flowImage"><img src="/flow.svg" alt="提取页面证据，原生和静态分别定位，解析后填写草稿，复检容量并写入副本，再重开验证。模型为可选建议，当前未接入。"></div>
+  </dialog>
   <div id="loading" hidden><b id="progress"></b></div>`;
   $('tourOpen').onclick=$('tourStart').onclick=()=>chooseDemo('tour');
   const reset=document.createElement('button');reset.id='tourReset';reset.textContent='重新演示';reset.hidden=true;
@@ -77,6 +81,9 @@ function boot(file){
   reset.onclick=()=>chooseDemo('tour',0,true);
   $('demo').onclick=()=>chooseDemo('demo');
   $('browse').onclick=openLibrary;
+  $('flowOpen').onclick=showFlow;
+  $('flowClose').onclick=()=>$('flowBox').close();
+  $('flowArea').onclick=()=>{$('flowBox').close();pickArea(selected)};
   $('leaveLibrary').onclick=()=>$('library').close();
   $('compare').onclick=comparePage;
   $('leaveCompare').onclick=()=>$('compareBox').close();
@@ -106,6 +113,7 @@ function boot(file){
   window.addEventListener('resize',()=>{if(page())marks()});wireDraw();
  }
  if(file)load(file);
+ else if(location.hash==='#flow')showFlow();
  else {const match=location.hash.match(/^#(tour|demo8|demo7|demo5|demo4|demo)(?:\/(\d{1,2}))?$/);if(match)chooseDemo(match[1],Number(match[2]||1)-1)}
 }
 const statusText={none:'没有原生表单，可继续识别静态位置',empty:'有 AcroForm 字典，未找到页面控件',noCandidate:'有控件，无独立空白文本域',protected:'签名或加密限制，仅可预览',xfa:'XFA 表单，仅可预览',unknown:'探测不完整，不能判断是否可填'};
@@ -162,6 +170,23 @@ const demos={
  demo:['控件与样式','features-demo.pdf',['勾选、下拉与插图']]
 };
 let currentDemo='',previousData=null;
+// Read the same page, draft and verified copy as the editor. No PDF bytes leave the workbench.
+function showFlow(){
+ const p=page(),c=p?.classification,d=c?.document,g=c?.page;
+ const part=(k,v)=>'<div><b>'+esc(k)+'</b><p>'+esc(v)+'</p></div>';
+ let html;
+ if(!p||!g)html=part('开始演示','打开 PDF 或选择样张后，这里会显示本页定位和整份副本的实际结果。');
+ else{
+  const cells=p.logicalTables?.tables?.reduce((n,x)=>n+x.cellCount,0)||0,known=p.fields.filter(x=>x.key).length;
+  html=part('第 '+(pg+1)+' / '+count+' 页',(docText[d.type]||d.type)+(d.complete?'':'（未查完整）')+'，'+(kindText[g.kind]||g.kind))+
+   part('本页定位','原生控件 '+g.widgets+' 个，可自动填文本域 '+g.writableWidgets+' 个。静态位置 '+g.staticFields+' 个，保护区 '+g.protectedAreas+' 个。')+
+   part('本页解析','逻辑表导出 '+cells+' 格，'+p.fields.length+' 个候选位置中有 '+known+' 个绑定资料类别。')+
+   part('整份文件',p.blocked?'本页受限，'+p.blocked:out?'副本已核验 '+out.writes.length+' 项，区域外变化 '+out.checks.pdfiumDelta.outsideChangedPixels+' 像素。':'草稿 '+amount()+' 项，待确认 '+unconfirmed()+' 项。尚未生成可下载副本。')
+ }
+ $('flowFacts').innerHTML=html;
+ $('flowArea').hidden=!p||!p.raw||!areaFields(p).length;
+ $('flowBox').showModal();$('flowBox').scrollTop=0;
+}
 function openLibrary(){
  const el=$('sceneList');
  el.innerHTML=Object.entries(demos).map(([key,[title,file,names]])=>'<section><h3>'+title+'</h3><div>'+names.map((name,i)=>'<button data-demo="'+key+'" data-pg="'+i+'"><span>0'+(i+1)+'</span>'+name+'</button>').join('')+'</div></section>').join('');

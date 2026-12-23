@@ -188,3 +188,18 @@ input[type=range]{accent-color:var(--brand);padding:0}
 .afact span{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .afact b,.ahint{color:var(--muted)}
 #panel:has(.apick) p{line-height:1.65;font-size:13px}
+
+#flowBox{width:min(1220px,96vw);padding:14px 18px;max-height:95dvh;overflow:auto}
+#flowBox .flowHead{display:flex;align-items:center;gap:10px;position:sticky;top:-14px;padding:8px 0;background:white;z-index:1}
+#flowBox .flowHead strong{margin-right:auto;font-size:17px}
+#flowBox .flowHead a{color:var(--brand);font-size:14px}
+#flowBox img{display:block;width:100%;max-height:70vh;object-fit:contain}
+#flowFacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:5px 0 12px}
+#flowFacts>div{background:#eff6fa;border-left:3px solid #96b2c5;padding:9px 11px;font-size:13px;line-height:1.5}
+#flowFacts>div:only-child{grid-column:1/-1}
+#flowFacts b{color:#154760}
+#flowFacts p{margin:3px 0 0}
+#flowFacts>div:last-child{background:#e9f7f4;border-color:#088274}
+@media(max-width:1260px){#pdfkitImport{gap:10px;padding:0 10px}#pdfkitImport small{display:none}}
+@media(max-width:900px){#flowFacts{grid-template-columns:1fr 1fr}#flowBox .flowHead{flex-wrap:wrap}#flowBox .flowHead strong{display:none}#flowBox .flowImage{overflow:auto}#flowBox img{width:940px;max-height:none}}
+@media(max-width:610px){#pdfkitImport a,#pdfkitImport button#tourOpen{display:none}#flowBox .flowHead a{font-size:12px}}

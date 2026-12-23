@@ -6,7 +6,11 @@
 
 当前版本用 PDFium 和 C++17 识别控件、文字和表线。用户可逐页核对自动带入的资料、修订草稿、框选空白区域补填，再生成并验证副本。扫描图可手动补填，OCR 和真实内网 GLM 增益待测。内网 PDFKit SDK 尚未接入。
 
-当前交付 **v0.8.0** · [下载固定版 ZIP](https://github.com/h958661134/pdfkit-smart-fill/archive/refs/tags/v0.8.0.zip) · [与首版对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.1.0...v0.8.0) · [与 v0.7.0 对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.7.0...v0.8.0)
+当前交付 **v0.8.1** · [下载固定版 ZIP](https://github.com/h958661134/pdfkit-smart-fill/archive/refs/tags/v0.8.1.zip) · [与首版对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.1.0...v0.8.1) · [与 v0.8.0 对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.8.0...v0.8.1)
+
+[18 项填表能力与模型分工](02-预研文档/PDFKit智能填表能力与模型分工.xlsx)　[处理流程图](01-最新工程/flow.svg)　[本机演示](http://127.0.0.1:18766/import.html#flow)
+
+**先看处理流程。** 启动工作台后点顶部「处理流程」，可查看整份文件的草稿或副本核验状态、本页控件、静态位置与逻辑格数量。点「查看定位依据」跳转到当前页的具体填写框。
 
 **先试填写区域。** 双击 [start.cmd](01-最新工程/start.cmd)，在「选样张」中打开「无框基础资料」。点选姓名、年龄或手机，右侧可查看标签字框、实际范围和 PDFium / C++ 调用依据。六页合成表共 53 格，写入后逐格重开匹配。
 

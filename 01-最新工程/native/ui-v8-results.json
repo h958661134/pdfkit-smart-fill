@@ -36,6 +36,9 @@
     },
     {
       "step": "native widget geometry"
+    },
+    {
+      "step": "flow diagram before import, static positions, draft, verified copy and native controls"
     }
   ],
   "browserErrors": 0,
