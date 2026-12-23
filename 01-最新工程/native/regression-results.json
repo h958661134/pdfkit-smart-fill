@@ -1,18 +1,18 @@
 {
  "exeSha256": "611ebdd1cf1434da641deaae58abb72b807cf26e8e22235dda77f6008ef20631",
- "total": 26,
+ "total": 27,
  "failed": 0,
  "results": [
   {
    "test": "features-test",
    "ok": true,
-   "seconds": 17.1,
+   "seconds": 16.9,
    "last": "}"
   },
   {
    "test": "cross-page-test",
    "ok": true,
-   "seconds": 1.9,
+   "seconds": 2,
    "last": "}"
   },
   {
@@ -30,31 +30,31 @@
   {
    "test": "import-test",
    "ok": true,
-   "seconds": 7.2,
+   "seconds": 7.6,
    "last": "{ generated: 3, variants: 10, guards: 9, writes: 101 }"
   },
   {
    "test": "actions-test",
    "ok": true,
-   "seconds": 0.6,
+   "seconds": 0.7,
    "last": "actions-test OK {\"cases\":23,\"checks\":6}"
   },
   {
    "test": "required-test",
    "ok": true,
-   "seconds": 0.9,
+   "seconds": 1,
    "last": "required-test OK {\"checks\":6}"
   },
   {
    "test": "regions-test",
    "ok": true,
-   "seconds": 1.6,
+   "seconds": 2,
    "last": "regions-test OK {\"pages\":8,\"checks\":5}"
   },
   {
    "test": "frames-test",
    "ok": true,
-   "seconds": 2.7,
+   "seconds": 3.1,
    "last": "frames-test OK {\"checks\":13}"
   },
   {
@@ -72,7 +72,7 @@
   {
    "test": "roles-test",
    "ok": true,
-   "seconds": 4.4,
+   "seconds": 4.3,
    "last": "roles-test OK {\"checks\":11}"
   },
   {
@@ -102,13 +102,13 @@
   {
    "test": "ui-test",
    "ok": true,
-   "seconds": 2.6,
+   "seconds": 2.8,
    "last": "{ steps: 7, browserErrors: 0 }"
   },
   {
    "test": "ui-v4-test",
    "ok": true,
-   "seconds": 6.4,
+   "seconds": 6.5,
    "last": "{ steps: 14, browserErrors: 0 }"
   },
   {
@@ -120,7 +120,7 @@
   {
    "test": "ui-tour-test",
    "ok": true,
-   "seconds": 6,
+   "seconds": 5.9,
    "last": "ok switch to scan sample by name"
   },
   {
@@ -132,19 +132,19 @@
   {
    "test": "structure-test",
    "ok": true,
-   "seconds": 9.6,
+   "seconds": 9.8,
    "last": "structure-test OK { checks: 21 }"
   },
   {
    "test": "checkbox-test",
    "ok": true,
-   "seconds": 2.3,
+   "seconds": 2.2,
    "last": "checkbox-test OK { checks: 5 }"
   },
   {
    "test": "ui-v7-test",
    "ok": true,
-   "seconds": 4.2,
+   "seconds": 4.3,
    "last": "{ steps: 7, browserErrors: 0 }"
   },
   {
@@ -156,8 +156,14 @@
   {
    "test": "ui-v8-test",
    "ok": true,
-   "seconds": 4.1,
-   "last": "ok native widget geometry"
+   "seconds": 4.7,
+   "last": "ok flow diagram before import, static positions, draft, verified copy and native controls"
+  },
+  {
+   "test": "ui-extract-test",
+   "ok": true,
+   "seconds": 5.3,
+   "last": "ok same-origin original, current page and selected field"
   }
  ]
 }

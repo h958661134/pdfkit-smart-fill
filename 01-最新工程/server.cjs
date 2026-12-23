@@ -74,7 +74,7 @@ module.exports={processPDF,ids};
 if(require.main===module){
  const port=Number(process.env.PDFKIT_DEMO_PORT||18766),host='127.0.0.1:'+port,url='http://'+host;
  const token=crypto.randomBytes(24).toString('hex');
- const root=['flow.svg','import.js','import.css','show.js','sources.js','show.css','more.css','app.js','style.css','lab.js','lab.html','compare.html','brief.html','samples/grid-lab.pdf',
+ const root=['extract.js','extract.css','flow.svg','import.js','import.css','show.js','sources.js','show.css','more.css','app.js','style.css','lab.js','lab.html','compare.html','brief.html','samples/grid-lab.pdf',
  ...['blank.png','score.json','prompt.txt','schema.json','response.json','synthetic.pdf','filled.pdf','replay.json'].map(t=>'guide/comparison/'+t),
  ...['merge2.pdf','split2.pdf','plain4.pdf','swap-semantic.json','A-native-semantic.json','checks.json'].map(t=>'guide/experiments/'+t)];
  const mime={svg:'image/svg+xml',html:'text/html',js:'text/javascript',css:'text/css',pdf:'application/pdf',json:'application/json',txt:'text/plain',png:'image/png'};
@@ -87,6 +87,7 @@ if(require.main===module){
     const route=req.url,h=req.headers;
     if(h.host!==host)return send('','txt',403);
     if(req.method==='GET'){
+     if(route==='/extract.html')return send(fs.readFileSync('extract.html','utf8').replace('__KEY__',token),'html');
      if(route==='/alive')return send('PDFKitLocal-Import','txt');
      if(route==='/'||route==='/work.html'||route==='/import.html')return send(fs.readFileSync(route==='/'?'show.html':route==='/import.html'?'import.html':'index.html','utf8').replace('__KEY__',token),'html');
      if(route.startsWith('/thumb/')&&ids.includes(route.slice(7)))return send(fs.readFileSync('guide/thumbs/'+route.slice(7)+'.png'),'png');

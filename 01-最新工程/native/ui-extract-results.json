@@ -1,0 +1,28 @@
+{
+  "browser": "msedge.exe",
+  "steps": [
+    {
+      "step": "glyph, text run, merged cell and matching applicant field"
+    },
+    {
+      "step": "search, protection filter, paging and evidence jump"
+    },
+    {
+      "step": "protected zone and independent T02 packet, original restored"
+    },
+    {
+      "step": "borderless cases, page navigation, layer selection and zoom"
+    },
+    {
+      "step": "widget index and scan without OCR"
+    },
+    {
+      "step": "asset grid and narrow layout"
+    },
+    {
+      "step": "same-origin original, current page and selected field"
+    }
+  ],
+  "browserErrors": 0,
+  "modelCalls": 0
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="token" content="__KEY__"><title>数据结构抽取 | PDFKit</title>
+<link rel="stylesheet" href="/extract.css"><link rel="icon" href="data:,">
+</head>
+<body>
+<header><a class="brand" href="/import.html">PDF<span>Kit</span></a><span class="slash">/</span><b>数据结构抽取</b>
+ <span class="grow"></span><a href="/flow.svg" target="_blank" rel="noopener">处理流程</a><a href="/import.html" id="back">返回工作台</a>
+ <button id="open">打开 PDF</button><input id="file" type="file" accept=".pdf,application/pdf" hidden>
+</header>
+<main>
+ <div class="head"><div><h1>从页面对象到填写字段</h1><p>沿着一个字段查看每一步的输入、判断依据与输出。全程在本机处理，不调用模型。</p></div>
+ <div class="tools"><select id="sample" aria-label="选择样张"></select><button id="prev" aria-label="上一页">‹</button><label><input type="number" min="1" id="pg" aria-label="跳转页码"> / <span id="total">—</span></label><button id="next" aria-label="下一页">›</button></div></div>
+ <div id="notice" role="status" hidden></div>
+ <nav id="steps" aria-label="抽取阶段"></nav>
+ <section class="desk" hidden id="desk">
+  <article class="left">
+   <div class="row bar"><strong id="filename"></strong><span class="grow"></span><button id="toggle">看原图</button><button id="minus" aria-label="缩小">−</button><button id="zoom" title="恢复原比例">100%</button><button id="plus" aria-label="放大">+</button></div>
+   <div class="row filters" id="layers"></div>
+   <div id="view"><div id="sheet"><img alt="当前页 PDFium 渲染结果" id="image"><div id="overlay"></div></div></div>
+   <div class="row legend"><i></i>当前对象<i></i>关联证据<i></i>同层对象<span class="grow"></span><span id="units"></span></div>
+  </article>
+  <article class="right">
+   <div id="story"></div>
+   <div id="pick" class="row"><select id="objects" aria-label="选择对象"></select><button id="before" aria-label="上一对象">‹</button><button id="after" aria-label="下一对象">›</button></div>
+   <div id="facts"></div>
+   <div class="tabbar row"><button id="why">抽取逻辑</button><button id="json">原始 JSON</button><button id="api">底层接口</button></div>
+   <div id="detail"></div>
+   <div class="row foot"><button id="restart">从头追踪</button><span class="grow"></span><button id="advance"></button></div>
+  </article>
+ </section>
+ <section id="compare" hidden>
+  <div class="head"><div><h2>本页字段对照</h2><p>点击字段名查看定位与判断依据。匹配资料类别后，提交时还会检查容量和权限。</p></div>
+   <div class="row"><input id="query" type="search" placeholder="搜索姓名、编号或资料类别" aria-label="搜索本页字段"><select id="status" aria-label="筛选判断结果"><option value="">全部结果</option><option>已匹配</option><option>未绑定</option><option>需确认</option><option>保护区</option></select></div></div>
+  <div class="scroll"><table><thead><tr><th>字段或区域</th><th>定位方法</th><th>判断结果</th><th>资料类别</th><th>判断依据</th></tr></thead><tbody id="records"></tbody></table></div>
+  <div class="row"><span class="grow"></span><span id="totalRows"></span><button id="prevRows">上一组</button><button id="nextRows">下一组</button></div>
+ </section>
+ <details id="boundary"><summary>读图规则和数据边界</summary><p>本页调用通用导入接口重新分析原件，不读取工作台草稿。标框按 PDF 坐标换算。原点在左下，矩形依次为左、下、右、上，单位 pt。JSON 保留原精度，界面数值取两位小数。页码在 JSON 中从 0 开始。</p><p>字段、逻辑格和控件均取自 C++ 输出。跨层跳转优先查控件索引、标签框和字段范围，缺少直接引用时按矩形包含或重合查找，仅供解释。没有匹配时会提示。图层最多同时标出 800 项，仍可用下拉框浏览其他对象。</p><p>原始 JSON 可能含表单原文、已有值和批注。请勿直接转交模型。第 5 步只展示独立合成样张的去值请求，用户文件不会进入联调样例。</p></details>
+</main>
+<script src="/extract.js"></script>
+</body></html>

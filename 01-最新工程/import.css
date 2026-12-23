@@ -203,3 +203,9 @@ input[type=range]{accent-color:var(--brand);padding:0}
 @media(max-width:1260px){#pdfkitImport{gap:10px;padding:0 10px}#pdfkitImport small{display:none}}
 @media(max-width:900px){#flowFacts{grid-template-columns:1fr 1fr}#flowBox .flowHead{flex-wrap:wrap}#flowBox .flowHead strong{display:none}#flowBox .flowImage{overflow:auto}#flowBox img{width:940px;max-height:none}}
 @media(max-width:610px){#pdfkitImport a,#pdfkitImport button#tourOpen{display:none}#flowBox .flowHead a{font-size:12px}}
+
+#traceOpen{color:#9ff1df;border-color:#538787;white-space:nowrap}
+@media(max-width:1430px){#pdfkitImport{gap:12px;padding:0 14px}#pdfkitImport small{display:none}}
+@media(max-width:1120px){#pdfkitImport a[href="/lab.html"],#pdfkitImport span:not(.push){display:none}}
+@media(max-width:820px){#pdfkitImport #tourOpen,#pdfkitImport a{display:none}}
+@media(max-width:610px){#pdfkitImport{height:auto;min-height:60px;flex-wrap:wrap;gap:4px;padding:6px}#pdfkitImport button{font-size:12px;padding:6px}#pdfkitImport .push{display:none}#pdfkitImport b{display:none}}

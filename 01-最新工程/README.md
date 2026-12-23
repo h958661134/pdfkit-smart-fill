@@ -1,5 +1,9 @@
 ﻿# PDFKit 智能填表实验室 · C++17 通用导入版
 
+**v0.9.0**　[数据结构抽取演示](http://127.0.0.1:18766/extract.html)　[讲解与数据边界](../02-预研文档/v0.9.0数据结构抽取.md)
+
+从「中文姓名」的单字框逐步看到文字片段、逻辑格、人员列和资料键。也可以在工作台选中任意原件的候选字段后点击「数据结构抽取」。模型页只展示独立的 T02 合成请求。
+
 **v0.8.1**　[处理流程](http://127.0.0.1:18766/import.html#flow)　[离线流程图](flow.svg)　[填表能力与模型分工](../02-预研文档/PDFKit智能填表能力与模型分工.xlsx)
 
 点击工作台顶部「处理流程」查看本页的原生控件、静态位置、逻辑格和保护区数量。切换页面或填写后再次打开，核对本页计数与整份副本的结果。
@@ -78,7 +82,8 @@ node native/checkbox-test.cjs    # v0.7.0 方框字形分组、确认打勾、�
 node native/ui-v7-test.cjs       # v0.7.0 真实浏览器操作（端口 18808/18809）
 node native/areas-test.cjs       # 6 页 53 项重开、反例、细填色条
 node native/ui-v8-test.cjs       # 选框、编辑与逐页填写，端口 18816/18817
-node native/run-regression.cjs  # 按顺序跑全部回归（26 套）并写 regression-results.json
+node native/ui-extract-test.cjs  # 字段追踪、去值对照和原件交接，端口 18826/18827
+node native/run-regression.cjs  # 按顺序跑全部回归（27 套）并写 regression-results.json
 node native/ui-test.cjs         # 需要本机 Edge 或 Chrome，用独立端口，不干扰 18766
 ```
 
