@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const token=document.querySelector('meta[name=token]').content;
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const pretty=x=>esc(JSON.stringify(x,null,2));
-const label={widget:'原生文本域',grid:'网格配对',cell:'边线围合',box:'独立方框',anchor:'行号定位',line:'横线定位',underline:'下划线',label:'冒号留白',manual:'手动补填',glyphBox:'方框字形'};
+const label={widget:'原生文本域',grid:'网格配对',cell:'边线围合',box:'独立方框',anchor:'行号定位',line:'横线定位',underline:'下划线',label:'冒号留白',aligned:'双栏对齐',manual:'手动补填',glyphBox:'方框字形'};
 const sources={'person.name':'姓名','person.age':'年龄','person.phone':'手机 / 电话','person.email':'邮箱','person.org':'工作单位','person.role':'职务','person.address':'地址','person.postal':'邮编','person.birthday':'出生日期','other.name':'联系人姓名','other.phone':'联系人电话','other.age':'联系人年龄','other.email':'联系人邮箱','other.org':'联系人单位','other.address':'联系人地址','other.postal':'联系人邮编','event.title':'日程名称','event.place':'地点','event.date':'活动日期','event.start':'开始时间','event.end':'结束时间','event.until':'返回日期','system.date':'填表日期','system.time':'填表时间','system.zone':'时区','system.language':'语言','system.os':'系统','system.version':'系统版本','system.arch':'架构'};
 const examples=['林晓','28','13800000000','lin@example.com','青藤示例科技','工程师','示例市南路 12 号','000000','1998-01-01','周明','13900000000','30','zhou@example.com','晴川设计','示例市东路 9 号','000001','项目交流','会议室 A','2027-01-08','09:00','10:00','2027-01-09'];
 const defaults=()=>{const d=new Date(),date=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
@@ -68,7 +68,7 @@ function boot(file){
    <div id="viewport"><div id="sheet"><img id="paper" alt="PDFium 页面"><div id="overlay"></div></div></div>
    <div id="legend"><b style="color:#197dd3">蓝框　可匹配</b><b style="color:#7452ba">紫框　手填</b><b style="color:#008572">绿框　已有草稿</b><b style="color:#a36106">橙框　保护</b><b style="color:#0a7c8c">青框　原生控件（需确认）</b></div>
   </article>
-  <aside><div id="summary"></div><div id="probeBar" role="status"></div><div id="tabs"><button id="guideTab" data-t="guide" hidden>演示讲解</button><button data-t="edit">填写编辑</button><button data-t="data">填写资料</button><button data-t="inspect">识别依据</button></div><div id="panel"></div>
+  <aside><div id="summary"></div><div id="probeBar" role="status"></div><div id="tabs"><button id="guideTab" data-t="guide" hidden>演示讲解</button><button data-t="edit">填写编辑</button><button data-t="data">填写资料</button><button data-t="area">区域怎么算</button><button data-t="inspect">识别依据</button></div><div id="panel"></div>
   <div id="actions"><div id="tourAuto" class="row" hidden><button id="autoPage">填写本页</button><button class="primary" id="autoTour">一键填写三页</button></div><div id="notice" role="status"></div><div class="row"><button id="preview" class="primary" disabled>生成并验证副本</button><button id="download" disabled>保存 PDF</button></div></div></aside></main>
   <div id="loading" hidden><b id="progress"></b></div>`;
   $('tourOpen').onclick=$('tourStart').onclick=()=>chooseDemo('tour');
@@ -93,7 +93,7 @@ function boot(file){
   document.ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');const f=e.dataTransfer.files[0];if(f&&$('loading').hidden)load(f)};
   $('prev').onclick=()=>go(pg-1);$('next').onclick=()=>go(pg+1);
   $('pageNo').onchange=e=>go(Number(e.target.value)-1);
-  for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>{drawing=false;tab=b.dataset.t;panel();marks()};
+  for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>{drawing=false;tab=b.dataset.t;if(tab==='area'){layer='fields';panel();view('draft')}else{panel();marks()}};
   $('layer').onchange=e=>{drawing=false;layer=e.target.value;view('draft')};
   $('minus').onclick=()=>scale(zoom-20);$('plus').onclick=()=>scale(zoom+20);$('zoom').onclick=()=>scale(100);
   $('draft').onclick=()=>{layer='fields';view('draft')};
@@ -106,7 +106,7 @@ function boot(file){
   window.addEventListener('resize',()=>{if(page())marks()});wireDraw();
  }
  if(file)load(file);
- else {const match=location.hash.match(/^#(tour|demo7|demo5|demo4|demo)(?:\/(\d{1,2}))?$/);if(match)chooseDemo(match[1],Number(match[2]||1)-1)}
+ else {const match=location.hash.match(/^#(tour|demo8|demo7|demo5|demo4|demo)(?:\/(\d{1,2}))?$/);if(match)chooseDemo(match[1],Number(match[2]||1)-1)}
 }
 const statusText={none:'没有原生表单，可继续识别静态位置',empty:'有 AcroForm 字典，未找到页面控件',noCandidate:'有控件，无独立空白文本域',protected:'签名或加密限制，仅可预览',xfa:'XFA 表单，仅可预览',unknown:'探测不完整，不能判断是否可填'};
 const reasonText={nonText:'非文本',unreadable:'不可读',readOnly:'只读',valueError:'值异常',missingName:'无字段名',hidden:'隐藏',special:'特殊域',hasValue:'已有值',bounds:'边界异常',reserved:'保护区',sharedPages:'跨页联动',samePage:'同页重名',pageRestricted:'受限页面'};
@@ -155,6 +155,7 @@ const journey=[
 ];
 const demos={
  tour:['会务申请单','tour-demo.pdf',journey.map(x=>x[0])],
+ demo8:['无框基础资料','v8-demo.pdf',['无外框三栏','双人无框带冒号','无框无冒号','独立横线','字符下划线','无框本机环境']],
  demo7:['分类与结构','v7-demo.pdf',['成员表（简体）','成员表（繁體）','资产表 9×5','地址分栏与亲属','声明列与签署列','方框字形与分组','混合页']],
  demo5:['限制与结构','v5-demo.pdf',['权限与中文字体','禁填批注','普通批注','异常批注','分栏与角色冲突','逻辑表导出','破损网格','扫描页手动补填']],
  demo4:['原生属性与版面','v4-demo.pdf',['按钮动作与必填','图文混排','整页扫描','隐藏文字层']],
@@ -307,11 +308,11 @@ async function go(i){
 function display(){
  renderProbe();
  const p=page();$('pageNo').value=pg+1;$('prev').disabled=pg===0;$('next').disabled=pg+1===count;
- selected='';layer='fields';drawing=false;tab=currentDemo==='tour'?'guide':'edit';demoTabs();
+ selected='';layer='fields';drawing=false;tab=currentDemo==='tour'?'guide':currentDemo==='demo8'?'area':'edit';demoTabs();
  for(const [i,v]of cache)if(currentDemo!=='tour'&&Math.abs(pg-i)>1){delete v.image;delete v.raw;delete v.grid}
  $('viewport').scrollTop=0;$('viewport').scrollLeft=0;scale(zoom);panel();view('draft');actions();
  if(currentDemo==='tour')return info(out?'已生成副本，可查看原件与副本对照。':amount()?'草稿共 '+amount()+' 项。修改后需重新生成副本。':'点蓝框可编辑，也可一键带入示例和本机信息。');
- info(p.blocked||'蓝框支持资料匹配，点选框或输入框可修改。只写入有内容的位置。',!!p.blocked);
+ info(p.blocked||(tab==='area'?'点左侧框查看定位依据，选择「编辑此项」可修改。':'蓝框支持资料匹配，点选框或输入框可修改。只写入有内容的位置。'),!!p.blocked);
 }
 let mode='draft';
 function view(m){
@@ -343,18 +344,22 @@ function marks(){
  }
  const d=draft(pg),fontPx=pt=>Math.max(8,$('sheet').clientWidth*pt/p.raw.bounds[2])+'px';
  for(const x of p.targets)mark(x.rect,'lock',x.label);
+ if(tab==='area'){
+  const f=areaFields(p).find(x=>x.id===selected),a=f&&areaInfo(f);
+  if(a?.[4])mark(a[4],'areaSource',a[3])
+ }
  for(const c of controls(p)){
   const s=change(c);
   const e=mark(c.rect,'ctl '+(s?s.confirmed?'done':'pend':'')+(selected===c.id?' active':''),c.label+' · '+kindName[c.control]+' · 原值 '+originalText(c)+(s?' → '+afterText(c,s)+(s.confirmed?'（已确认）':'（待确认）'):''));
   e.textContent=markText(c,s);e.dataset.id=c.id;e.style.fontSize=fontPx(c.control==='check'?16:11);
-  e.onclick=()=>{if(drawing)return;selected=c.id;tab='edit';panel();const input=$('c'+c.id);input.focus({preventScroll:true});input.scrollIntoView({block:'nearest'})}
+  e.onclick=()=>{if(drawing)return;if(tab==='area')return pickArea(c.id);selected=c.id;tab='edit';panel();const input=$('c'+c.id);input.focus({preventScroll:true});input.scrollIntoView({block:'nearest'})}
  }
  for(const f of all(p)){
   if(f.method==='glyphBox'){
    const on=!!d.ticks[f.id];
    const e=mark(f.rect,'ctl '+(on?'done':'')+(selected===f.id?' active':''),title(f)+' · 方框字形（页面文字，不是控件）'+(on?' · 已确认打勾':' · 点击后在右侧确认'));
    e.textContent=on?'✓':'';e.dataset.id=f.id;e.style.fontSize=fontPx(12);
-   e.onclick=()=>{if(drawing)return;selected=f.id;tab='edit';panel();const t=$('t'+f.id);if(t){t.focus({preventScroll:true});t.scrollIntoView({block:'nearest'})}};
+   e.onclick=()=>{if(drawing)return;if(tab==='area')return pickArea(f.id);selected=f.id;tab='edit';panel();const t=$('t'+f.id);if(t){t.focus({preventScroll:true});t.scrollIntoView({block:'nearest'})}};
    continue
   }
   const v=p.edits[f.id]||'',pic=d.pics[f.id],eff=effective(p,f);
@@ -366,7 +371,7 @@ function marks(){
    e.style.color=eff.color;e.style.justifyContent=({center:'center',right:'flex-end',left:'flex-start'})[eff.align];e.style.fontWeight=eff.bold?700:400;e.style.fontStyle=eff.italic?'italic':'normal';e.style.textDecoration=eff.underline?'underline':'none';
    if(eff.wrap){e.style.whiteSpace='normal';e.style.lineHeight='1.3';e.style.textAlign=eff.align}
   }
-  e.onclick=()=>{if(drawing)return;if(justDragged){justDragged=false;return}selected=f.id;tab='edit';panel();const input=$('v'+f.id);input.focus({preventScroll:true});input.scrollIntoView({block:'nearest'})};
+  e.onclick=()=>{if(drawing)return;if(justDragged){justDragged=false;return}if(tab==='area')return pickArea(f.id);selected=f.id;tab='edit';panel();const input=$('v'+f.id);input.focus({preventScroll:true});input.scrollIntoView({block:'nearest'})};
   if(f.method==='manual')movable(e,f)
  }
 }
@@ -698,6 +703,70 @@ function verifyHTML(){
  const fonts=fe.length?'<details class="v5" id="v5fonts" open><summary>字体与外观证据 · '+fe.length+' 个原生文本域</summary><table><tr><td><b>字段</b></td><td><b>写前</b></td><td><b>写后字体</b></td><td><b>结论</b></td></tr>'+fe.map(i=>'<tr data-verdict="'+i.verdict+'"><td>'+esc(i.id)+(i.hasCJK?'（含中文）':'')+'</td><td>'+(i.before.hasAP?'有外观':'无外观')+'</td><td>'+i.after.fonts.map(f=>esc(f.baseFont)+(f.embedded?' 已嵌入':f.standard?' 标准字体':' 未嵌入')).join('，')+'</td><td>'+esc(verdictText[i.verdict]||i.verdict)+'<br><small>'+esc(i.reason)+'；渲染墨点 '+i.ink.before+' → '+i.ink.after+'</small></td></tr>').join('')+'</table><p>'+esc(out.fontEvidence.crossDevice)+'</p></details>':'';
  return fonts+'<details class="verify" open><summary>保存后核验 · '+out.report.length+' 项已用 PDFium 重新打开读回</summary><table><tr><td><b>位置</b></td><td><b>类型</b></td><td><b>读回结果</b></td></tr>'+rows+'</table>'+(out.writes.some(w=>w.status&&w.status!=='editable')?'<p>其中 '+out.writes.filter(w=>w.status&&w.status!=='editable').length+' 项的字段含义仍是“需确认”：回读一致只证明副本里的文字与输入相同，不证明填对了位置。</p>':'')+'</details>'
 }
+// Geometry comes from the native result. Keep it independent of editor drafts and zoom.
+const fmtPt=x=>Number(x.toFixed(2)).toString();
+const ptRect=r=>r.map(fmtPt).join(', ');
+function areaInfo(f){
+ const e=f.areaEvidence||{},m=f.control?'widget':f.method;
+ const chars='FPDFText_GetUnicode / FPDFText_GetCharBox',path='FPDFPageObj_GetMatrix / FPDFPath_GetPathSegment / FPDFPathSegment_GetPoint';
+ const bounds={cap:'标签右端 + 165',page:'页面右端 − 8',text:'下一段文字左端 − 3',divider:'竖分隔线左端 − 3'};
+ if(e.rule==='label'||e.rule==='aligned'){
+  const r=e.sourceRect,y=(r[1]+r[3])/2;
+  return [chars+' · '+path,'extract → readGlyphs / paths → analyse → freeAreas → context',
+   (e.pairedRows?'双角色标题下有 '+e.pairedRows+' 行同名标签对齐。':'识别到带冒号的资料标签。')+
+   '从标签右端 '+fmtPt(r[2])+' 加 3 起笔，纵向中心 '+fmtPt(y)+' 上下各取 9。右端取最小值，本格由「'+bounds[e.rightBy]+'」决定，边界参考值 '+fmtPt(e.boundaryX)+'。净宽须大于 30。',
+   '标签字框',r]
+ }
+ if(e.rule==='line')return [path,'extract → paths → analyse → localBoxes → context','横线两端决定左右边界。从线高 '+fmtPt(e.sourceRect[1])+' 上移 1 到 18，得到 17 高的文字区。还需匹配左侧标签。','归一化横线',e.sourceRect];
+ if(e.rule==='underline')return [chars,'extract → readGlyphs → analyse → context','合并 '+e.glyphCount+' 个连续下划线字符，至少 3 个且总宽至少 15。左右取字符范围，下边和上边分别高出字符顶端 0.7 和 16.7。','下划线字框',e.sourceRect];
+ const types={
+  widget:['FPDFPage_GetAnnot / FPDFAnnot_GetRect / FPDFAnnot_GetFormFieldName','extract → analyse','原生控件已经定义矩形。标签和域名辅助匹配资料，位置直接取自控件。只读、动作和已有值另行检查。'],
+  grid:[path+' · '+chars,'paths → grid → pairs / detail → analyse','横竖线交点组成物理格，结合相邻标签或列标题确定目标格。合并格需要核对跨度。'],
+  cell:[path+' · '+chars,'paths → localBoxes / lattice::build → structure::apply','从边线及细长填色条围出空格，结合行列标题和保护区筛选。'],
+  box:[path,'paths → basic / analyse','提取页面矩形路径，以框的范围定位空白区，结合邻近标签判断用途。'],
+  line:[path+' · '+chars,'paths → analyse → structure::apply','依据局部边线、相邻文字和分段标记确定范围，分段字段只占其中一段。'],
+  anchor:[chars,'readGlyphs → basic → analyse','列标题决定列间分界，连续行号中心上下各取 11。没有行号时不按资料条数平分。'],
+  glyphBox:[f.shape==='drawnSquare'?path:chars,'extract → structure::apply','通过方框字形或路径定位选项，结合附近文字分组。勾选需本人确认。'],
+  manual:['FPDF_RenderPageBitmap · '+chars,'浏览器坐标换算 → manual → objectProbe / pixelProbe','从鼠标框选换算到 PDF 页面。预检会核对文字、其他对象、像素占用和保护区。']
+ };
+ const desc=types[m]||[chars,'extract → analyse','使用本地解析返回的候选矩形。'];
+ const src=m==='widget'?f.rect:f.roleEvidence?.label?.rect||f.labelRect;
+ return [...desc,m==='widget'?'控件矩形':'关联文字',src]
+}
+function areaFields(p){return [...all(p),...controls(p)]}
+function pickArea(id){
+ selected=id;layer='fields';tab='area';drawing=false;panel();view('draft');
+ document.querySelector('#overlay .active')?.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+function areaPanel(p,el){
+ const list=areaFields(p),f=list.find(x=>x.id===selected)||list[0];
+ if(!f){
+  el.innerHTML='<h3>本页没有可演示的填写位置</h3><p>请在「识别依据」查看控件、文字、路径和保护区。扫描图、受限文件和缺少定位依据的空白都可能没有候选框。</p>';
+  return
+ }
+ selected=f.id;
+ const [api,chain,rule,source,rect]=areaInfo(f),r=f.rect;
+ const name=f=>f.control?f.label:title(f);
+ const method=f=>f.control?kindName[f.control]:label[f.method]||f.method;
+ const fact=(k,v)=>'<div class="afact"><b>'+esc(k)+'</b><span>'+esc(v)+'</span></div>';
+ const native=f.control||f.method==='widget';
+ const cells=p.logicalTables?.tables?.reduce((n,t)=>n+t.cellCount,0)||0;
+ el.innerHTML='<div class="apick"><select id="areaSelect" aria-label="选择填写位置">'+list.map((x,i)=>'<option value="'+esc(x.id)+'" '+(f.id===x.id?'selected':'')+'>'+(i+1)+'　'+esc(name(x))+' · '+esc(method(x))+'</option>').join('')+'</select></div>'+
+ '<div class="ageo"><strong>'+esc(method(f))+'　'+fmtPt(r[2]-r[0])+' × '+fmtPt(r[3]-r[1])+' pt</strong><p>蓝色选框为填写区'+(rect?'，玫红线标出'+source:'')+'。可直接点左页换框。</p>'+
+ '<div class="row"><button id="areaEdit">编辑此项</button><button id="areaAuto" class="primary">自动填写本页</button></div></div>'+
+ '<h3>01　这个框怎么算</h3><p>'+esc(rule)+'</p>'+
+ (rect?fact(source,ptRect(rect)):'')+fact('最终矩形',ptRect(r))+
+ '<p class="ahint">页面左下角为原点，按左、下、右、上排列，单位 pt。显示取两位小数。</p>'+
+ '<h3>02　底层调用与封装</h3>'+fact('PDFium',api)+fact('C++ 路径',chain)+
+ '<p>以上为相关内部函数。'+(native?'写回走原生表单交互接口。':f.method==='glyphBox'?'确认后绘制矢量勾。':'静态文字由 fillPage / tryPlace 排版，调用 FPDFPageObj_CreateTextObj 和 FPDFPage_GenerateContent。')+'</p>'+
+ (f.areaEvidence?'<p class="ahint">本页识别 '+p.fields.length+' 个填写位置。逻辑表导出'+(cells?'仅统计闭合网格，本页 '+cells+' 格。':'未恢复闭合网格。')+'文字或横线仍可单独定位。</p>':'')+
+ '<h3>03　能否带入资料</h3>'+fact('字段编号',f.id)+fact('资料匹配',f.control||f.method==='glyphBox'?'逐项确认':f.key||'未绑定，请人工核对')+
+ (f.section?fact('所属区域',f.section):'')+(f.bindNote?fact('核对说明',f.bindNote):'')+
+ '<p>本次定位未调用模型。'+(native?'控件权限与确认状态由端侧判断。':'自动候选还会检查占用与保护范围。')+'生成副本前重新分析原页，保存后重开核验。位置成立不保证任意内容都能放下。</p>';
+ $('areaSelect').onchange=e=>pickArea(e.target.value);
+ $('areaEdit').onclick=()=>{tab='edit';panel();marks();document.querySelector('#overlay .active')?.click()};
+ $('areaAuto').onclick=()=>{auto();pickArea(f.id)};
+}
 function panel(){
  const p=page(),el=$('panel'),known=p.fields.filter(f=>f.key).length,widgets=p.fields.filter(f=>f.method==='widget').length;
  $('summary').innerHTML='<strong>第 '+(pg+1)+' 页 · 识别 '+p.fields.length+' 个位置</strong><p>原生 '+widgets+'　静态 '+(p.fields.length-widgets)+'　可匹配 '+known+'　保护 '+p.targets.length+'　补填 '+p.manual.length+'　需确认控件 '+controls(p).length+'</p>';
@@ -705,6 +774,7 @@ function panel(){
  el.scrollTop=0;
  $('tourAuto').hidden=tab!=='guide'||currentDemo!=='tour'||!!out;
  if(tab==='guide'&&currentDemo==='tour')return guide(p,el);
+ if(tab==='area')return areaPanel(p,el);
  if(tab==='data'){
   el.innerHTML='<div class="tip">资料仅用于本机草稿，不会交给模型。姓名等默认使用虚构示例，系统信息和时间来自本机。会务演示使用独立资料，切出后恢复之前的资料。</div><div class="row"><button id="emptyData">清空资料</button><button id="defaults">恢复示例</button></div><h3>个人与联系人</h3><div class="form">'+Object.entries(sources).map(([k,v])=>'<label>'+v+'<input data-key="'+k+'" autocomplete="off" value="'+esc(profile[k])+'"></label>').join('')+'</div><h3>明细记录</h3><p>每行按品名、数量、单价、金额填写，用逗号分隔。明细按识别到的行号取值。</p><textarea id="rows">'+esc(records)+'</textarea><div class="row"><button id="apply" class="primary">自动填写本页空项</button></div>';
   $('emptyData').onclick=()=>{profile={};records='';sample=false;panel()};

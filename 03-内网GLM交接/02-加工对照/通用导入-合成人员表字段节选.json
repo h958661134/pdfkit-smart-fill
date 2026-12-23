@@ -1,0 +1,155 @@
+{
+  "classification": {
+    "capability": {
+      "manual": true,
+      "mixed": false,
+      "native": 0,
+      "nativeConfirm": 0,
+      "restricted": false,
+      "static": 33,
+      "writeEntrances": [
+        "静态文字（在空白位置新增文字对象）",
+        "手动框选（须确认；不得与控件或已有内容重叠）"
+      ]
+    },
+    "division": {
+      "cpp": "字典/控件/静态位置分类、线条格网与表头恢复、角色与保护判断、写入与回读复检",
+      "model": "本轮 0 次调用；模型建议只能加复核提示，不能改分类也不能放行",
+      "pdfium": "读取表单类型、控件注解、文字层与字符框、路径对象、签名与加密状态"
+    },
+    "document": {
+      "complete": true,
+      "dictState": "",
+      "evidence": {
+        "acroFormDict": true,
+        "controls": 1,
+        "encrypted": false,
+        "fieldsEntry": "listed",
+        "fieldsListed": 1,
+        "formType": 1,
+        "formTypeName": "AcroForm",
+        "needAppearances": false,
+        "orphanWidgetAnnots": 0,
+        "pageCount": 7,
+        "pagesScanned": 7,
+        "probeStatus": "candidate",
+        "sigFlags": 0,
+        "signatures": 0,
+        "writableCandidates": 1,
+        "xfaEntry": false
+      },
+      "label": "混合（原生控件 + 静态位置）",
+      "mixedScope": "acrossPages",
+      "reasons": [
+        "已扫描全部 7 页：控件 1 个，可写空文本域 1 个",
+        "可写原生控件在其他页，当前页是静态版面：文档按页混合"
+      ],
+      "type": "mixed",
+      "writableKind": ""
+    },
+    "page": {
+      "confirmControls": 0,
+      "index": 0,
+      "kind": "static",
+      "label": "静态版面页",
+      "lockedWidgets": 0,
+      "otherControls": 0,
+      "protectedAreas": 6,
+      "reasons": [
+        "本页读到 0 个控件：可自动填的空文本域 0 个，需逐项确认的控件（复选框、下拉框、已有值替换）0 个，有保护记录的 0 个",
+        "本页静态填写位置 33 个（来自版面线条、空白框、下划线和标签）；6 处版面保护区",
+        "文档带 AcroForm 字典，但本页没有控件：按静态页面处理，不是原生控件页"
+      ],
+      "staticFields": 33,
+      "unexplainedWidgets": 0,
+      "widgets": 0,
+      "writableWidgets": 0
+    },
+    "protocol": "form-classification/1"
+  },
+  "fields": [
+    {
+      "bindNote": "英文姓名行，不能由中文全名填入",
+      "example": "",
+      "fallback": false,
+      "id": "p0_s11",
+      "key": "",
+      "keySource": "none",
+      "label": "英文 · 名字 · 申请者",
+      "labelRect": [
+        134.4080047607422,
+        601.1920166015625,
+        149.62399291992188,
+        608.68798828125
+      ],
+      "method": "cell",
+      "page": 0,
+      "records": [],
+      "rect": [
+        170,
+        592,
+        300,
+        620
+      ],
+      "review": true,
+      "row": 0,
+      "section": "申请者",
+      "span": [
+        1,
+        1
+      ],
+      "status": "needsConfirm",
+      "statusReason": "英文姓名行，不能由中文全名填入",
+      "structure": {
+        "col": 5,
+        "colTitle": "申请者",
+        "member": 0,
+        "row": 3,
+        "rowTitle": "英文 · 名字",
+        "table": 0,
+        "who": "申请者"
+      }
+    },
+    {
+      "bindNote": "申请者列与行标题明确匹配",
+      "example": "",
+      "fallback": false,
+      "id": "p0_s17",
+      "key": "person.name",
+      "keySource": "structure",
+      "label": "中文姓名 · 申请者",
+      "labelRect": [
+        47.196998596191406,
+        655.0910034179688,
+        80.83900451660156,
+        663.4879760742188
+      ],
+      "method": "cell",
+      "page": 0,
+      "records": [],
+      "rect": [
+        170,
+        648,
+        300,
+        676
+      ],
+      "row": 0,
+      "section": "申请者",
+      "span": [
+        1,
+        1
+      ],
+      "status": "editable",
+      "statusReason": "申请者列与行标题明确匹配",
+      "structure": {
+        "col": 5,
+        "colTitle": "申请者",
+        "member": 0,
+        "row": 1,
+        "rowTitle": "中文姓名",
+        "table": 0,
+        "who": "申请者"
+      }
+    }
+  ]
+}

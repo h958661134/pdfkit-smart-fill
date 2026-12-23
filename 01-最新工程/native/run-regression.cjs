@@ -4,7 +4,7 @@
 const {spawnSync}=require('node:child_process'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const tests=['features-test','cross-page-test','widget-test','probe-test','import-test','actions-test','required-test','regions-test','frames-test',
  'limits-test','conflict-test','roles-test','tables-test','appearance-test','tour-test','test','ui-test','ui-v4-test','ui-v5-test','ui-tour-test',
- 'classify-test','structure-test','checkbox-test','ui-v7-test'];
+ 'classify-test','structure-test','checkbox-test','ui-v7-test','areas-test','ui-v8-test'];
 const results=[];let failed=0;
 for(const t of tests){
  const started=Date.now();

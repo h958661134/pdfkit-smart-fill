@@ -1,0 +1,38 @@
+{
+  "decision": "suggest",
+  "task": "layout",
+  "pages": [
+    {
+      "page": 0,
+      "headers": [
+        "p0e1",
+        "p0e2",
+        "p0e3",
+        "p0e4"
+      ],
+      "rows": [
+        {
+          "anchorIds": [
+            "p0e5"
+          ],
+          "confidence": 0.8
+        },
+        {
+          "anchorIds": [
+            "p0e6"
+          ],
+          "confidence": 0.8
+        },
+        {
+          "anchorIds": [
+            "p0e7"
+          ],
+          "confidence": 0.8
+        }
+      ],
+      "links": [],
+      "ocr": []
+    }
+  ],
+  "reason": "三条独立底纹带位于四列表头下方，建议作为候选行，待本地复核。"
+}

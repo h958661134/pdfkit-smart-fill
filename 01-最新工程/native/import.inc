@@ -153,6 +153,7 @@ vector<Box> localBoxes(Page& p,vector<Box>& lines){
     return out;
 }
 #include "roles.inc"
+#include "area.inc"
 #include "controls.inc"
 #include "regions.inc"
 #include "lattice.inc"
@@ -260,7 +261,11 @@ void analyse(Page& p,Document& doc,const Raster& img){
     };
     for(auto b:boxes)propose(b,"cell");
     for(auto b:p.boxes)propose(b,"box");
-    for(auto b:under)propose(b,"line");
+    for(auto b:under){
+        auto old=p.fields.size();
+        propose(b,"line");
+        if(p.fields.size()>old)p.fields.back()["areaEvidence"]={{"rule","line"},{"sourceRect",Box{b.l,b.b-1,b.r,b.b-1}.json()}};
+    }
     // Typed underscore runs often share a text object with the label.
     for(size_t i=0;i<p.glyphs.size();){
         auto underscore=[](auto& t){return t.text=="_"||t.text=="＿";};
@@ -281,16 +286,11 @@ void analyse(Page& p,Document& doc,const Raster& img){
         auto ctx=context(p,area);
         if(caption.empty())caption=ctx.label;
         curEv=ctx.roleEvidence;curSrc="label";
+        auto old=p.fields.size();
         add(area,"underline",caption,keyOf(caption,ctx.role),ctx.role,0,-1,b,unit);
+        if(p.fields.size()>old)p.fields.back()["areaEvidence"]={{"rule","underline"},{"sourceRect",b.json()},{"glyphCount",i-first}};
     }
-    // Only labels followed by a literal colon get a free-text proposal.
-    for(auto& t:p.runs){
-        auto s=wide(t.text);
-        if(s.empty()||(s.back()!=L':'&&s.back()!=L'：')||keyOf(t.text).empty())continue;
-        auto r=t.rect;double end=min(r.r+165,p.width-8);
-        for(auto& u:p.runs)if(u.rect.l>r.r&&abs(u.rect.y()-r.y())<9)end=min(end,u.rect.l-3);
-        Box b{r.r+3,r.y()-9,end,r.y()+9};if(end-b.l>30)propose(b,"label");
-    }
+    freeAreas(p,propose,intersects);
     for(auto& f:p.fields){
         string k=f["key"];
         if(k.rfind("applicant.",0)==0)f["key"]="person."+k.substr(10);

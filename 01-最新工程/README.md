@@ -1,6 +1,6 @@
 ﻿# PDFKit 智能填表实验室 · C++17 通用导入版
 
-**v0.7.0**　[分类与结构演示](http://127.0.0.1:18766/import.html#demo7) · [会务演示](http://127.0.0.1:18766/import.html#tour) · [能力清单](http://127.0.0.1:18766/brief.html) · [70 项能力与限制](../02-预研文档/识别与编辑能力总表.md) · [C++ 探测接口与性能](../02-预研文档/AcroForm快速探测.md) · [版本差异](../CHANGELOG.md)
+**v0.8.0**　[无框基础资料](http://127.0.0.1:18766/import.html#demo8) · [填写区域计算与接口](../02-预研文档/v0.8.0填写区域与验证.md) · [模型 JSON](../03-内网GLM交接/模型JSON格式与加工说明.md) · 　[分类与结构演示](http://127.0.0.1:18766/import.html#demo7) · [会务演示](http://127.0.0.1:18766/import.html#tour) · [能力清单](http://127.0.0.1:18766/brief.html) · [70 项能力与限制](../02-预研文档/识别与编辑能力总表.md) · [C++ 探测接口与性能](../02-预研文档/AcroForm快速探测.md) · [版本差异](../CHANGELOG.md)
 
 **自选文件**　启动后打开 [导入工作台](http://127.0.0.1:18766/import.html) 或从样张库左下角进入。拖入 PDF → 查看识别依据 → 填写资料 → 自动填写本页 → 手动补填 → 生成并验证 → 保存 PDF。详见 [自选文件能力表](../02-预研文档/自选PDF识别与编辑.md)。
 
@@ -12,6 +12,7 @@
 
 | 入口 | 建议操作 |
 |---|---|
+| [无框基础资料](http://127.0.0.1:18766/import.html#demo8) | 六页普通 PDF，点选「区域怎么算」查看定位、接口与保护，再自动填写、复核副本。 |
 | [v0.7.0 合成演示](http://127.0.0.1:18766/import.html#demo7) | 点「选样张」里的「分类与结构」。七页合成样例：成员表（简体 / 繁體 / 细填色线）、资产表 9×5、地址分栏与亲属区、声明列与签署列、方框字形分组与确认打勾、混合页。右侧新增「文件分类」「解析依据」「能力分工」三张卡。详见 [v0.7.0 开发验证](../02-预研文档/v0.7.0开发验证.md) |
 | [三页会务演示](http://127.0.0.1:18766/import.html#tour) | 默认入口。一键填写三页 → 生成并验证副本 → 前后对照 → 保存 PDF。第二页含 6 项本机信息。点「选样张」可按场景切换，详见[操作与复测](../02-预研文档/v0.6.0演示与验证.md) |
 | [v0.5.0 合成演示](http://127.0.0.1:18766/import.html#demo5) | 点「选样张」里的「限制与结构」。八页合成样例：限制来源与整页/域锁定、批注读取状态、扫描页白纸与印章冲突、左右分栏角色证据、逻辑表导出与损坏表、中文原生域字体外观证据，以及 PDFium / C++ 自研 / 模型分工卡。详见 [v0.5.0 开发验证](../02-预研文档/v0.5.0开发验证.md) |
@@ -40,6 +41,7 @@
 | [choice.inc](native/choice.inc) · [controls.inc](native/controls.inc) · [wrap.inc](native/wrap.inc) · [picture.inc](native/picture.inc) | v0.3.0：复选框与下拉框读取写回、显式确认控件、多行换行与单格样式、等比嵌入图片。测试见 [features-test.cjs](native/features-test.cjs)、[ui-test.cjs](native/ui-test.cjs) |
 | [pdfraw.inc](native/pdfraw.inc) · [action.inc](native/action.inc) · [validate.inc](native/validate.inc) · [regions.inc](native/regions.inc) | v0.4.0：静态动作字典读取与分类、必填与多行校验项、图像与扫描页分区。测试见 [actions-test.cjs](native/actions-test.cjs)、[required-test.cjs](native/required-test.cjs)、[regions-test.cjs](native/regions-test.cjs)、[frames-test.cjs](native/frames-test.cjs)、[ui-v4-test.cjs](native/ui-v4-test.cjs) |
 | [limits.inc](native/limits.inc) · [manual.inc](native/manual.inc) · [roles.inc](native/roles.inc) · [tables.inc](native/tables.inc) · [appearance.inc](native/appearance.inc) | v0.5.0：限制来源与批注状态（A035/P006）、补填框对象与像素冲突（P049）、角色分区与回退证据（P025/A026）、只读逻辑表导出（P033）、原生域外观与字体证据（A030）。合成样例 [v5-sample.cjs](native/v5-sample.cjs)。测试见 [limits-test](native/limits-test.cjs)、[conflict-test](native/conflict-test.cjs)、[roles-test](native/roles-test.cjs)、[tables-test](native/tables-test.cjs)、[appearance-test](native/appearance-test.cjs)、[ui-v5-test](native/ui-v5-test.cjs) |
+| [area.inc](native/area.inc) · [import.inc](native/import.inc) | freeAreas 计算冒号、双栏可用范围，analyse 记录线段和下划线证据，供工作台展示 |
 | [classify.inc](native/classify.inc) · [lattice.inc](native/lattice.inc) · [structure.inc](native/structure.inc) · [fold.inc](native/fold.inc) · [tick.inc](native/tick.inc) | v0.7.0：文件分类三层分离（文档类型 / 页面证据 / 可写能力）、描边与细填色线归一的格网恢复、成员表头与行标题、签署列与合计行保护、繁简归一、方框字形分组与确认打勾。测试见 [classify-test.cjs](native/classify-test.cjs)、[structure-test.cjs](native/structure-test.cjs)、[checkbox-test.cjs](native/checkbox-test.cjs)、[ui-v7-test.cjs](native/ui-v7-test.cjs)，合成样张 [v7-sample.cjs](native/v7-sample.cjs) |
 | [vendor](vendor/) 与 [示例资料](samples/example-data.json) | PDFium 动态库、中文字体、各自许可证及虚构资料。保持目录结构即可使用，无须旧工程 |
 
@@ -70,7 +72,9 @@ node native/classify-test.cjs    # v0.7.0 文件分类（7 种文档类型、混
 node native/structure-test.cjs   # v0.7.0 误填保护与结构恢复（成员表、资产表、分栏、签署列）
 node native/checkbox-test.cjs    # v0.7.0 方框字形分组、确认打勾、重开定位
 node native/ui-v7-test.cjs       # v0.7.0 真实浏览器操作（端口 18808/18809）
-node native/run-regression.cjs  # 按顺序跑全部回归（24 套）并写 regression-results.json
+node native/areas-test.cjs       # 6 页 53 项重开、反例、细填色条
+node native/ui-v8-test.cjs       # 选框、编辑与逐页填写，端口 18816/18817
+node native/run-regression.cjs  # 按顺序跑全部回归（26 套）并写 regression-results.json
 node native/ui-test.cjs         # 需要本机 Edge 或 Chrome，用独立端口，不干扰 18766
 ```
 

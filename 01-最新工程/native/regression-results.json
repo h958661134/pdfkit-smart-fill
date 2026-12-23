@@ -1,12 +1,12 @@
 {
- "exeSha256": "4eb57479fb369ad5647412e70127f7dbdcc3fa82e1509152279e0e15d8642ba1",
- "total": 24,
+ "exeSha256": "611ebdd1cf1434da641deaae58abb72b807cf26e8e22235dda77f6008ef20631",
+ "total": 26,
  "failed": 0,
  "results": [
   {
    "test": "features-test",
    "ok": true,
-   "seconds": 16.5,
+   "seconds": 17.1,
    "last": "}"
   },
   {
@@ -18,7 +18,7 @@
   {
    "test": "widget-test",
    "ok": true,
-   "seconds": 3.6,
+   "seconds": 3.7,
    "last": "{ passed: 12, refused: 11, written: 3 }"
   },
   {
@@ -30,13 +30,13 @@
   {
    "test": "import-test",
    "ok": true,
-   "seconds": 6.6,
+   "seconds": 7.2,
    "last": "{ generated: 3, variants: 10, guards: 9, writes: 101 }"
   },
   {
    "test": "actions-test",
    "ok": true,
-   "seconds": 0.5,
+   "seconds": 0.6,
    "last": "actions-test OK {\"cases\":23,\"checks\":6}"
   },
   {
@@ -48,55 +48,55 @@
   {
    "test": "regions-test",
    "ok": true,
-   "seconds": 1.5,
+   "seconds": 1.6,
    "last": "regions-test OK {\"pages\":8,\"checks\":5}"
   },
   {
    "test": "frames-test",
    "ok": true,
-   "seconds": 2.6,
+   "seconds": 2.7,
    "last": "frames-test OK {\"checks\":13}"
   },
   {
    "test": "limits-test",
    "ok": true,
-   "seconds": 2.7,
+   "seconds": 3.1,
    "last": "limits-test OK {\"checks\":10}"
   },
   {
    "test": "conflict-test",
    "ok": true,
-   "seconds": 1.7,
+   "seconds": 1.8,
    "last": "conflict-test OK {\"checks\":10}"
   },
   {
    "test": "roles-test",
    "ok": true,
-   "seconds": 4,
+   "seconds": 4.4,
    "last": "roles-test OK {\"checks\":11}"
   },
   {
    "test": "tables-test",
    "ok": true,
-   "seconds": 1.8,
+   "seconds": 2,
    "last": "tables-test OK {\"checks\":6}"
   },
   {
    "test": "appearance-test",
    "ok": true,
-   "seconds": 1.4,
+   "seconds": 1.5,
    "last": "appearance-test OK {\"checks\":5,\"verdict\":\"nonEmbedded\",\"summary\":{\"nonEmbedded\":1}}"
   },
   {
    "test": "tour-test",
    "ok": true,
-   "seconds": 1.4,
+   "seconds": 1.5,
    "last": "tour-test OK {\"pages\":[{\"candidates\":10,\"protected\":1,\"grid\":\"notAttempted\"},{\"candidates\":12,\"protected\":0,\"grid\":\"complete\"},{\"candidates\":8,\"protected\":1,\"gr"
   },
   {
    "test": "test",
    "ok": true,
-   "seconds": 13.5,
+   "seconds": 14.6,
    "last": "}"
   },
   {
@@ -108,44 +108,56 @@
   {
    "test": "ui-v4-test",
    "ok": true,
-   "seconds": 6.5,
+   "seconds": 6.4,
    "last": "{ steps: 14, browserErrors: 0 }"
   },
   {
    "test": "ui-v5-test",
    "ok": true,
-   "seconds": 6.7,
+   "seconds": 6.8,
    "last": "{ steps: 10, browserErrors: 0 }"
   },
   {
    "test": "ui-tour-test",
    "ok": true,
-   "seconds": 5.5,
+   "seconds": 6,
    "last": "ok switch to scan sample by name"
   },
   {
    "test": "classify-test",
    "ok": true,
-   "seconds": 5.6,
+   "seconds": 5.9,
    "last": "classify-test OK { checks: 10 }"
   },
   {
    "test": "structure-test",
    "ok": true,
-   "seconds": 9,
+   "seconds": 9.6,
    "last": "structure-test OK { checks: 21 }"
   },
   {
    "test": "checkbox-test",
    "ok": true,
-   "seconds": 2.1,
+   "seconds": 2.3,
    "last": "checkbox-test OK { checks: 5 }"
   },
   {
    "test": "ui-v7-test",
    "ok": true,
-   "seconds": 4.1,
+   "seconds": 4.2,
    "last": "{ steps: 7, browserErrors: 0 }"
+  },
+  {
+   "test": "areas-test",
+   "ok": true,
+   "seconds": 2.8,
+   "last": "}"
+  },
+  {
+   "test": "ui-v8-test",
+   "ok": true,
+   "seconds": 4.1,
+   "last": "ok native widget geometry"
   }
  ]
 }

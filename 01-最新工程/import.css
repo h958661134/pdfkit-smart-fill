@@ -175,3 +175,16 @@ input[type=range]{accent-color:var(--brand);padding:0}
 @media(max-width:1120px){#pdfkitImport{gap:10px}#pdfkitImport small{display:none}#route button{padding:10px 6px;gap:6px}#route em{display:none}}
 @media(max-width:870px){#pdfkitImport a:not(:first-of-type),#pdfkitImport span:not(.push){display:none}#route small{display:none}#route button{font-size:12px}}
 @media(max-width:740px){#pdfkitImport{gap:5px;padding:0 8px}#pdfkitImport button{padding:7px 5px}#pdfkitImport b{font-size:15px}#sceneList section>div{grid-template-columns:repeat(2,1fr)}#compareBox .modalTitle{font-size:12px;flex-wrap:wrap;gap:6px}#compareBox .modalTitle strong{font-size:14px}#compareScroll{max-height:70dvh}#empty{padding:0 10px}#drop{padding:24px 10px}#empty h1{font-size:20px}}
+
+/* Candidate geometry and source marks */
+#tabs button[data-t=area]{flex:1.3}
+#tabs button{min-width:0;white-space:normal}
+.mark.areaSource{border:0;outline:2px solid #be387b;outline-offset:1px;pointer-events:none;min-height:1px;background:#be387b10;z-index:4}
+.apick select{width:100%;font-weight:600;text-overflow:ellipsis}
+.ageo{padding:12px 14px;margin:10px 0 16px;border-radius:9px;background:#eef6fc;color:#184f8b}
+.ageo p,.ahint{font-size:12px;line-height:1.6}
+.ageo .row{margin:8px 0 0}
+.afact{display:grid;grid-template-columns:76px 1fr;gap:7px;font-size:13px;line-height:1.55;padding:7px 0;border-bottom:1px solid var(--line)}
+.afact span{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.afact b,.ahint{color:var(--muted)}
+#panel:has(.apick) p{line-height:1.65;font-size:13px}

@@ -1,0 +1,37 @@
+{
+  "allowedKeys": [
+    "records[].amount",
+    "records[].item",
+    "records[].price",
+    "records[].qty"
+  ],
+  "page": 0,
+  "targets": [
+    {
+      "label": "品名",
+      "section": "费用明细",
+      "targetId": "u1",
+      "writable": true
+    },
+    {
+      "label": "数量",
+      "section": "费用明细",
+      "targetId": "u2",
+      "writable": true
+    },
+    {
+      "label": "单价",
+      "section": "费用明细",
+      "targetId": "u3",
+      "writable": true
+    },
+    {
+      "label": "金额",
+      "section": "费用明细",
+      "targetId": "u4",
+      "writable": true
+    }
+  ],
+  "task": "semantic",
+  "version": "p2.1"
+}

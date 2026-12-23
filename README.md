@@ -6,9 +6,11 @@
 
 当前版本用 PDFium 和 C++17 识别控件、文字和表线。用户可逐页核对自动带入的资料、修订草稿、框选空白区域补填，再生成并验证副本。扫描图可手动补填，OCR 和真实内网 GLM 增益待测。内网 PDFKit SDK 尚未接入。
 
-当前交付 **v0.7.0** · [下载固定版 ZIP](https://github.com/h958661134/pdfkit-smart-fill/archive/refs/tags/v0.7.0.zip) · [与首版对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.1.0...v0.7.0) · [与 v0.6.0 对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.6.0...v0.7.0)
+当前交付 **v0.8.0** · [下载固定版 ZIP](https://github.com/h958661134/pdfkit-smart-fill/archive/refs/tags/v0.8.0.zip) · [与首版对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.1.0...v0.8.0) · [与 v0.7.0 对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.7.0...v0.8.0)
 
-**先看[PDF 解析原理与接口](02-预研文档/PDF解析与填表能力分工.md)，再试[分类与结构演示](http://127.0.0.1:18766/import.html#demo7)。** 双击 [start.cmd](01-最新工程/start.cmd)，在「选样张」中打开「分类与结构」。第 3 页看 9×5 人员资产表，第 5 页检查签署保护，第 6 页确认勾选，第 7 页对比原生控件和静态位置。
+**先试填写区域。** 双击 [start.cmd](01-最新工程/start.cmd)，在「选样张」中打开「无框基础资料」。点选姓名、年龄或手机，右侧可查看标签字框、实际范围和 PDFium / C++ 调用依据。六页合成表共 53 格，写入后逐格重开匹配。
+
+[六页无框样张](http://127.0.0.1:18766/import.html#demo8) · [填写区域算法与 C++ 接口](02-预研文档/v0.8.0填写区域与验证.md) · [模型 JSON 与加工说明](03-内网GLM交接/模型JSON格式与加工说明.md)
 
 HD300 有空 AcroForm 字典，四页均按静态版面处理。旧版两处误填已消除。实测 45 个资产格逐一写入不同编号后全部回读一致，5 条签署线和 2 条家庭合计线禁止普通补填。试填使用虚构资料，原件和逐页明细不入库。Excel 共 127 项，已实现 71 项、部分实现 10 项、样张验证 15 项、未实现 31 项。
 
@@ -70,7 +72,7 @@ node native/run-regression.cjs
 
 | 测试 | 当前基线 |
 |---|---|
-| [本版回归汇总](01-最新工程/native/regression-results.json) | 保留原有 20 套回归，新增分类、结构、印刷方框、工作台界面 4 套。HD300 实测另见版本说明 |
+| [本版回归汇总](01-最新工程/native/regression-results.json) | 保留原有 24 套，新增无框定位和 Edge 交互，共 26 套。HD300 历史实测见 v0.7.0 版本说明 |
 | [v0.5.0 汇总](https://github.com/h958661134/pdfkit-smart-fill/blob/v0.5.0/01-最新工程/native/regression-results.json) | 18 套通过，包含原有 12 套、5 套新增专项和 1 套新版界面测试。新增专项共 42 项检查，[Edge 实操](01-最新工程/native/ui-v5-results.json) 10 步，浏览器错误 0 |
 | [四项专项](02-预研文档/v0.4.0开发验证.md) | 动作 23 种构造及 6 项检查、必填 6 项、分区 8 页及 5 项检查、补填框 13 项。[Edge 实操](01-最新工程/native/ui-v4-results.json) 14 步，浏览器错误 0 |
 | [八项专项](01-最新工程/native/features-results.json) | 89 项检查通过。[浏览器实操](01-最新工程/native/ui-results.json)完成 7 步，另补测跨页同名拒写 6 次、独立域写入 6 项 |

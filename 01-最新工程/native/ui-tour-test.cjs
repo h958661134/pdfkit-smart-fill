@@ -82,7 +82,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   assert(await js("return document.getElementById('compare').disabled&&document.getElementById('download').disabled"));
   note('page-aware comparison and stale-copy invalidation');
   await click('browse');await sleep(100);await shot('library');
-  assert.equal(await js("return document.querySelectorAll('#sceneList button').length"),23);// v0.7.0: the library lists the 7 pages of the new demo7 as well (was 16)
+  assert.equal(await js("return document.querySelectorAll('#sceneList button').length"),29);// v0.8.0 adds six borderless examples
   await click('leaveLibrary');
   await send('Page.navigate',{url:'http://127.0.0.1:'+sPort+'/'});
   await until("return !!document.querySelector('.tourLink')&&!!document.querySelector('#pages img')&&document.getElementById('loading').hidden",'sample gallery');

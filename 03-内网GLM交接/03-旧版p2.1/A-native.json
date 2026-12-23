@@ -1,0 +1,37 @@
+{
+  "allowedKeys": [
+    "applicant.name",
+    "applicant.phone",
+    "emergencyContact.name",
+    "emergencyContact.phone"
+  ],
+  "page": 0,
+  "targets": [
+    {
+      "label": "姓名",
+      "section": "申请人",
+      "targetId": "u1",
+      "writable": true
+    },
+    {
+      "label": "电话",
+      "section": "申请人",
+      "targetId": "u2",
+      "writable": true
+    },
+    {
+      "label": "姓名",
+      "section": "紧急联系人",
+      "targetId": "u3",
+      "writable": true
+    },
+    {
+      "label": "电话",
+      "section": "紧急联系人",
+      "targetId": "u4",
+      "writable": true
+    }
+  ],
+  "task": "semantic",
+  "version": "p2.1"
+}

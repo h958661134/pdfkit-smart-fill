@@ -1,0 +1,61 @@
+[
+  {
+    "id": "T01",
+    "task": "layout",
+    "pages": 1,
+    "kinds": {
+      "label": 5,
+      "填色路径": 3
+    },
+    "matchesRepository": true
+  },
+  {
+    "id": "T02",
+    "task": "semantic",
+    "pages": 1,
+    "kinds": {
+      "label": 17,
+      "emptyCell": 16
+    },
+    "matchesRepository": true
+  },
+  {
+    "id": "T03",
+    "task": "ocr",
+    "pages": 1,
+    "kinds": {
+      "图像": 1
+    },
+    "matchesRepository": true
+  },
+  {
+    "id": "T04",
+    "task": "layout",
+    "pages": 1,
+    "kinds": {
+      "label": 5,
+      "填色路径": 2
+    },
+    "matchesRepository": true
+  },
+  {
+    "id": "T05",
+    "task": "semantic",
+    "pages": 2,
+    "kinds": {
+      "label": 12,
+      "emptyCell": 24
+    },
+    "matchesRepository": true
+  },
+  {
+    "id": "T06",
+    "task": "layout",
+    "pages": 1,
+    "kinds": {
+      "label": 6,
+      "路径": 2
+    },
+    "matchesRepository": true
+  }
+]

@@ -1,0 +1,43 @@
+{
+  "browser": "msedge.exe",
+  "steps": [
+    {
+      "step": "select field on page, select in list, edit and return"
+    },
+    {
+      "step": "page 1 trace and autofill",
+      "num": 9
+    },
+    {
+      "step": "page 2 trace and autofill",
+      "num": 10
+    },
+    {
+      "step": "page 3 trace and autofill",
+      "num": 10
+    },
+    {
+      "step": "page 4 trace and autofill",
+      "num": 8
+    },
+    {
+      "step": "page 5 trace and autofill",
+      "num": 8
+    },
+    {
+      "step": "page 6 trace and autofill",
+      "num": 8
+    },
+    {
+      "step": "save and reopen 53 fields"
+    },
+    {
+      "step": "return from result to trace"
+    },
+    {
+      "step": "native widget geometry"
+    }
+  ],
+  "browserErrors": 0,
+  "modelCalls": 0
+}

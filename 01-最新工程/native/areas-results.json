@@ -1,0 +1,45 @@
+{
+  "pages": [
+    {
+      "page": 1,
+      "method": "label",
+      "fields": 9
+    },
+    {
+      "page": 2,
+      "method": "label",
+      "fields": 10
+    },
+    {
+      "page": 3,
+      "method": "aligned",
+      "fields": 10
+    },
+    {
+      "page": 4,
+      "method": "line",
+      "fields": 8
+    },
+    {
+      "page": 5,
+      "method": "underline",
+      "fields": 8
+    },
+    {
+      "page": 6,
+      "method": "label",
+      "fields": 8
+    }
+  ],
+  "negative": [
+    "noHeading",
+    "tooFew",
+    "extraText",
+    "duplicate",
+    "misaligned",
+    "dividerTooClose"
+  ],
+  "modelCalls": 0,
+  "reopened": 53,
+  "thinFill": true
+}
