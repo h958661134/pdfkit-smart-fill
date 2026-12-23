@@ -1,0 +1,368 @@
+{
+  "sampleHash": "91f616219fbec880e3959b608f45709fb9f5c98cc98515c351527d7ab67843e0",
+  "classification": {
+    "capability": {
+      "manual": true,
+      "mixed": false,
+      "native": 0,
+      "nativeConfirm": 0,
+      "restricted": false,
+      "static": 33,
+      "writeEntrances": [
+        "静态文字（在空白位置新增文字对象）",
+        "手动框选（须确认；不得与控件或已有内容重叠）"
+      ]
+    },
+    "division": {
+      "cpp": "字典/控件/静态位置分类、线条格网与表头恢复、角色与保护判断、写入与回读复检",
+      "model": "本轮 0 次调用；模型建议只能加复核提示，不能改分类也不能放行",
+      "pdfium": "读取表单类型、控件注解、文字层与字符框、路径对象、签名与加密状态"
+    },
+    "document": {
+      "complete": true,
+      "dictState": "",
+      "evidence": {
+        "acroFormDict": true,
+        "controls": 1,
+        "encrypted": false,
+        "fieldsEntry": "listed",
+        "fieldsListed": 1,
+        "formType": 1,
+        "formTypeName": "AcroForm",
+        "needAppearances": false,
+        "orphanWidgetAnnots": 0,
+        "pageCount": 7,
+        "pagesScanned": 7,
+        "probeStatus": "candidate",
+        "sigFlags": 0,
+        "signatures": 0,
+        "writableCandidates": 1,
+        "xfaEntry": false
+      },
+      "label": "混合（原生控件 + 静态位置）",
+      "mixedScope": "acrossPages",
+      "reasons": [
+        "已扫描全部 7 页：控件 1 个，可写空文本域 1 个",
+        "可写原生控件在其他页，当前页是静态版面：文档按页混合"
+      ],
+      "type": "mixed",
+      "writableKind": ""
+    },
+    "page": {
+      "confirmControls": 0,
+      "index": 0,
+      "kind": "static",
+      "label": "静态版面页",
+      "lockedWidgets": 0,
+      "otherControls": 0,
+      "protectedAreas": 6,
+      "reasons": [
+        "本页读到 0 个控件：可自动填的空文本域 0 个，需逐项确认的控件（复选框、下拉框、已有值替换）0 个，有保护记录的 0 个",
+        "本页静态填写位置 33 个（来自版面线条、空白框、下划线和标签）；6 处版面保护区",
+        "文档带 AcroForm 字典，但本页没有控件：按静态页面处理，不是原生控件页"
+      ],
+      "staticFields": 33,
+      "unexplainedWidgets": 0,
+      "widgets": 0,
+      "writableWidgets": 0
+    },
+    "protocol": "form-classification/1"
+  },
+  "fieldCount": 33,
+  "controlCount": 0,
+  "targetCount": 6,
+  "logicalCellCount": 50,
+  "objectCounts": [
+    [
+      "glyphs",
+      105
+    ],
+    [
+      "runs",
+      35
+    ],
+    [
+      "segments",
+      26
+    ],
+    [
+      "shapes",
+      26
+    ],
+    [
+      "widgets",
+      0
+    ]
+  ],
+  "run": {
+    "baseline": 656,
+    "rect": [
+      47.196998596191406,
+      655.0910034179688,
+      80.83900451660156,
+      663.4879760742188
+    ],
+    "text": "中文姓名"
+  },
+  "cell": {
+    "c": 0,
+    "colId": "t1.c1",
+    "colIds": [
+      "t1.c1",
+      "t1.c2",
+      "t1.c3",
+      "t1.c4",
+      "t1.c5"
+    ],
+    "colSpan": 5,
+    "evidence": "pdfium-stroked-edges",
+    "id": "t1.r2.c1",
+    "merged": true,
+    "page": 0,
+    "r": 1,
+    "rect": [
+      40,
+      648,
+      170,
+      676
+    ],
+    "rowId": "t1.r2",
+    "rowIds": [
+      "t1.r2"
+    ],
+    "rowSpan": 1,
+    "tableId": "t1",
+    "text": "中文姓名",
+    "uid": "p1:t1.r2.c1"
+  },
+  "field": {
+    "bindNote": "申请者列与行标题明确匹配",
+    "example": "",
+    "fallback": false,
+    "id": "p0_s17",
+    "key": "person.name",
+    "keySource": "structure",
+    "label": "中文姓名 · 申请者",
+    "labelRect": [
+      47.196998596191406,
+      655.0910034179688,
+      80.83900451660156,
+      663.4879760742188
+    ],
+    "method": "cell",
+    "page": 0,
+    "records": [],
+    "rect": [
+      170,
+      648,
+      300,
+      676
+    ],
+    "row": 0,
+    "section": "申请者",
+    "span": [
+      1,
+      1
+    ],
+    "status": "editable",
+    "statusReason": "申请者列与行标题明确匹配",
+    "structure": {
+      "col": 5,
+      "colTitle": "申请者",
+      "member": 0,
+      "row": 1,
+      "rowTitle": "中文姓名",
+      "table": 0,
+      "who": "申请者"
+    }
+  },
+  "targets": [
+    {
+      "label": "保护区 · 每月家庭总收入",
+      "page": 0,
+      "reason": "标签或所属区块含「总收入」，属于审批、合计或签署类区域",
+      "rect": [
+        170,
+        452,
+        300,
+        480
+      ],
+      "rule": "禁填词：总收入",
+      "scope": "field",
+      "source": "label",
+      "writable": false
+    },
+    {
+      "label": "保护区 · 每月家庭总收入",
+      "page": 0,
+      "reason": "行标题含「总收入」，属于合计、审批或签署类行，不可作为普通可写位",
+      "rect": [
+        300,
+        452,
+        430,
+        480
+      ],
+      "rule": "行标题：总收入",
+      "scope": "field",
+      "source": "structure",
+      "writable": false
+    },
+    {
+      "label": "保护区 · 每月家庭总收入",
+      "page": 0,
+      "reason": "行标题含「总收入」，属于合计、审批或签署类行，不可作为普通可写位",
+      "rect": [
+        430,
+        452,
+        560,
+        480
+      ],
+      "rule": "行标题：总收入",
+      "scope": "field",
+      "source": "structure",
+      "writable": false
+    },
+    {
+      "label": "保护区 · 个人总资产净值",
+      "page": 0,
+      "reason": "行标题含「总资产」，属于合计、审批或签署类行，不可作为普通可写位",
+      "rect": [
+        190.54000854492188,
+        425,
+        299,
+        451
+      ],
+      "rule": "行标题：总资产",
+      "scope": "field",
+      "source": "structure",
+      "writable": false
+    },
+    {
+      "label": "保护区 · 个人总资产净值",
+      "page": 0,
+      "reason": "行标题含「总资产」，属于合计、审批或签署类行，不可作为普通可写位",
+      "rect": [
+        320.5400085449219,
+        425,
+        429,
+        451
+      ],
+      "rule": "行标题：总资产",
+      "scope": "field",
+      "source": "structure",
+      "writable": false
+    },
+    {
+      "label": "保护区 · 个人总资产净值",
+      "page": 0,
+      "reason": "行标题含「总资产」，属于合计、审批或签署类行，不可作为普通可写位",
+      "rect": [
+        450.5400085449219,
+        425,
+        559,
+        451
+      ],
+      "rule": "行标题：总资产",
+      "scope": "field",
+      "source": "structure",
+      "writable": false
+    }
+  ],
+  "coverage": {
+    "cellArea": 143520,
+    "complete": true,
+    "tableArea": 143520
+  },
+  "dry": {
+    "checked": 1,
+    "dryRun": true,
+    "engine": "PDFium + C++17",
+    "frames": [],
+    "llmCalls": 0,
+    "modelAdvice": {
+      "authority": "none",
+      "items": [],
+      "note": "模型建议只能追加复核提示；不能放行已锁定项、不能缩小限制范围、不能生成写入授权。",
+      "received": 0
+    },
+    "ok": true,
+    "saved": false,
+    "system": {
+      "os": "Windows",
+      "version": "10.0.26200",
+      "arch": "x64"
+    }
+  },
+  "writes": [
+    {
+      "bindNote": "申请者列与行标题明确匹配",
+      "bounds": [
+        172.49998474121094,
+        656.4199829101562,
+        218.16000366210938,
+        667.5800170898438
+      ],
+      "example": "",
+      "fallback": false,
+      "id": "p0_s17",
+      "key": "person.name",
+      "keySource": "structure",
+      "label": "中文姓名 · 申请者",
+      "labelRect": [
+        47.196998596191406,
+        655.0910034179688,
+        80.83900451660156,
+        663.4879760742188
+      ],
+      "method": "cell",
+      "page": 0,
+      "pt": 12,
+      "records": [],
+      "rect": [
+        170,
+        648,
+        300,
+        676
+      ],
+      "row": 0,
+      "section": "申请者",
+      "span": [
+        1,
+        1
+      ],
+      "status": "editable",
+      "statusReason": "申请者列与行标题明确匹配",
+      "structure": {
+        "col": 5,
+        "colTitle": "申请者",
+        "member": 0,
+        "row": 1,
+        "rowTitle": "中文姓名",
+        "table": 0,
+        "who": "申请者"
+      },
+      "style": {},
+      "text": "示例姓名"
+    }
+  ],
+  "checks": {
+    "pages": [
+      {
+        "count": 1,
+        "outside": 0,
+        "page": 0,
+        "renderer": "PDFium"
+      }
+    ],
+    "pdfiumDelta": {
+      "outsideChangedPixels": 0
+    },
+    "reopenedText": {
+      "p0_s17": "示例姓名"
+    }
+  },
+  "scanType": "scan",
+  "nativePageType": "mixed",
+  "modelRequestEvidence": 33,
+  "modelCalls": 0
+}

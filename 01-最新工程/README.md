@@ -1,5 +1,11 @@
 ﻿# PDFKit 智能填表实验室 · C++17 通用导入版
 
+**v0.9.1**　[11 步详细解析演示](http://127.0.0.1:18766/parse-flow.html)　[逐步接口与验证记录](../02-预研文档/v0.9.1详细解析流程.md)　[18 项量化能力表](../02-预研文档/PDFKit智能填表能力与模型分工.xlsx)
+
+以合成样张第 1 页为例，105 个字形归并成 35 段文字，26 条描边线段还原出 50 个逻辑格。结合标签、角色和保护规则后得到 33 个字段和 6 个保护目标。点开节点 05、06 和 10，可查看填写框怎么算、为什么弃填、保存前怎么复核。
+
+Excel 按识别、解析、填充、修改列出实测范围、限制、待验证指标和工程可行性。点列上方的「+」展开 I–L 列，查看原生控件与普通 PDF 能提供的证据、需要模型补充的判断和端侧责任。
+
 **v0.9.0**　[数据结构抽取演示](http://127.0.0.1:18766/extract.html)　[讲解与数据边界](../02-预研文档/v0.9.0数据结构抽取.md)
 
 从「中文姓名」的单字框逐步看到文字片段、逻辑格、人员列和资料键。也可以在工作台选中任意原件的候选字段后点击「数据结构抽取」。模型页只展示独立的 T02 合成请求。
@@ -83,7 +89,9 @@ node native/ui-v7-test.cjs       # v0.7.0 真实浏览器操作（端口 18808/1
 node native/areas-test.cjs       # 6 页 53 项重开、反例、细填色条
 node native/ui-v8-test.cjs       # 选框、编辑与逐页填写，端口 18816/18817
 node native/ui-extract-test.cjs  # 字段追踪、去值对照和原件交接，端口 18826/18827
-node native/run-regression.cjs  # 按顺序跑全部回归（27 套）并写 regression-results.json
+node native/run-regression.cjs  # 基础回归（27 套）
+node native/parse-trace-test.cjs  # v0.9.1 合成样张和独立 T02 对照
+node native/ui-parse-flow-test.cjs  # v0.9.1 详细流程图，端口 18941/18942并写 regression-results.json
 node native/ui-test.cjs         # 需要本机 Edge 或 Chrome，用独立端口，不干扰 18766
 ```
 

@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="596" viewBox="0 0 1120 596" role="img" aria-labelledby="title desc">
+  <title id="title">PDFKit 详细解析流程图</title>
+  <desc id="desc">从打开 PDF 到读取对象与整页限制。整页只读时直接输出证据，其他情况继续定位与关联。工作台经本地校验保存副本并复检。虚线通向独立合成样张，模型未接入。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#467080"/></marker>
+    <marker id="lock-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#995015"/></marker>
+    <marker id="sample-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#7353a0"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;fill:#17334a}
+      .edge{fill:none;stroke:#467080;stroke-width:2;marker-end:url(#arrow)}
+      .locked{fill:none;stroke:#995015;stroke-width:2;marker-end:url(#lock-arrow)}
+      .sample{fill:none;stroke:#7353a0;stroke-width:2;stroke-dasharray:5 4;marker-end:url(#sample-arrow)}
+      .card{fill:#fff;stroke:#c9d8e1;stroke-width:1.5}.local{--tone:#425966;--wash:#e8eff4}
+      .pdfium{--tone:#175d91;--wash:#e6f1ff}.cpp{--tone:#09635c;--wash:#dff3eb}
+      .js{--tone:#235897;--wash:#e8efff}.model{--tone:#6f4897;--wash:#f1e9fc}
+      .stripe{fill:var(--tone)}.badge{fill:var(--wash)}.number{fill:var(--tone);font-size:15px;font-weight:700}
+      .name{font-size:20px;font-weight:700}.detail{font-size:15px;fill:#425e73}.legend{font-size:15px;font-weight:600}
+      .label{font-size:14px;font-weight:600}.stop{fill:#87470e}.demo{fill:#684290}
+      a:hover .card,a:focus .card{stroke:var(--tone);stroke-width:3}
+    </style>
+  </defs>
+  <rect width="1120" height="596" rx="12" fill="#f4f7fb"/>
+  <g class="legend">
+    <circle cx="48" cy="39" r="7" fill="#175d91"/><text x="63" y="44">PDFium 读取</text>
+    <circle cx="218" cy="39" r="7" fill="#09635c"/><text x="233" y="44">PDFKit C++ 推导与复检</text>
+    <circle cx="459" cy="39" r="7" fill="#235897"/><text x="474" y="44">工作台 JavaScript 展示</text>
+    <circle cx="709" cy="39" r="7" fill="#6f4897"/><text x="724" y="44">模型建议（未接入）</text>
+  </g>
+  <g aria-hidden="true">
+    <path class="edge" d="M340 118H403"/><path class="edge" d="M710 118H773"/>
+    <path class="edge" d="M930 160V206"/><text class="label" x="946" y="188">允许分析</text>
+    <path class="edge" d="M780 255H717"/><path class="edge" d="M410 255H347"/>
+    <path class="edge" d="M190 297V335"/>
+    <path class="locked" d="M1080 118H1100V326H290V335"/>
+    <text class="label stop" x="873" y="318">整页只读 · 输出已有证据</text>
+    <path class="edge" d="M340 384H403"/><path class="edge" d="M710 384H773"/>
+    <path class="sample" d="M560 426V464"/><text class="label demo" x="576" y="450">另取样张</text>
+    <path class="edge" d="M930 426V464"/><text class="label" x="946" y="450">校验通过</text>
+  </g>
+  <a href="parse-flow.html#node-01" class="local" aria-label="01 打开原件">
+    <g transform="translate(40 76)">
+      <rect class="card" width="300" height="84" rx="10"/>
+      <rect class="stripe" x="0" y="12" width="4" height="60" rx="2"/>
+      <rect class="badge" x="15" y="16" width="33" height="28" rx="6"/>
+      <text class="number" x="31.5" y="36" text-anchor="middle">01</text>
+      <text class="name" x="59" y="37">打开原件</text>
+      <text class="detail" x="59" y="62">文件大小 · 页码 · 页空间</text>
+    </g>
+  </a>
+  <a href="parse-flow.html#node-02" class="pdfium" aria-label="02 读取页面对象">
+    <g transform="translate(410 76)">
+      <rect class="card" width="300" height="84" rx="10"/>
+      <rect class="stripe" x="0" y="12" width="4" height="60" rx="2"/>
+      <rect class="badge" x="15" y="16" width="33" height="28" rx="6"/>
+      <text class="number" x="31.5" y="36" text-anchor="middle">02</text>
+      <text class="name" x="59" y="37">读取页面对象</text>
+      <text class="detail" x="59" y="62">字形、路径、控件与批注</text>
+    </g>
+  </a>
+  <a href="parse-flow.html#node-03" class="cpp" aria-label="03 检查整页限制">
+    <g transform="translate(780 76)">
+      <rect class="card" width="300" height="84" rx="10"/>
+      <rect class="stripe" x="0" y="12" width="4" height="60" rx="2"/>
+      <rect class="badge" x="15" y="16" width="33" height="28" rx="6"/>
+      <text class="number" x="31.5" y="36" text-anchor="middle">03</text>
+      <text class="name" x="59" y="37">检查整页限制</text>
+      <text class="detail" x="59" y="62">签名、加密、权限提示与批注</text>
+    </g>
+  </a>
+  <a href="parse-flow.html#node-06" class="cpp" aria-label="06 核对标签与角色">
+    <g transform="translate(40 213)">
+      <rect class="card" width="300" height="84" rx="10"/>
+      <rect class="stripe" x="0" y="12" width="4" height="60" rx="2"/>
+      <rect class="badge" x="15" y="16" width="33" height="28" rx="6"/>
+      <text class="number" x="31.5" y="36" text-anchor="middle">06</text>
+      <text class="name" x="59" y="37">核对结构、标签与角色</text>
+      <text class="detail" x="59" y="62">区域表、冲突、保护与弃填</text>
+    </g>
+  </a>
+  <a href="parse-flow.html#node-05" class="cpp" aria-label="05 试恢复网格与区域表">
+    <g transform="translate(410 213)">
+      <rect class="card" width="300" height="84" rx="10"/>
+      <rect class="stripe" x="0" y="12" width="4" height="60" rx="2"/>
+      <rect class="badge" x="15" y="16" width="33" height="28" rx="6"/>
+      <text class="number" x="31.5" y="36" text-anchor="middle">05</text>
+      <text class="name" x="59" y="37">从网格和留白找位置</text>
+      <text class="detail" x="59" y="62">闭合格、跨行列、无框定位</text>
+    </g>
+  </a>
+  <a href="parse-flow.html#node-04" class="cpp" aria-label="04 先查控件，再找静态位置">
+    <g transform="translate(780 213)">
+      <rect class="card" width="300" height="84" rx="10"/>
+      <rect class="stripe" x="0" y="12" width="4" height="60" rx="2"/>
+      <rect class="badge" x="15" y="16" width="33" height="28" rx="6"/>
+      <text class="number" x="31.5" y="36" text-anchor="middle">04</text>
+      <text class="name" x="59" y="37">筛查原生控件</text>
+      <text class="detail" x="59" y="62">空文本域、需确认、避让矩形</text>
+    </g>
+  </a>
+  <a href="parse-flow.html#node-07" class="cpp" aria-label="07 输出位置与保护证据">
+    <g transform="translate(40 342)">
+      <rect class="card" width="300" height="84" rx="10"/>
+      <rect class="stripe" x="0" y="12" width="4" height="60" rx="2"/>
+      <rect class="badge" x="15" y="16" width="33" height="28" rx="6"/>
+      <text class="number" x="31.5" y="36" text-anchor="middle">07</text>
+      <text class="name" x="59" y="37">输出位置与保护证据</text>
+      <text class="detail" x="59" y="62">fields / controls / targets</text>
+    </g>
+  </a>
+  <a href="parse-flow.html#node-08" class="js" aria-label="08 展示与工作台编辑">
+    <g transform="translate(410 342)">
+      <rect class="card" width="300" height="84" rx="10"/>
+      <rect class="stripe" x="0" y="12" width="4" height="60" rx="2"/>
+      <rect class="badge" x="15" y="16" width="33" height="28" rx="6"/>
+      <text class="number" x="31.5" y="36" text-anchor="middle">08</text>
+      <text class="name" x="59" y="37">展示与工作台编辑</text>
+      <text class="detail" x="59" y="62">标框追踪 · 工作台发起提交</text>
+    </g>
+  </a>
+  <a href="parse-flow.html#node-10" class="cpp" aria-label="10 用原件重做写入校验">
+    <g transform="translate(780 342)">
+      <rect class="card" width="300" height="84" rx="10"/>
+      <rect class="stripe" x="0" y="12" width="4" height="60" rx="2"/>
+      <rect class="badge" x="15" y="16" width="33" height="28" rx="6"/>
+      <text class="number" x="31.5" y="36" text-anchor="middle">10</text>
+      <text class="name" x="59" y="37">用原件重做写入校验</text>
+      <text class="detail" x="59" y="62">核对摘要、权限、容量与原值</text>
+    </g>
+  </a>
+  <a href="parse-flow.html#node-09" class="model" aria-label="09 另取 T02 合成样张">
+    <g transform="translate(410 471)">
+      <rect class="card" width="300" height="84" rx="10"/>
+      <rect class="stripe" x="0" y="12" width="4" height="60" rx="2"/>
+      <rect class="badge" x="15" y="16" width="33" height="28" rx="6"/>
+      <text class="number" x="31.5" y="36" text-anchor="middle">09</text>
+      <text class="name" x="59" y="37">另取 T02 合成样张</text>
+      <text class="detail" x="59" y="62">去值证据 · 模型建议未接入</text>
+    </g>
+  </a>
+  <a href="parse-flow.html#node-11" class="cpp" aria-label="11 保存副本并重新打开">
+    <g transform="translate(780 471)">
+      <rect class="card" width="300" height="84" rx="10"/>
+      <rect class="stripe" x="0" y="12" width="4" height="60" rx="2"/>
+      <rect class="badge" x="15" y="16" width="33" height="28" rx="6"/>
+      <text class="number" x="31.5" y="36" text-anchor="middle">11</text>
+      <text class="name" x="59" y="37">保存副本并重新打开</text>
+      <text class="detail" x="59" y="62">回读写入内容 · 复检区域外像素</text>
+    </g>
+  </a>
+</svg>

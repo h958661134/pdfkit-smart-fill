@@ -6,13 +6,19 @@
 
 当前版本用 PDFium 和 C++17 识别控件、文字和表线。用户可逐页核对自动带入的资料、修订草稿、框选空白区域补填，再生成并验证副本。扫描图可手动补填，OCR 和真实内网 GLM 增益待测。内网 PDFKit SDK 尚未接入。
 
-当前交付 **v0.9.0** · [下载固定版 ZIP](https://github.com/h958661134/pdfkit-smart-fill/archive/refs/tags/v0.9.0.zip) · [与首版对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.1.0...v0.9.0) · [与 v0.8.1 对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.8.1...v0.9.0)
+当前交付 **v0.9.1** · [下载固定版 ZIP](https://github.com/h958661134/pdfkit-smart-fill/archive/refs/tags/v0.9.1.zip) · [与首版对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.1.0...v0.9.1) · [与 v0.9.0 对比](https://github.com/h958661134/pdfkit-smart-fill/compare/v0.9.0...v0.9.1)
+
+[11 步详细解析演示](http://127.0.0.1:18766/parse-flow.html)　[逐步接口与验证记录](02-预研文档/v0.9.1详细解析流程.md)　[18 项量化能力表](02-预研文档/PDFKit智能填表能力与模型分工.xlsx)
+
+以合成样张第 1 页为例，105 个字形归并成 35 段文字，26 条描边线段还原出 50 个逻辑格。结合标签、角色和保护规则后得到 33 个字段和 6 个保护目标。点开节点 05、06 和 10，可查看填写框怎么算、为什么弃填、保存前怎么复核。
+
+Excel 按识别、解析、填充、修改列出实测范围、限制、待验证指标和工程可行性。点列上方的「+」展开 I–L 列，查看原生控件与普通 PDF 能提供的证据、需要模型补充的判断和端侧责任。
 
 [数据结构抽取演示](http://127.0.0.1:18766/extract.html)　[五步讲解与字段对照](02-预研文档/v0.9.0数据结构抽取.md)
 
 从「中文姓名」的单字框逐步看到文字片段、逻辑格、人员列和资料键。也可以在工作台选中任意原件的候选字段后点击「数据结构抽取」。模型页只展示独立的 T02 合成请求。
 
-[18 项填表能力与模型分工](02-预研文档/PDFKit智能填表能力与模型分工.xlsx)　[处理流程图](01-最新工程/flow.svg)　[本机演示](http://127.0.0.1:18766/import.html#flow)
+[处理流程图](01-最新工程/flow.svg)　[本机演示](http://127.0.0.1:18766/import.html#flow)
 
 **先看处理流程。** 启动工作台后点顶部「处理流程」，可查看整份文件的草稿或副本核验状态、本页控件、静态位置与逻辑格数量。点「查看定位依据」跳转到当前页的具体填写框。
 
@@ -80,7 +86,7 @@ node native/run-regression.cjs
 
 | 测试 | 当前基线 |
 |---|---|
-| [本版回归汇总](01-最新工程/native/regression-results.json) | 保留原有 26 套，增加数据结构抽取页面验证，共 27 套。HD300 历史实测见 v0.7.0 版本说明 |
+| [本版回归汇总](01-最新工程/native/regression-results.json) | 基础回归 27 套。另有[解析追踪](01-最新工程/native/parse-trace-results.json)和[流程界面验证](01-最新工程/native/ui-parse-flow-results.json)。HD300 历史实测见 v0.7.0 版本说明 |
 | [v0.5.0 汇总](https://github.com/h958661134/pdfkit-smart-fill/blob/v0.5.0/01-最新工程/native/regression-results.json) | 18 套通过，包含原有 12 套、5 套新增专项和 1 套新版界面测试。新增专项共 42 项检查，[Edge 实操](01-最新工程/native/ui-v5-results.json) 10 步，浏览器错误 0 |
 | [四项专项](02-预研文档/v0.4.0开发验证.md) | 动作 23 种构造及 6 项检查、必填 6 项、分区 8 页及 5 项检查、补填框 13 项。[Edge 实操](01-最新工程/native/ui-v4-results.json) 14 步，浏览器错误 0 |
 | [八项专项](01-最新工程/native/features-results.json) | 89 项检查通过。[浏览器实操](01-最新工程/native/ui-results.json)完成 7 步，另补测跨页同名拒写 6 次、独立域写入 6 项 |

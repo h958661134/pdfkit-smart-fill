@@ -1,0 +1,75 @@
+{
+  "browser": "msedge.exe",
+  "steps": [
+    {
+      "step": "glyph, text run, merged cell and matching applicant field"
+    },
+    {
+      "step": "search, protection filter, paging and evidence jump"
+    },
+    {
+      "step": "protected zone and independent T02 packet, original restored"
+    },
+    {
+      "step": "borderless cases, page navigation, layer selection and zoom"
+    },
+    {
+      "step": "widget index and scan without OCR"
+    },
+    {
+      "step": "asset grid and narrow layout"
+    },
+    {
+      "step": "same-origin original, current page and selected field"
+    },
+    {
+      "step": "desktop entry, separate tab, complete diagram, two zoom levels and interactive SVG nodes",
+      "desktop": {
+        "width": 1218,
+        "height": 648,
+        "visibleWidth": 1218,
+        "visibleHeight": 648,
+        "right": 1322.5,
+        "inner": 1440,
+        "overflow": 1425,
+        "top": 251.65625
+      },
+      "enlarged": {
+        "width": 1504,
+        "height": 800,
+        "visibleWidth": 1203,
+        "visibleHeight": 697,
+        "right": 1322.5,
+        "inner": 1440,
+        "overflow": 1425,
+        "top": 251.65625
+      },
+      "larger": {
+        "width": 1925,
+        "height": 1024,
+        "visibleWidth": 1203,
+        "visibleHeight": 697,
+        "right": 1322.5,
+        "inner": 1440,
+        "overflow": 1425,
+        "top": 251.65625
+      },
+      "svgNodes": 11
+    },
+    {
+      "step": "narrow layout, local diagram scrolling, text navigation and retained extraction entry",
+      "mobile": {
+        "width": 900,
+        "height": 479,
+        "visibleWidth": 347,
+        "visibleHeight": 479,
+        "right": 369.625,
+        "inner": 390,
+        "overflow": 390,
+        "top": 285.078125
+      }
+    }
+  ],
+  "browserErrors": 0,
+  "modelCalls": 0
+}

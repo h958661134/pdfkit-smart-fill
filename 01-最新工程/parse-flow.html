@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>详细解析流程图 | PDFKit</title>
+<link rel="stylesheet" href="extract.css"><link rel="icon" href="data:,">
+</head>
+<body class="flow-page">
+<header><a class="brand" href="import.html">PDF<span>Kit</span></a><span class="slash">/</span><b>详细解析流程图</b><span class="grow"></span><a href="extract.html">数据结构抽取</a><a href="flow.svg" target="_blank" rel="noopener">处理流程总图</a></header>
+<main>
+ <h1>PDF 结构怎样变成填写位置</h1>
+ <p>按箭头跟踪本地解析、字段判断和保存复检。展开下方节点，查看每步用到的能力与失败分支。</p>
+ <section class="flow-panel" aria-label="流程总览与放大">
+  <div class="flow-toolbar">
+   <fieldset><legend>流程图缩放</legend><label><input id="flow-fit" type="radio" name="flow-zoom" checked>默认</label><label><input id="flow-125" type="radio" name="flow-zoom">125%</label><label><input id="flow-160" type="radio" name="flow-zoom">160%</label></fieldset>
+   <a href="parse-flow.svg" target="_blank" rel="noopener">单独打开 SVG ↗</a>
+  </div>
+  <div class="flow-links"><a href="#input">输入与对象</a><a href="#infer">位置与判断</a><a href="#output">展示与写回</a><a href="#trace">合成样张追踪</a></div>
+  <div class="flow-canvas" role="region" tabindex="0" aria-label="详细流程图，可横向和纵向滚动">
+   <img src="parse-flow.svg" width="1120" height="596" alt="流程从打开原件、读取页面对象和检查整页限制开始。通过限制检查后依次识别原生与静态位置、恢复结构、核对标签和角色，再输出字段与保护证据。工作台写入副本并复检。抽取页另取独立的 T02 合成样张。下方提供逐节点说明。">
+  </div>
+  <p class="flow-hint">窄屏可在图内横向滑动，也可直接展开下方说明。独立 SVG 中的节点可跳到对应说明。</p>
+ </section>
+
+ <section class="flow-notes" id="input" aria-labelledby="input-title">
+  <h2 id="input-title">输入与页面证据</h2>
+  <details><summary>01　打开原件 · 本地输入与运行限制</summary><p id="node-01">抽取页将原件和从 0 开始的页码交给本地 <code>POST /process</code>。服务和 C++ 校验 50 MB 上限，PDFium 用 <code>FPDF_LoadMemDocument64</code> 打开文件。无法打开、页码越界或页面对象超限会返回错误。已打开的签名、加密、XFA、旋转或原点偏移文件可进入预览，C++ 限制写入。</p></details>
+  <details><summary>02　读取页面对象 · PDFium 提供原始证据</summary><p id="node-02"><code>readGlyphs()</code> 读取字符、字符框、基线和样式。C++ 在基线差 &lt;1.3 pt、文字间距 &lt;6 pt 且字符未回到片段左侧时合并 <code>runs</code>。<code>paths()</code> 取路径、描边、填色与矩阵，将线段转换到 PDF 页坐标。PDFium 还提供控件、批注、图像边界与页面渲染。</p></details>
+  <details><summary>03　检查整页限制 · 放行分析或仅输出证据</summary><p id="node-03"><code>policy()</code> 检查文档限制、禁填提示和批注。发现整页限制时跳过 <code>analyse()</code>，保留渲染、对象和限制证据。分析结果中的 <code>classification</code> 之后再综合字典、控件探测及本页位置。空 AcroForm 字典可能对应静态页，混合页同时有原生入口与静态位置。扫描图像在 <code>regions</code> 中分类，当前无 OCR。</p></details>
+ </section>
+
+ <section class="flow-notes" id="infer" aria-labelledby="infer-title">
+  <h2 id="infer-title">定位、关联与保护</h2>
+  <details><summary>04　筛查原生控件并设置避让范围</summary><p id="node-04"><code>analyse()</code> 先检查 Widget 类型、旗标、已有值、名称重复、占用和保护。单项确认适用于证据齐全的替换、复选框或下拉框。控件矩形进入静态位置的避让范围。</p></details>
+  <details><summary>05　恢复描边网格并尝试无框定位</summary><p id="node-05">无控件且描边线段 ≤1200 时，<code>grid()</code> 尝试恢复整页描边网格，再试标签配对或明细。断边或非矩形组合格会中止这条路线。局部围合、独立方框、横线、字符下划线、冒号留白和双栏对齐还可继续产出静态候选。</p></details>
+  <details><summary>06　核对区域结构、标签、角色和保护</summary><p id="node-06"><code>context()</code> 查最近的标签及上方角色，<code>bindGuards()</code> 检查跨区借用与未定义角色。<code>structure::apply()</code> 通过 <code>lattice::build()</code> 聚集描边、细填色条和矩形边形成区域表，用表头、列范围与保护规则校正候选。标签重名、角色含混或冲突可留下待确认框，同时清空资料键。</p></details>
+ </section>
+
+ <section class="flow-notes" id="output" aria-labelledby="output-title">
+  <h2 id="output-title">展示、独立模型样张与本地写回</h2>
+  <details><summary>07　输出 fields、controls、targets 与限制证据</summary><p id="node-07"><code>fields</code> 给出本地候选与可选资料键。<code>controls</code> 保存需确认控件及预期原值。<code>targets</code> 在通用导入中是保护区。整页限制另看 <code>blocked</code> 和 <code>limits</code>。位置、权限、资料匹配是三个不同判断。</p></details>
+  <details><summary>08　工作台和抽取页对应到 PDF</summary><p id="node-08"><code>extract.js</code> 用 <code>load()</code> 分层取对象，用 <code>find()</code> 优先按控件序号或标签框找证据，再用矩形重合或包含做展示关联。找不到会提示。<code>paint()</code> 把左下原点的 PDF 坐标变成预览标框。工作台通过 <code>import.js</code> 编辑及提交。</p></details>
+  <details><summary>09　T02 去值请求 · 独立合成样张 · 模型未接入</summary><p id="node-09">抽取页的模型输入步骤通过 <code>{extra:'unclear'}</code> 单独读取样张。<code>reviewPacket()</code> 仅整理白名单标签和空格矩形，页面显示 <code>gap-v1</code> 请求。建议仅可关联证据编号或弃答。两个「人员信息」标题同名时应弃答。原件及其本地对象留在当前会话，模型调用次数为 0。</p></details>
+  <details><summary>10　工作台提交 · 原件重解析与试写</summary><p id="node-10">提交携带原件、<code>sourceHash</code> 和逐页 <code>plans</code>。<code>importPDF()</code> 重新分析提交页并校验权限、原值、重叠、容量和操作类型。<code>dryRun</code> 执行内存试写后返回，保存动作在正式提交中进行。</p></details>
+  <details><summary>11　保存副本 · 重开、回读与像素复检</summary><p id="node-11"><code>FPDF_SaveAsCopy</code> 保存后，<code>verify()</code> 重开原件与副本，检查页数、表单类型、值或对象内容，并逐像素比对写入区外有无变化。成功后工作台核对写入项并开放副本下载。任一关键检查失败则返回错误。</p></details>
+ </section>
+
+ <section class="flow-notes" id="trace" aria-labelledby="trace-title">
+  <h2 id="trace-title">样张追踪 · 成员登记与多级表头</h2>
+  <ol class="flow-trace">
+   <li><code>native/v7-sample.cjs</code> 第 1 页为 600 × 800 pt，得到 105 个字符、35 段文字、26 条描边线段、0 个控件。</li>
+   <li>「中」「文」「姓」「名」基线都是 656 pt，相邻间距约 1.40、0.85、0.81 pt，合并成「中文姓名」。</li>
+   <li>标签格 <code>t1.r2.c1</code> 位于 <code>[40,648,170,676]</code>，行跨度 1、列跨度 5。整页网格几何恢复 50 格，旧配对分支因标题不明确中止。</li>
+   <li>后续区域结构把右侧 <code>[170,648,300,676]</code> 绑定为申请者姓名，字段 <code>p0_s17</code> 的 <code>key</code> 为 <code>person.name</code>。本页输出 33 个位置、0 个待确认原生控件、6 个保护区。</li>
+   <li>本地填入合成值「示例姓名」，重开回读一致，区域外变化 0 像素。独立的 T02 请求另有 17 个标签和 16 个空格证据。</li>
+  </ol>
+ </section>
+</main>
+</body>
+</html>

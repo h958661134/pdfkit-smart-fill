@@ -13,6 +13,10 @@
 <main>
  <div class="head"><div><h1>从页面对象到填写字段</h1><p>沿着一个字段查看每一步的输入、判断依据与输出。全程在本机处理，不调用模型。</p></div>
  <div class="tools"><select id="sample" aria-label="选择样张"></select><button id="prev" aria-label="上一页">‹</button><label><input type="number" min="1" id="pg" aria-label="跳转页码"> / <span id="total">—</span></label><button id="next" aria-label="下一页">›</button></div></div>
+ <aside class="parse-entry" aria-label="详细解析流程">
+  <div><strong>详细解析流程图</strong><p>看清 PDFium 读到了什么、C++ 怎样推导填写位置，以及何时停写。</p></div>
+  <a class="parse-primary" href="/parse-flow.html" target="_blank" rel="noopener">打开详细流程图 <span aria-hidden="true">↗</span></a>
+ </aside>
  <div id="notice" role="status" hidden></div>
  <nav id="steps" aria-label="抽取阶段"></nav>
  <section class="desk" hidden id="desk">
