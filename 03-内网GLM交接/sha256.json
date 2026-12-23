@@ -1,7 +1,7 @@
 {
   "00-GLM接手提示词.md": "ba599c7bfb3ae3ec5b426548e55b931b09122260dccc660eb087a88cbea638e2",
-  "00-结论与目录.md": "f5818cf8f266814fb37d052929a7f73048ebe6f70431795814d296e91609c82c",
-  "01-最新工程/README.md": "ed0625b1fcca7ca68334811e63127aca088a23de04f069fbedad5e1f376bfa7e",
+  "00-结论与目录.md": "7ee9e1b624f5627214391b3e4670587e059b1c6bd8afe6e91a0a4a7271dd794d",
+  "01-最新工程/README.md": "0b36489ef772b66eb1f02bcbe25548a755e719dc59b85f3f8c08d61bce0bf8bf",
   "01-最新工程/app.js": "23f9532c57db6c8cab17eec7adbc7a562724ab5b9a703628381ade17e62dedb0",
   "01-最新工程/brief.html": "d779397d9741bb0a8b995bfa57c87590393972fd20f55d1110583537aa66adde",
   "01-最新工程/compare.html": "5921db685111f82108b8b6d7857a3e243588c27ec10b90952cf22e5057d75ca6",
@@ -304,7 +304,7 @@
   "02-预研文档/03-研发记录/模型组需求与提示词.md": "09304d8f1066fd0bb09bcafd17fb70d8bf2be77b89b00295aa71c09f70978dec",
   "02-预研文档/AcroForm快速探测.md": "2499c45c1a69fe281065353cdda5950c3cc7b4eeb863728ea75896f414a2a3f2",
   "02-预研文档/PDFKit填表能力清单.xlsx": "2f9c844e7a63bddd981e544cb305190c592b142ae86b356943f04457d2aeffb8",
-  "02-预研文档/PDFKit智能填表能力与模型分工.xlsx": "cfe65318604de2b7530c77f814b3206a2e41fcb22d145c59fccb9fb303a81aeb",
+  "02-预研文档/PDFKit智能填表能力与模型分工.xlsx": "0629e7f775b8db0ae32b6b5ccfe97180df9b5d65d8f2044106be61614b479b45",
   "02-预研文档/PDF解析与填表能力分工.md": "87e4c985b11683622eb0d30bcfe3b0cddeb6975b534d88101b46a74d24edf532",
   "02-预研文档/v0.3.0开发验证.md": "16761d44daaac9b00d76ba178e288ac5d0221a08702e6843146a1dc6dce28bfd",
   "02-预研文档/v0.4.0开发验证.md": "fa284aee58a7dffb0c2c1e6bad3fb28fb09e1b60c3a03916914fba13e84a4fb8",
